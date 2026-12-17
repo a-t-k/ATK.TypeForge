@@ -51,30 +51,10 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
             // all commands
             var generatedCommands = metadata.Where(x => x.Kind == GeneratorTypeKind.CommandClass).Select(c =>
             {
-                string commandGenerated = new CommandTypeScriptGenerator { TypeToGenerate = c }.TransformText().Trim();
-                var dependencies = new TypeDependencyResolver(ignoredCustomerTypes).GetDependencies(c.Type, false);
-
                 string name = typeFileGenerator.GetFileNameFromType(c.Type);
-                var result = dependencies.Select(d => new TypeScriptImportDependency
-                {
-                    Name = typeFileGenerator.GetFileNameFromType(d.Type),
-                    Path = typeFileGenerator.GenerateRelativePath(c.Type.Namespace)
-                           + typeFileGenerator.NamespacePath(d.Type)
-                           + "/"
-                           + typeFileGenerator.GetFileNameFromType(d.Type)
-                }).ToList();
-                result.Add(new TypeScriptImportDependency
-                {
-                    Name = CommandInterface.Settings.RequestCommandInterfaceName,
-                    Path = typeFileGenerator.GenerateRelativePath(c.Type.Namespace) +
-                           CommandInterface.Settings.RequestCommandInterfaceName
-                });
-
-                string importsGenerated = new TypeScriptImports { Dependencies = result.ToList() }.TransformText();
                 return new FileMetadata
                 {
                     FileMetadataType = FileMetadataType.Command,
-                    TransformedText = generatedWarning + importsGenerated + commandGenerated,
                     FilePath = Path.Combine(typeFileGenerator.NamespacePath(c.Type)),
                     FileName = this.GetFileName(name),
                     Type = c.Type,
@@ -85,26 +65,12 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
             var generatedUsedTypes = metadata
                 .Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface).Select(c =>
                 {
-                    string generatedType = new ComplexTypeScriptGenerator { TypeToGenerate = c }.TransformText().Trim();
-                    var dependencies = new TypeDependencyResolver(ignoredCustomerTypes).GetDependencies(c.Type, false);
-                    var fileGenerator = new TypeFileGenerator();
-                    string name = fileGenerator.GetFileNameFromType(c.Type);
-                    var result = dependencies.Select(d => new TypeScriptImportDependency
-                    {
-                        Name = fileGenerator.GetFileNameFromType(d.Type),
-                        Path = fileGenerator.GenerateRelativePath(c.Type.Namespace)
-                               + fileGenerator.NamespacePath(d.Type)
-                               + "/"
-                               + fileGenerator.GetFileNameFromType(d.Type)
-                    });
-
-                    string importsGenerated = new TypeScriptImports { Dependencies = result.ToList() }.TransformText();
+                    string name = typeFileGenerator.GetFileNameFromType(c.Type);
                     return new FileMetadata
                     {
                         FileMetadataType = FileMetadataType.UsedType,
                         Name = name,
-                        TransformedText = generatedWarning + importsGenerated + generatedType,
-                        FilePath = Path.Combine(fileGenerator.NamespacePath(c.Type)),
+                        FilePath = Path.Combine(typeFileGenerator.NamespacePath(c.Type)),
                         FileName = this.GetFileName(name),
                         Type = c.Type
                     };
@@ -114,8 +80,69 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
             allGeneratedFiles.AddRange(generatedEnumerations);
             allGeneratedFiles.AddRange(generatedCommands);
             allGeneratedFiles.AddRange(generatedUsedTypes);
+
+            // resolve name collisions before rendering imports so imports use the final file names
+            SeparatedFilesGeneratorWithRenderedTypes.PreventNameCollision(allGeneratedFiles);
+
+            var filesByType = allGeneratedFiles
+                .Where(f => f.Type != null)
+                .GroupBy(f => f.Type)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            foreach (var command in metadata.Where(x => x.Kind == GeneratorTypeKind.CommandClass))
+            {
+                var file = filesByType[command.Type];
+                string commandGenerated = new CommandTypeScriptGenerator { TypeToGenerate = command }.TransformText().Trim();
+                var dependencies = new TypeDependencyResolver(ignoredCustomerTypes).GetDependencies(command.Type, false);
+
+                var result = dependencies.Select(d => new TypeScriptImportDependency
+                {
+                    Name = GetImportName(d.Type),
+                    Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
+                           + typeFileGenerator.NamespacePath(d.Type)
+                           + "/"
+                           + GetImportFileName(d.Type, filesByType)
+                }).ToList();
+                result.Add(new TypeScriptImportDependency
+                {
+                    Name = CommandInterface.Settings.RequestCommandInterfaceName,
+                    Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
+                           + Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName)
+                });
+
+                string importsGenerated = new TypeScriptImports { Dependencies = result }.TransformText();
+                file.TransformedText = generatedWarning + importsGenerated + commandGenerated;
+            }
+
+            foreach (var usedType in metadata.Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface))
+            {
+                var file = filesByType[usedType.Type];
+                string generatedType = new ComplexTypeScriptGenerator { TypeToGenerate = usedType }.TransformText().Trim();
+                var dependencies = new TypeDependencyResolver(ignoredCustomerTypes).GetDependencies(usedType.Type, false);
+
+                var result = dependencies.Select(d => new TypeScriptImportDependency
+                {
+                    Name = GetImportName(d.Type),
+                    Path = typeFileGenerator.GenerateRelativePath(usedType.Type.Namespace)
+                           + typeFileGenerator.NamespacePath(d.Type)
+                           + "/"
+                           + GetImportFileName(d.Type, filesByType)
+                });
+
+                string importsGenerated = new TypeScriptImports { Dependencies = result.ToList() }.TransformText();
+                file.TransformedText = generatedWarning + importsGenerated + generatedType;
+            }
+
             return new SeparatedFilesGeneratorWithRenderedTypes(allGeneratedFiles);
         }
+
+        private static string GetImportName(Type type) =>
+            new TypeFileGenerator().GetFileNameFromType(type);
+
+        private static string GetImportFileName(Type type, Dictionary<Type, FileMetadata> filesByType) =>
+            filesByType.TryGetValue(type, out var file)
+                ? Path.GetFileNameWithoutExtension(file.FileName)
+                : new TypeFileGenerator().GetFileNameFromType(type);
 
         private string GetFileName(string name) => $"{name}.ts";
     }

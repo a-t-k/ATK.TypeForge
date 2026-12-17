@@ -14,7 +14,7 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
 
         public BuildedSeparatedFiles Build(string outputDirectory)
         {
-            this.PreventNameCollision();
+            PreventNameCollision(this.fileMetadata);
 
             var buildFiles = new List<BuildFile>();
             var groups =
@@ -55,11 +55,11 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
         /// <summary>
         /// Prevent name collisions by appending a counter to files with the same name.
         /// </summary>
-        private void PreventNameCollision()
+        internal static void PreventNameCollision(List<FileMetadata> fileMetadata)
         {
             // TODO: Generate better unique names, e.g., based on namespace or folder structure.
             // TODO: Logging can be added to inform about name changes.
-            var sameNameGroups = this.fileMetadata.GroupBy(x => x.Name);
+            var sameNameGroups = fileMetadata.GroupBy(x => x.Name);
             foreach (var sameNameGroup in sameNameGroups)
             {
                 if (sameNameGroup.Count() > 1)
@@ -70,7 +70,7 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
                         if (counter > 0)
                         {
                             string newName = $"{fileMetadataFromGroup.Name}_{counter}";
-                            while (this.fileMetadata.Any(x => x.Name == newName))
+                            while (fileMetadata.Any(x => x.Name == newName))
                             {
                                 counter++;
                                 newName = $"{fileMetadataFromGroup.Name}_{counter}";
