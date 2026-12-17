@@ -44,4 +44,4 @@ stand: 2026-12-17
 - [x] `TypeScriptImportDependency` → `ImportDependency` — erledigt 2026-12-17
 - [x] `BuildFiLeType` neutral benennen (`GeneratedSource`, `FolderExportFile`, `IndexFile`) — erledigt 2026-12-17
 - [x] `Generator` um weitere Sprachmethoden erweiterbar machen — erledigt 2026-12-17
-- [ ] Zweite Zielsprache als Machbarkeitsnachweis umsetzen
+- [ ] Zweite Zielsprache als Machbarkeitsnachweis umsetzen — User Story `PHP-Generierung` angelegt 2026-12-17

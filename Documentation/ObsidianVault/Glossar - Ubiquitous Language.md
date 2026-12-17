@@ -42,7 +42,7 @@ stand: 2026-12-17
 
 **Kurz:** Eine Datei, die alle Typen eines Ordners weiterreicht.
 
-**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in Python entspricht `__init__.py` mit Re-Exports demselben Zweck.
+**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in PHP heißt sie `index.php` mit `require_once`, in Python entspricht `__init__.py` mit Re-Exports demselben Zweck.
 
 **Abgrenzung:** Kein eigener Typ, nur eine Exportdatei.
 
@@ -102,11 +102,11 @@ stand: 2026-12-17
 
 **Kurz:** Die Bibliothek `ATK.TypeForge`, die aus C#-Typen TypeScript-Code erzeugt.
 
-**Details:** Einstiegspunkt ist `Generator.TypeScript`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
+**Details:** Einstiegspunkt ist `Generator.TypeScript` oder `Generator.Php`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
 
 **Abgrenzung:** Kein Werkzeug für Laufzeit-Konvertierung von Daten.
 
-**Im Code:** `Generator`, `IGenerator`, `TypeScriptGenerator`, `ILanguageRenderer`, `TypeScriptRenderer`.
+**Im Code:** `Generator`, `IGenerator`, `TypeScriptGenerator`, `PhpGenerator`, `ILanguageRenderer`, `TypeScriptRenderer`, `PhpRenderer`.
 
 ## Generierungsmodus
 
@@ -192,11 +192,11 @@ stand: 2026-12-17
 
 **Kurz:** Eine Textvorlage, die den TypeScript-Code erzeugt.
 
-**Details:** Die Vorlagen liegen unter `Templates/TypeScript/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
+**Details:** Die Vorlagen liegen je Sprache getrennt, zum Beispiel unter `Templates/TypeScript/SeparatedFiles/` und `Templates/Php/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
 
 **Abgrenzung:** Keine Laufzeit-Vorlage aus Dateien.
 
-**Im Code:** `Templates/TypeScript/SeparatedFiles/**/*.tt`.
+**Im Code:** `Templates/TypeScript/SeparatedFiles/**/*.tt`, `Templates/Php/SeparatedFiles/**/*.tt`.
 
 ## Typ-Abhängigkeit
 
