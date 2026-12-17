@@ -29,7 +29,7 @@ namespace ATK.TypeForge.Models
         public string[] ImplementsInterfaceTypeNames { get; set; } = [];
 
         public string GetImplementsInterfaceTypeNames =>
-            this.ImplementsInterfaceTypeNames.Aggregate((i1, i2) => $"{i1}, {i2}");
+            string.Join(", ", this.ImplementsInterfaceTypeNames);
 
         public string BaseTypeName { get; set; }
 

@@ -17,10 +17,10 @@ stand: 2026-12-17
 
 ### P2 — Typ-Mapping
 
-- [ ] `object[]` → `any[]`
-- [ ] `Dictionary<K,V>` → `{ [key: K]: V }` oder Doku anpassen
-- [ ] `DateOnly`, `TimeSpan`, `DateTimeOffset` → `string`
-- [ ] `Aggregate` ohne Seed durch `string.Join` ersetzen
+- [x] `object[]` → `any[]` — erledigt 2026-12-17
+- [x] `Dictionary<K,V>` → `{ [key: K]: V }` oder Doku anpassen — erledigt 2026-12-17
+- [x] `DateOnly`, `TimeSpan`, `DateTimeOffset` → `string` — erledigt 2026-12-17
+- [x] `Aggregate` ohne Seed durch `string.Join` ersetzen — erledigt 2026-12-17
 
 ### P3 — Aufräumen
 

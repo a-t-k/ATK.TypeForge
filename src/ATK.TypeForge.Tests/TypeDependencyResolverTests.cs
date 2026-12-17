@@ -51,6 +51,41 @@ namespace ATK.TypeForge.Tests
             True(result.Count == 2);
         }
 
+        [Fact]
+        public void Resolve_WhenPropertyIsDateOrTimeType_Works()
+        {
+            var resolver = new TypeDependencyResolver();
+            var result = resolver.GetDependencies(typeof(ClassWithDateAndTimeProperties));
+
+            NotNull(result);
+            True(result.Count == 1);
+            Contains(result, x => x.Type == typeof(ClassWithDateAndTimeProperties));
+        }
+
+        [Fact]
+        public void Resolve_WhenPropertyIsDictionary_Works()
+        {
+            var resolver = new TypeDependencyResolver();
+            var result = resolver.GetDependencies(typeof(ClassWithDictionaryProperty));
+
+            NotNull(result);
+            True(result.Count == 1);
+            Contains(result, x => x.Type == typeof(ClassWithDictionaryProperty));
+        }
+
+        private class ClassWithDateAndTimeProperties
+        {
+            public DateOnly Date { get; set; }
+            public TimeSpan Duration { get; set; }
+            public DateTimeOffset Timestamp { get; set; }
+            public DateOnly? OptionalDate { get; set; }
+        }
+
+        private class ClassWithDictionaryProperty
+        {
+            public Dictionary<string, int> Counts { get; set; } = [];
+        }
+
         private class ClassWithNullableProperty
         {
             public int? IamNullable { get; set; }

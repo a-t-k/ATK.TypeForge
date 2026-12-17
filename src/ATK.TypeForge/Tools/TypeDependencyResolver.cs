@@ -44,6 +44,9 @@ namespace ATK.TypeForge.Tools
             typeof(Array),
             typeof(Guid),
             typeof(DateTime),
+            typeof(DateOnly),
+            typeof(TimeSpan),
+            typeof(DateTimeOffset),
             typeof(Nullable<>),
             typeof(Nullable)
         ];

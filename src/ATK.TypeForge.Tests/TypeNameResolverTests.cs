@@ -132,5 +132,51 @@ namespace ATK.TypeForge.Tests
         {
             public IEnumerable<MyClass> GenericProperty1 { get; set; }
         }
+
+        [Fact]
+        public void Resolve_ObjectArray_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(object[])) == "any[]");
+        }
+
+        [Fact]
+        public void Resolve_ListOfObject_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(List<object>)) == "any[]");
+        }
+
+        [Fact]
+        public void Resolve_Dictionary_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(Dictionary<string, int>)) == "{ [key: string]: number }");
+        }
+
+        [Fact]
+        public void Resolve_DictionaryWithComplexValue_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(Dictionary<string, MyClass>)) == "{ [key: string]: MyClass }");
+        }
+
+        [Fact]
+        public void Resolve_DictionaryWithCollectionValue_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(Dictionary<int, List<string>>)) == "{ [key: number]: string[] }");
+        }
+
+        [Fact]
+        public void Resolve_DateAndTimeTypes_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(DateOnly)) == "string");
+            True(TypeNameResolver.Resolve(typeof(TimeSpan)) == "string");
+            True(TypeNameResolver.Resolve(typeof(DateTimeOffset)) == "string");
+        }
+
+        [Fact]
+        public void Resolve_NullableDateAndTimeTypes_Works()
+        {
+            True(TypeNameResolver.Resolve(typeof(DateOnly?)) == "string");
+            True(TypeNameResolver.Resolve(typeof(TimeSpan?)) == "string");
+            True(TypeNameResolver.Resolve(typeof(DateTimeOffset?)) == "string");
+        }
     }
 }

@@ -81,9 +81,7 @@ namespace ATK.TypeForge.Templates.SeparatedFiles.Enumerations
                     AddReturnType($"{name}<T>", type, returnTypes, itIsForReturnTypeName, itIsForPropertyName);
                 }
 
-                string genericArguments = type.GetGenericArguments()
-                    .Select(x => GetTypeScriptFieldTypeName(x, returnTypes, itIsForReturnTypeName, itIsForPropertyName))
-                    .Aggregate((x1, x2) => $"{x1}, {x2}");
+                string genericArguments = string.Join(", ", type.GetGenericArguments().Select(x => GetTypeScriptFieldTypeName(x, returnTypes, itIsForReturnTypeName, itIsForPropertyName)));
 
                 string genericResult = $"{name}<{genericArguments}>";
 

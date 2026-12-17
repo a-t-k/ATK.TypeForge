@@ -20,7 +20,8 @@ namespace ATK.TypeForge.Tools
 
         private static readonly HashSet<Type> stringTypes =
         [
-            typeof(char), typeof(string), typeof(Guid), typeof(DateTime)
+            typeof(char), typeof(string), typeof(Guid), typeof(DateTime),
+            typeof(DateOnly), typeof(TimeSpan), typeof(DateTimeOffset)
         ];
 
         private static readonly HashSet<Type> objectType =
@@ -61,10 +62,17 @@ namespace ATK.TypeForge.Tools
                             : replaceTypeNameWithThisName;
 
                     var genericTypeDefinitionGenericArguments = type.GetGenericArguments();
-                    string genericChainName = genericTypeDefinitionGenericArguments
-                        .Select(x => x.Name)
-                        .Aggregate((x1, x2) => $"{x1}, {x2}");
+                    string genericChainName = string.Join(", ", genericTypeDefinitionGenericArguments.Select(x => x.Name));
                     return $"{genericTypeDefinitionName}<{genericChainName}>";
+                }
+
+                // Dictionary<K, V>
+                if (type.GetGenericTypeDefinition() == typeof(Dictionary<,>))
+                {
+                    var dictionaryArguments = type.GetGenericArguments();
+                    string keyName = Resolve(dictionaryArguments[0], generateNullableTypesAsType);
+                    string valueName = Resolve(dictionaryArguments[1], generateNullableTypesAsType);
+                    return $"{{ [key: {keyName}]: {valueName} }}";
                 }
 
                 // IEnumerable<User>
@@ -80,9 +88,8 @@ namespace ATK.TypeForge.Tools
                     ? GetNameFromGenericName(type)
                     : replaceTypeNameWithThisName;
 
-                string genericArguments = type.GetGenericArguments()
-                    .Select(x => Resolve(x, generateNullableTypesAsType))
-                    .Aggregate((x1, x2) => $"{x1}, {x2}");
+                string genericArguments = string.Join(", ",
+                    type.GetGenericArguments().Select(x => Resolve(x, generateNullableTypesAsType)));
 
                 string genericResult = $"{name}<{genericArguments}>";
                 if (type.IsArray)
@@ -124,14 +131,14 @@ namespace ATK.TypeForge.Tools
                         return "string[]";
                     }
 
-                    if (type == typeof(bool))
+                    if (elementType == typeof(bool))
                     {
                         return "boolean[]";
                     }
 
                     if (objectType.Contains(elementType))
                     {
-                        return "any";
+                        return "any[]";
                     }
 
                     string elementName = Resolve(elementType);
