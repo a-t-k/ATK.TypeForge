@@ -16,6 +16,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ATK.TypeForge", "src\ATK.Ty
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ATK.TypeForge.Tests", "src\ATK.TypeForge.Tests\ATK.TypeForge.Tests.csproj", "{DE6B5603-2BE9-3571-B2B7-12DE534CA38B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ATK.TypeForge.Sample", "src\ATK.TypeForge.Sample\ATK.TypeForge.Sample.csproj", "{71CAA14E-B267-4C18-BF79-1C680CC3CF0E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +32,10 @@ Global
 		{DE6B5603-2BE9-3571-B2B7-12DE534CA38B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DE6B5603-2BE9-3571-B2B7-12DE534CA38B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DE6B5603-2BE9-3571-B2B7-12DE534CA38B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71CAA14E-B267-4C18-BF79-1C680CC3CF0E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71CAA14E-B267-4C18-BF79-1C680CC3CF0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71CAA14E-B267-4C18-BF79-1C680CC3CF0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71CAA14E-B267-4C18-BF79-1C680CC3CF0E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

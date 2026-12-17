@@ -6,7 +6,7 @@ namespace ATK.TypeForge.Tests
         public void GenerateWithOneFileGeneratorWorks()
         {
             var generator = new Generator()
-                .TypeScript()
+                .TypeScript
                 .OneFile()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))
@@ -37,7 +37,7 @@ namespace ATK.TypeForge.Tests
         public void GenerateWithOneFileGenerator_RendersInterfaces()
         {
             var generator = new Generator()
-                .TypeScript()
+                .TypeScript
                 .OneFile()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))
@@ -57,7 +57,7 @@ namespace ATK.TypeForge.Tests
         public void TwoGeneratorsWithDifferentInterfaceNames_DoNotInterfere()
         {
             var first = new Generator()
-                .TypeScript()
+                .TypeScript
                 .OneFile()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("IFirstCommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))
@@ -67,7 +67,7 @@ namespace ATK.TypeForge.Tests
                 .GenerateString().TransformedText;
 
             var second = new Generator()
-                .TypeScript()
+                .TypeScript
                 .OneFile()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ISecondCommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))

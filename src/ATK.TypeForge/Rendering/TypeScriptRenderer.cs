@@ -1,0 +1,80 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ATK.TypeForge.Models;
+using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CodeGenerationWarning;
+using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CommandInterface;
+using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.Commands;
+using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.ComplexTypes;
+using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.Enumerations;
+using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.TypeScriptImports;
+
+namespace ATK.TypeForge.Rendering
+{
+    public class TypeScriptRenderer : ILanguageRenderer
+    {
+        public string FileExtension => ".ts";
+
+        public string FolderExportFileName => "api";
+
+        public string IndexFileName => "index";
+
+        public ITypeNameResolver TypeNameResolver { get; } = new TypeScriptTypeNameResolver();
+
+        public string RenderWarning() => new CodeGenerationWarning().TransformText();
+
+        public string RenderCommandInterface(string interfaceName) =>
+            new CommandInterface { RequestCommandInterfaceName = interfaceName }.TransformText().Trim();
+
+        public string RenderEnum(GeneratorType type) =>
+            new EnumTypeScriptGenerator { TypeToGenerate = type }.TransformText().Trim();
+
+        public string RenderCommand(GeneratorType type) =>
+            new CommandTypeScriptGenerator { TypeToGenerate = type }.TransformText().Trim();
+
+        public string RenderClass(GeneratorType type) =>
+            new ComplexTypeScriptGenerator { TypeToGenerate = type }.TransformText().Trim();
+
+        public string RenderInterface(GeneratorType type) =>
+            new ComplexTypeScriptGenerator { TypeToGenerate = type }.TransformText().Trim();
+
+        public string RenderImports(IEnumerable<ImportDependency> dependencies) =>
+            new TypeScriptImports { Dependencies = dependencies.ToList() }.TransformText();
+
+        public string RenderFolderExport(IEnumerable<FileMetadata> files)
+        {
+            var exports = new List<string>();
+
+            foreach (var file in files)
+            {
+                string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(file.FileName);
+                string exportType = file.Name == fileNameWithoutExtension
+                    ? "*"
+                    : $"{{ {fileNameWithoutExtension} as {file.Name} }}";
+
+                exports.Add($"""
+                             export {exportType} from "./{fileNameWithoutExtension}";
+                             """);
+            }
+
+            return string.Join("\n", exports);
+        }
+
+        public string RenderIndex(IEnumerable<string> folderPaths)
+        {
+            var exports = new List<string>();
+            foreach (string folderPath in folderPaths)
+            {
+                string path = string.IsNullOrWhiteSpace(folderPath)
+                    ? this.FolderExportFileName
+                    : folderPath + "/" + this.FolderExportFileName;
+
+                exports.Add($"""
+                             export * from "./{path}";
+                             """);
+            }
+
+            return string.Join("\n", exports);
+        }
+    }
+}

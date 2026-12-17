@@ -1,3 +1,4 @@
+using ATK.TypeForge.Rendering;
 using ATK.TypeForge.Tools.GeneratorTypes;
 using static Xunit.Assert;
 
@@ -8,13 +9,13 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(MyDerivedTestClass), null);
+            var meta = ClassGeneratorType.Get(typeof(MyDerivedTestClass), null, new TypeScriptTypeNameResolver());
             NotNull(meta);
             True(meta.BaseTypeName == "MyBaseClass<MyGenericType>");
             True(meta.Name == "MyDerivedTestClass");
             True(meta.Members.Count() == 2);
 
-            meta = ClassGeneratorType.Get(typeof(MyBaseClass<>), null);
+            meta = ClassGeneratorType.Get(typeof(MyBaseClass<>), null, new TypeScriptTypeNameResolver());
             NotNull(meta);
             True(meta.BaseTypeName == string.Empty);
             True(meta.Name == "MyBaseClass<T>");

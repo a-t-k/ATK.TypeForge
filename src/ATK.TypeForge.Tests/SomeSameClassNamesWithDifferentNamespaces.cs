@@ -17,7 +17,7 @@ namespace ATK.TypeForge.Tests
         public void Generation__Works()
         {
             var generated = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))

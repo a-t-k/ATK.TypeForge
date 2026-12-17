@@ -10,7 +10,7 @@ namespace ATK.TypeForge.Tests
         {
             string outputDirectory = "test";
             var generator = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))
@@ -34,7 +34,7 @@ namespace ATK.TypeForge.Tests
         {
             string outputDirectory = "test";
             var generator = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))
@@ -50,7 +50,7 @@ namespace ATK.TypeForge.Tests
 
             int countIndexFiles = generator.BuildFiles.Count(f => f.Path.EndsWith("index.ts"));
             int countCollisionFreeNameInApiContent = generator.BuildFiles.Count(f =>
-                f.BuildFiLeType == BuildFiLeType.ApiFile && f.Content.Contains("UserRoles_4"));
+                f.BuildFiLeType == BuildFiLeType.FolderExportFile && f.Content.Contains("UserRoles_4"));
 
             Assert.True(countIndexFiles == 1);
             Assert.True(countCollisionFreeNameInApiContent == 1);
@@ -64,7 +64,7 @@ namespace ATK.TypeForge.Tests
             var interfaceFilterType = typeof(IRequestCommand);
             var interfaceCommandType = typeof(ICommand<>);
             var generator = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(interfaceFilterType)
@@ -86,7 +86,7 @@ namespace ATK.TypeForge.Tests
             var interfaceFilterType = typeof(IRequestCommand);
             var interfaceCommandType = typeof(ICommand<>);
             var generator = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
                 .SetInterfaceFilter(interfaceFilterType)
@@ -105,7 +105,7 @@ namespace ATK.TypeForge.Tests
         public void TwoGeneratorsWithDifferentInterfaceNames_DoNotInterfere()
         {
             var first = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("IFirstCommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))
@@ -116,7 +116,7 @@ namespace ATK.TypeForge.Tests
                 .Build("test");
 
             var second = new Generator()
-                .TypeScript()
+                .TypeScript
                 .SeparatedFiles()
                 .SetRequestCommandInterfaceNameForGeneratedCommands("ISecondCommand")
                 .SetInterfaceFilter(typeof(IRequestCommand))

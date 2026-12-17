@@ -7,11 +7,11 @@ stand: 2026-12-17
 
 ## Begriffsindex
 
-- [[#Barrel-Export]]
 - [[#Command]]
 - [[#Command-Interface]]
 - [[#DTO]]
 - [[#Enum]]
+- [[#Folder-Export]]
 - [[#Generischer Typ]]
 - [[#Generator]]
 - [[#Generierungsmodus]]
@@ -27,15 +27,15 @@ stand: 2026-12-17
 - [[#Typ-Metadaten]]
 - [[#Zielordner]]
 
-## Barrel-Export
+## Folder-Export
 
 **Kurz:** Eine Datei, die alle Typen eines Ordners weiterreicht.
 
-**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine `api.ts` an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle `api.ts`-Dateien. Der Konsument importiert nur aus dem Index.
+**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in Python entspricht `__init__.py` mit Re-Exports demselben Zweck.
 
 **Abgrenzung:** Kein eigener Typ, nur eine Exportdatei.
 
-**Im Code:** `SeparatedFilesGeneratorWithRenderedTypes.CreateApiContent`, `CreateIndexContent`.
+**Im Code:** `ILanguageRenderer.RenderFolderExport`, `ILanguageRenderer.RenderIndex`, `TypeScriptRenderer.RenderFolderExport`, `TypeScriptRenderer.RenderIndex`.
 
 ## Command
 
@@ -91,21 +91,21 @@ stand: 2026-12-17
 
 **Kurz:** Die Bibliothek `ATK.TypeForge`, die aus C#-Typen TypeScript-Code erzeugt.
 
-**Details:** Einstiegspunkt ist `Generator.TypeScript()`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
+**Details:** Einstiegspunkt ist `Generator.TypeScript`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
 
 **Abgrenzung:** Kein Werkzeug für Laufzeit-Konvertierung von Daten.
 
-**Im Code:** `Generator`, `TypeScriptGenerator`.
+**Im Code:** `Generator`, `IGenerator`, `TypeScriptGenerator`, `ILanguageRenderer`, `TypeScriptRenderer`.
 
 ## Generierungsmodus
 
 **Kurz:** Die Art, wie die Ausgabe auf Dateien verteilt wird.
 
-**Details:** Es gibt zwei Modi: [[#SeparatedFiles]] erzeugt eine Datei je Typ mit [[#Barrel-Export]], [[#OneFile]] erzeugt eine einzige Datei mit allen Typen.
+**Details:** Es gibt zwei Modi: [[#SeparatedFiles]] erzeugt eine Datei je Typ mit [[#Folder-Export]], [[#OneFile]] erzeugt eine einzige Datei mit allen Typen.
 
 **Abgrenzung:** Kein Format der Typen; die Typen sind in beiden Modi gleich.
 
-**Im Code:** `TypeScriptGenerator.OneFile`, `TypeScriptGenerator.SeparatedFiles`.
+**Im Code:** `IGenerator.OneFile`, `IGenerator.SeparatedFiles`.
 
 ## Interface
 
@@ -143,7 +143,7 @@ stand: 2026-12-17
 
 **Details:** Die Ausgabe enthält Warnhinweis, [[#Command-Interface]], alle [[#Enum|Enums]], alle [[#Command|Commands]] und alle übrigen Typen in dieser Reihenfolge. Es gibt keine Importe.
 
-**Abgrenzung:** Kein [[#Barrel-Export]].
+**Abgrenzung:** Kein [[#Folder-Export]].
 
 **Im Code:** `OneFileGenerator`, `OneFileGeneratorWithMetaData`.
 
@@ -181,11 +181,11 @@ stand: 2026-12-17
 
 **Kurz:** Eine Textvorlage, die den TypeScript-Code erzeugt.
 
-**Details:** Die Vorlagen liegen unter `Templates/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
+**Details:** Die Vorlagen liegen unter `Templates/TypeScript/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
 
 **Abgrenzung:** Keine Laufzeit-Vorlage aus Dateien.
 
-**Im Code:** `Templates/SeparatedFiles/**/*.tt`.
+**Im Code:** `Templates/TypeScript/SeparatedFiles/**/*.tt`.
 
 ## Typ-Abhängigkeit
 

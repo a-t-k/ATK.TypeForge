@@ -35,7 +35,7 @@ Der Ablauf ist immer gleich: Typen auswählen, [[Glossar - Ubiquitous Language#T
 
 | Nr. | Kriterium |
 |---|---|
-| AK-1 | Der Einstieg erfolgt über `new Generator().TypeScript()`. |
+| AK-1 | Der Einstieg erfolgt über `new Generator().TypeScript`. |
 | AK-2 | Der Aufrufer wählt den Modus über `OneFile()` oder `SeparatedFiles()`. |
 | AK-3 | Nur nicht abstrakte Klassen, die das Filter-Interface implementieren, werden als [[Glossar - Ubiquitous Language#Command|Command]] erkannt. |
 | AK-4 | Der Name des Command-Interface ist über `SetRequestCommandInterfaceNameForGeneratedCommands` setzbar; ohne Angabe lautet er `ICommand`. |
@@ -55,7 +55,7 @@ Der Ablauf ist immer gleich: Typen auswählen, [[Glossar - Ubiquitous Language#T
 | AK-18 | XML-Dokumentation der C#-Typen wird als Kommentar über den Typ übernommen. |
 | AK-19 | Im Modus OneFile enthält eine Datei Warnhinweis, Command-Interface, Enums, Commands und übrige Typen in dieser Reihenfolge. |
 | AK-20 | Im Modus SeparatedFiles erhält jeder Typ eine eigene Datei im Ordner seines Namensraums. |
-| AK-21 | Im Modus SeparatedFiles erhält jeder Ordner eine `api.ts` und der Zielordner eine `index.ts` als [[Glossar - Ubiquitous Language#Barrel-Export|Barrel-Export]]. |
+| AK-21 | Im Modus SeparatedFiles erhält jeder Ordner eine `api.ts` und der Zielordner eine `index.ts` als [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]]. |
 | AK-22 | Im Modus SeparatedFiles enthält jede Datei die nötigen Importe und den Warnhinweis. |
 | AK-23 | Bei [[Glossar - Ubiquitous Language#Namenskollision|Namenskollision]] erhält der zweite Typ einen Zähler als Suffix, zum Beispiel `UserRoles_1`, und die `api.ts` exportiert ihn unter dem ursprünglichen Namen. |
 | AK-24 | Im Modus SeparatedFiles kann der Zielordner vor dem Schreiben geleert werden. |

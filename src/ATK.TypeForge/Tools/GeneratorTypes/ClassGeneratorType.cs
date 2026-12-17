@@ -3,41 +3,44 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using ATK.TypeForge.Models;
+using ATK.TypeForge.Rendering;
 
 namespace ATK.TypeForge.Tools.GeneratorTypes
 {
     public static class ClassGeneratorType
     {
-        public static GeneratorType Get(Type type, Type returnTypeFilter)
+        public static GeneratorType Get(Type type, Type returnTypeFilter, ITypeNameResolver typeNameResolver)
         {
-            string name = TypeNameResolver.Resolve(type);
+            string name = typeNameResolver.Resolve(type);
             var generatorType = new GeneratorType
             {
                 Name = name,
                 Type = type,
                 Kind = GeneratorTypeKind.Class,
-                ImplementsInterfaceTypeNames = GetInterfaceNames(type),
-                BaseTypeName = GetBaseName(type),
-                Members = GetMember(type),
+                ImplementsInterfaceTypeNames = GetInterfaceNames(type, typeNameResolver),
+                BaseTypeName = GetBaseName(type, typeNameResolver),
+                Members = GetMember(type, typeNameResolver),
                 TypeNameForJsonDeserialization = GetTypeForJsonDeserialization(type),
                 Documentation = type.GetDocumentation()?.OnlyDocumentationText()
             };
             return generatorType;
         }
 
-        public static GeneratorType GetCommand(Type type, Type implementOnlyThisInterfaceWhenExists = null,
+        public static GeneratorType GetCommand(Type type, ITypeNameResolver typeNameResolver,
+            Type implementOnlyThisInterfaceWhenExists = null,
             string replaceInterfaceNameWithThisOne = null)
         {
-            string name = TypeNameResolver.Resolve(type);
+            string name = typeNameResolver.Resolve(type);
             var generatorType = new GeneratorType
             {
                 Name = name,
                 Type = type,
                 Kind = GeneratorTypeKind.CommandClass,
                 ImplementsInterfaceTypeNames =
-                    GetInterfaceNames(type, implementOnlyThisInterfaceWhenExists, replaceInterfaceNameWithThisOne),
-                BaseTypeName = GetBaseName(type),
-                Members = GetMember(type),
+                    GetInterfaceNames(type, typeNameResolver, implementOnlyThisInterfaceWhenExists,
+                        replaceInterfaceNameWithThisOne),
+                BaseTypeName = GetBaseName(type, typeNameResolver),
+                Members = GetMember(type, typeNameResolver),
                 TypeNameForJsonDeserialization = GetTypeForJsonDeserialization(type),
                 Documentation = type.GetDocumentation()?.OnlyDocumentationText()
             };
@@ -45,7 +48,8 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
             return generatorType;
         }
 
-        private static string[] GetInterfaceNames(Type type, Type implementOnlyThisInterfaceWhenExists = null,
+        private static string[] GetInterfaceNames(Type type, ITypeNameResolver typeNameResolver,
+            Type implementOnlyThisInterfaceWhenExists = null,
             string replaceInterfaceNameWithThisName = null)
         {
             if (implementOnlyThisInterfaceWhenExists is not null)
@@ -63,7 +67,7 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 if (explicitType is not null)
                 {
                     string genericNameResult =
-                        TypeNameResolver.Resolve(explicitType, false, replaceInterfaceNameWithThisName);
+                        typeNameResolver.Resolve(explicitType, false, replaceInterfaceNameWithThisName);
                     return [genericNameResult];
                 }
             }
@@ -77,31 +81,30 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                         return i.Name;
                     }
 
-                    // name is generic. we get generic types 
-                    return TypeNameResolver.Resolve(i);
+                    // name is generic. we get generic types
+                    return typeNameResolver.Resolve(i);
                 }).ToArray();
         }
 
-        private static string GetBaseName(Type type)
+        private static string GetBaseName(Type type, ITypeNameResolver typeNameResolver)
         {
             string baseName = string.Empty;
             var baseType = type.BaseType;
             if (baseType != null && baseType != typeof(object) && baseType != typeof(ValueType))
             {
-                baseName = TypeNameResolver.Resolve(baseType);
+                baseName = typeNameResolver.Resolve(baseType);
             }
 
             return baseName;
         }
 
-        private static List<GeneratorMember> GetMember(Type type) =>
+        private static List<GeneratorMember> GetMember(Type type, ITypeNameResolver typeNameResolver) =>
             type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Select(p =>
                 {
                     var generatorMember = new GeneratorMember { Name = p.Name, Type = p.PropertyType };
 
-                    string propertyGenericTypeName =
-                        TypeNameResolver.Resolve(p.PropertyType);
+                    string propertyGenericTypeName = typeNameResolver.Resolve(p.PropertyType);
                     generatorMember.PropertyTypeName = propertyGenericTypeName;
                     return generatorMember;
                 }).ToList();

@@ -36,3 +36,12 @@ stand: 2026-12-17
 - [x] Offene Punkte der User Story aktualisieren (DateOnly, Dictionary, Record/Struct, SetReturnTypeOfCommands, Methodennamen) — erledigt 2026-12-17
 - [x] Structs und Records wie Klassen behandeln — erledigt 2026-12-17
 - [x] README: `GenerateTypeScript()`/`Build()` an tatsächliche API anpassen — erledigt 2026-12-17
+
+### P5 — Mehrsprachigkeit
+
+- [x] Sprachneutrale Pipeline von TypeScript-Renderer trennen (siehe `01 Projekt-Wissen/Mehrsprachigkeit.md`) — erledigt 2026-12-17
+- [x] `TypeNameResolver` als Strategie pro Sprache — erledigt 2026-12-17
+- [x] `TypeScriptImportDependency` → `ImportDependency` — erledigt 2026-12-17
+- [x] `BuildFiLeType` neutral benennen (`GeneratedSource`, `FolderExportFile`, `IndexFile`) — erledigt 2026-12-17
+- [x] `Generator` um weitere Sprachmethoden erweiterbar machen — erledigt 2026-12-17
+- [ ] Zweite Zielsprache als Machbarkeitsnachweis umsetzen

@@ -5,7 +5,6 @@ Code generator for automatic generation of TypeScript types from C# types using 
 ## Requirements
 
 - **.NET 10.0**
-- **Microsoft.CodeAnalysis 5.0.0**
 - **System.CodeDom 10.0.1**
 
 ## Entry Point
@@ -14,12 +13,13 @@ Code generator for automatic generation of TypeScript types from C# types using 
 using ATK.TypeForge;
 
 var generator = new Generator();
-var tsGenerator = generator.TypeScript();
+var tsGenerator = generator.TypeScript;
 ```
 
 The class **`Generator`** is the central entry point:
-- `Generator.TypeScript()` → Instantiates `TypeScriptGenerator`
-- `TypeScriptGenerator` orchestrates the entire generation process
+- `Generator.TypeScript` → returns an `IGenerator` (currently `TypeScriptGenerator`)
+- `IGenerator` provides `OneFile()` and `SeparatedFiles()`
+- Language-specific output is controlled by an `ILanguageRenderer` (currently `TypeScriptRenderer`)
 
 ## Generation Modes
 
@@ -27,7 +27,7 @@ The class **`Generator`** is the central entry point:
 - One file per type
 - Barrel export via `index.ts`
 - Automatic directory clearing with flag
-- Template: `Templates/SeparatedFiles/`
+- Template: `Templates/TypeScript/SeparatedFiles/`
 - Classes: `SeparatedFilesGenerator`, `SeparatedFilesGeneratorWithMetaData`, `SeparatedFilesGeneratorWithRenderedTypes`
 
 **OneFile** - All types in one file
@@ -39,12 +39,16 @@ The class **`Generator`** is the central entry point:
 
 | Component | Description |
 |---|---|
-| **Generator** | Entry point, creates `TypeScriptGenerator` |
-| **TypeScriptGenerator** | Orchestrates the generation process |
-| **SeparatedFilesGenerator** | Generates separate TS files per type |
-| **OneFileGenerator** | Generates all types into one TS file |
+| **Generator** | Entry point, provides an `IGenerator` per target language |
+| **IGenerator** | Language-neutral entry with `OneFile()` and `SeparatedFiles()` |
+| **TypeScriptGenerator** | Implements `IGenerator` for TypeScript |
+| **ILanguageRenderer** | Language-specific output (templates, file names, type mapping) |
+| **TypeScriptRenderer** | Implements `ILanguageRenderer` for TypeScript |
+| **SeparatedFilesGenerator** | Generates separate files per type |
+| **OneFileGenerator** | Generates all types into one file |
 | **TypeDependencyResolver** | Recursively resolves type dependencies |
-| **TypeNameResolver** | Converts C# names to TypeScript names |
+| **ITypeNameResolver** | Converts C# names to target language names |
+| **TypeScriptTypeNameResolver** | Implements `ITypeNameResolver` for TypeScript |
 | **GeneratorType** | Represents a C# type with metadata |
 | **GeneratorMember** | Represents a property/field of a type |
 
@@ -66,12 +70,12 @@ The class **`Generator`** is the central entry point:
 ## Template Engine
 
 T4 Text Templates in `Templates/`:
-- `SeparatedFiles/ComplexTypes/` - Class/Interface generation
-- `SeparatedFiles/Commands/` - Command generation
-- `SeparatedFiles/CommandInterface/` - Command interface
-- `SeparatedFiles/Enumerations/` - Enum generation
-- `SeparatedFiles/TypeScriptImports/` - Import statements
-- `SeparatedFiles/CodeGenerationWarning/` - Generation header
+- `TypeScript/SeparatedFiles/ComplexTypes/` - Class/Interface generation
+- `TypeScript/SeparatedFiles/Commands/` - Command generation
+- `TypeScript/SeparatedFiles/CommandInterface/` - Command interface
+- `TypeScript/SeparatedFiles/Enumerations/` - Enum generation
+- `TypeScript/SeparatedFiles/TypeScriptImports/` - Import statements
+- `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generation header
 
 ## API
 
@@ -81,7 +85,7 @@ T4 Text Templates in `Templates/`:
 using ATK.TypeForge;
 
 var generator = new Generator();
-var tsGenerator = generator.TypeScript();
+var tsGenerator = generator.TypeScript;
 
 var builtFiles = tsGenerator
     .SeparatedFiles()
@@ -103,7 +107,7 @@ builtFiles.Save(clearDestinationFolder: true);
 using ATK.TypeForge;
 
 var generator = new Generator();
-var tsGenerator = generator.TypeScript();
+var tsGenerator = generator.TypeScript;
 
 var builtFile = tsGenerator
     .OneFile()
@@ -252,7 +256,7 @@ var dtos = assembly.GetTypes()
 2. **Configure generator:**
 ```csharp
 var generator = new Generator()
-    .TypeScript()
+    .TypeScript
     .SeparatedFiles()
     .SetInterfaceFilter(typeof(IRequestCommand))
     .SetReturnTypeOfCommands(typeof(ICommand<>))
@@ -281,8 +285,10 @@ ATK.TypeForge/
 │  ├─ ATK.TypeForge/
 │  │  ├─ Generators/          # Generator logic (SeparatedFiles, OneFile)
 │  │  ├─ Models/              # BuildFile, GeneratorType, etc.
-│  │  ├─ Templates/           # TypeScript Template Engine
+│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer
+│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/)
 │  │  └─ Tools/               # TypeFileGenerator, TypeResolver, etc.
+│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript aus C#
 │  └─ ATK.TypeForge.Tests/
 │     └─ ...                  # Unit & Integration Tests
 └─ README.md                  # This file
@@ -293,7 +299,7 @@ ATK.TypeForge/
 ## 🧪 Tests
 
 ```bash
-dotnet test src/ATK.TypeForge.Tests/ATK.TypeForge.Tests.csproj
+dotnet test TypeForge.sln
 ```
 
 Tests verify:

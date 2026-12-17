@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ATK.TypeForge.Models;
+using ATK.TypeForge.Rendering;
 using ATK.TypeForge.Tools.GeneratorTypes;
 
 namespace ATK.TypeForge.Tools
@@ -26,17 +27,19 @@ namespace ATK.TypeForge.Tools
         /// Say we have "explicitCommandInterfaceToFilter" set to ICommand, and this param is set to "MyCommand"
         /// so result will be "MyCommand". So can ICommand changed in one Name for TypeScript. Generic will stay.
         /// </param>
+        /// <param name="typeNameResolver">Resolves type names for the target language.</param>
         /// <returns></returns>
         public static List<GeneratorType> GetMetadataForCommands(IEnumerable<Type> types, Type interfaceFilterType,
-            Type explicitCommandInterfaceToFilter, string requestCommandInterfaceName)
+            Type explicitCommandInterfaceToFilter, string requestCommandInterfaceName,
+            ITypeNameResolver typeNameResolver)
         {
             var typesToGenerate = types
                 .Where(t => !t.IsAbstract)
                 .Where(t => t.GetInterfaces().Contains(interfaceFilterType) && t.IsClass);
             var generatorTypes = typesToGenerate.Select(t =>
                 {
-                    var commandMetaData = ClassGeneratorType.GetCommand(t, explicitCommandInterfaceToFilter,
-                        requestCommandInterfaceName);
+                    var commandMetaData = ClassGeneratorType.GetCommand(t, typeNameResolver,
+                        explicitCommandInterfaceToFilter, requestCommandInterfaceName);
                     return commandMetaData;
                 }
             );
@@ -44,7 +47,7 @@ namespace ATK.TypeForge.Tools
         }
 
         public static List<GeneratorType> GetGeneratorTypesMetadata(IEnumerable<Type> types,
-            Type returnTypeFilter)
+            ITypeNameResolver typeNameResolver, Type returnTypeFilter = null)
         {
             var typesToGenerate = types
                 .Where(t => (t.IsClass && !t.IsAbstract) || t.IsEnum || t.IsInterface || IsStruct(t));
@@ -60,11 +63,11 @@ namespace ATK.TypeForge.Tools
 
                     if (t.IsInterface)
                     {
-                        var interfaceGeneratorType = InterfaceGeneratorType.Get(t, returnTypeFilter);
+                        var interfaceGeneratorType = InterfaceGeneratorType.Get(t, returnTypeFilter, typeNameResolver);
                         return interfaceGeneratorType;
                     }
 
-                    var classGeneratorType = ClassGeneratorType.Get(t, returnTypeFilter);
+                    var classGeneratorType = ClassGeneratorType.Get(t, returnTypeFilter, typeNameResolver);
                     return classGeneratorType;
                 })
                 .ToList();

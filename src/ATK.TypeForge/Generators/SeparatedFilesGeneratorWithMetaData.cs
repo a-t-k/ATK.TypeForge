@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ATK.TypeForge.Models;
+using ATK.TypeForge.Rendering;
+using ATK.TypeForge.Tools;
+
+namespace ATK.TypeForge.Generators
+{
+    public class SeparatedFilesGeneratorWithMetaData(
+        GeneratorType[] metadata,
+        TypeFileGenerator typeFileGenerator,
+        string requestCommandInterfaceName,
+        ILanguageRenderer renderer) : ISeparatedFilesGeneratorWithMetaData
+    {
+        public ISeparatedFilesGeneratorWithRenderedTypes Generate(List<Type> ignoredCustomerTypes = null)
+        {
+            string generatedWarning = renderer.RenderWarning();
+
+            string generatedCommandInterface = renderer.RenderCommandInterface(requestCommandInterfaceName);
+            var commandInterfaceFileToSave = new FileMetadata
+            {
+                FileMetadataType = FileMetadataType.CommandInterface,
+                TransformedText = generatedCommandInterface,
+                FilePath = Path.Combine(""),
+                FileName = this.GetFileName(requestCommandInterfaceName),
+                Name = requestCommandInterfaceName,
+                Type = null
+            };
+
+            var generatedEnumerations = metadata.Where(x => x.Kind == GeneratorTypeKind.Enum).Select(e =>
+            {
+                string enumGenerated = renderer.RenderEnum(e);
+                string enumName = e.Name;
+                return new FileMetadata
+                {
+                    FileMetadataType = FileMetadataType.Enumeration,
+                    TransformedText = generatedWarning + enumGenerated,
+                    FilePath = Path.Combine(typeFileGenerator.NamespacePath(e.Type)),
+                    FileName = this.GetFileName(enumName),
+                    Type = e.Type,
+                    Name = enumName
+                };
+            }).ToArray();
+
+            var generatedCommands = metadata.Where(x => x.Kind == GeneratorTypeKind.CommandClass).Select(c =>
+            {
+                string name = typeFileGenerator.GetFileNameFromType(c.Type);
+                return new FileMetadata
+                {
+                    FileMetadataType = FileMetadataType.Command,
+                    FilePath = Path.Combine(typeFileGenerator.NamespacePath(c.Type)),
+                    FileName = this.GetFileName(name),
+                    Type = c.Type,
+                    Name = name
+                };
+            }).ToArray();
+
+            var generatedUsedTypes = metadata
+                .Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface).Select(c =>
+                {
+                    string name = typeFileGenerator.GetFileNameFromType(c.Type);
+                    return new FileMetadata
+                    {
+                        FileMetadataType = FileMetadataType.UsedType,
+                        Name = name,
+                        FilePath = Path.Combine(typeFileGenerator.NamespacePath(c.Type)),
+                        FileName = this.GetFileName(name),
+                        Type = c.Type
+                    };
+                }).ToArray();
+
+            var allGeneratedFiles = new List<FileMetadata> { commandInterfaceFileToSave };
+            allGeneratedFiles.AddRange(generatedEnumerations);
+            allGeneratedFiles.AddRange(generatedCommands);
+            allGeneratedFiles.AddRange(generatedUsedTypes);
+
+            SeparatedFilesGeneratorWithRenderedTypes.PreventNameCollision(allGeneratedFiles, renderer.FileExtension);
+
+            var filesByType = allGeneratedFiles
+                .Where(f => f.Type != null)
+                .GroupBy(f => f.Type)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            foreach (var command in metadata.Where(x => x.Kind == GeneratorTypeKind.CommandClass))
+            {
+                var file = filesByType[command.Type];
+                string commandGenerated = renderer.RenderCommand(command);
+                var dependencies = new TypeDependencyResolver(ignoredCustomerTypes).GetDependencies(command.Type, false);
+
+                var result = dependencies.Select(d => new ImportDependency
+                {
+                    Name = GetImportName(d.Type),
+                    Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
+                           + typeFileGenerator.NamespacePath(d.Type)
+                           + "/"
+                           + GetImportFileName(d.Type, filesByType)
+                }).ToList();
+                result.Add(new ImportDependency
+                {
+                    Name = requestCommandInterfaceName,
+                    Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
+                           + Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName)
+                });
+
+                string importsGenerated = renderer.RenderImports(result);
+                file.TransformedText = generatedWarning + importsGenerated + commandGenerated;
+            }
+
+            foreach (var usedType in metadata.Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface))
+            {
+                var file = filesByType[usedType.Type];
+                string generatedType = usedType.Kind == GeneratorTypeKind.Interface
+                    ? renderer.RenderInterface(usedType)
+                    : renderer.RenderClass(usedType);
+                var dependencies = new TypeDependencyResolver(ignoredCustomerTypes).GetDependencies(usedType.Type, false);
+
+                var result = dependencies.Select(d => new ImportDependency
+                {
+                    Name = GetImportName(d.Type),
+                    Path = typeFileGenerator.GenerateRelativePath(usedType.Type.Namespace)
+                           + typeFileGenerator.NamespacePath(d.Type)
+                           + "/"
+                           + GetImportFileName(d.Type, filesByType)
+                });
+
+                string importsGenerated = renderer.RenderImports(result.ToList());
+                file.TransformedText = generatedWarning + importsGenerated + generatedType;
+            }
+
+            return new SeparatedFilesGeneratorWithRenderedTypes(allGeneratedFiles, renderer);
+        }
+
+        private static string GetImportName(Type type) =>
+            new TypeFileGenerator().GetFileNameFromType(type);
+
+        private static string GetImportFileName(Type type, Dictionary<Type, FileMetadata> filesByType) =>
+            filesByType.TryGetValue(type, out var file)
+                ? Path.GetFileNameWithoutExtension(file.FileName)
+                : new TypeFileGenerator().GetFileNameFromType(type);
+
+        private string GetFileName(string name) => $"{name}{renderer.FileExtension}";
+    }
+}

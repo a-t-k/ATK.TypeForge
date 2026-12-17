@@ -32,27 +32,27 @@
         <PackageReference Include="System.CodeDom" Version="10.0.1" />
     </ItemGroup>
     <ItemGroup>
-        <None Update="Templates\SeparatedFiles\TypeScriptImports\TypeScriptImports.tt">
+        <None Update="Templates\TypeScript\SeparatedFiles\TypeScriptImports\TypeScriptImports.tt">
             <LastGenOutput>TypeScriptImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
+        <None Update="Templates\TypeScript\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
             <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\SeparatedFiles\CommandInterface\CommandInterface.tt">
+        <None Update="Templates\TypeScript\SeparatedFiles\CommandInterface\CommandInterface.tt">
             <LastGenOutput>CommandInterface.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\SeparatedFiles\Commands\CommandTypeScriptGenerator.tt">
+        <None Update="Templates\TypeScript\SeparatedFiles\Commands\CommandTypeScriptGenerator.tt">
             <LastGenOutput>CommandTypeScriptGenerator.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\SeparatedFiles\ComplexTypes\ComplexTypeScriptGenerator.tt">
+        <None Update="Templates\TypeScript\SeparatedFiles\ComplexTypes\ComplexTypeScriptGenerator.tt">
             <LastGenOutput>ComplexTypeScriptGenerator.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\SeparatedFiles\Enumerations\EnumTypeScriptGenerator.tt">
+        <None Update="Templates\TypeScript\SeparatedFiles\Enumerations\EnumTypeScriptGenerator.tt">
             <LastGenOutput>EnumTypeScriptGenerator.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
@@ -62,32 +62,32 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Update="Templates\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
+        <Compile Update="Templates\TypeScript\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
             <DependentUpon>CodeGenerationWarning.tt</DependentUpon>
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
         </Compile>
-        <Compile Update="Templates\SeparatedFiles\CommandInterface\CommandInterface.cs">
+        <Compile Update="Templates\TypeScript\SeparatedFiles\CommandInterface\CommandInterface.cs">
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>CommandInterface.tt</DependentUpon>
         </Compile>
-        <Compile Update="Templates\SeparatedFiles\Commands\CommandTypeScriptGenerator.cs">
+        <Compile Update="Templates\TypeScript\SeparatedFiles\Commands\CommandTypeScriptGenerator.cs">
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>CommandTypeScriptGenerator.tt</DependentUpon>
         </Compile>
-        <Compile Update="Templates\SeparatedFiles\ComplexTypes\ComplexTypeScriptGenerator.cs">
+        <Compile Update="Templates\TypeScript\SeparatedFiles\ComplexTypes\ComplexTypeScriptGenerator.cs">
           <DesignTime>True</DesignTime>
           <AutoGen>True</AutoGen>
           <DependentUpon>ComplexTypeScriptGenerator.tt</DependentUpon>
         </Compile>
-        <Compile Update="Templates\SeparatedFiles\Enumerations\EnumTypeScriptGenerator.cs">
+        <Compile Update="Templates\TypeScript\SeparatedFiles\Enumerations\EnumTypeScriptGenerator.cs">
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>EnumTypeScriptGenerator.tt</DependentUpon>
         </Compile>
-        <Compile Update="Templates\SeparatedFiles\TypeScriptImports\TypeScriptImports.cs">
+        <Compile Update="Templates\TypeScript\SeparatedFiles\TypeScriptImports\TypeScriptImports.cs">
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>TypeScriptImports.tt</DependentUpon>

@@ -1,3 +1,4 @@
+using ATK.TypeForge.Rendering;
 using ATK.TypeForge.Tools.GeneratorTypes;
 using static Xunit.Assert;
 
@@ -8,15 +9,15 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(GenerateTestClass), null);
+            var meta = ClassGeneratorType.Get(typeof(GenerateTestClass), null, Resolver);
             NotNull(meta);
-            meta = ClassGeneratorType.Get(typeof(PaginationResponse<>), null);
+            meta = ClassGeneratorType.Get(typeof(PaginationResponse<>), null, Resolver);
             NotNull(meta);
-            meta = ClassGeneratorType.Get(typeof(GetUsersRequestCommand), null);
+            meta = ClassGeneratorType.Get(typeof(GetUsersRequestCommand), null, Resolver);
             NotNull(meta);
 
             // test that interface detection works
-            meta = ClassGeneratorType.Get(typeof(GenerateTestClassWithInterface), null);
+            meta = ClassGeneratorType.Get(typeof(GenerateTestClassWithInterface), null, Resolver);
             NotNull(meta);
             True(meta.ImplementsInterfaceTypeNames.Any());
         }
@@ -24,7 +25,7 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_Command_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(SaveStrukturelementenOrderInOrgaRequestCommand), null);
+            var meta = ClassGeneratorType.Get(typeof(SaveStrukturelementenOrderInOrgaRequestCommand), null, Resolver);
             NotNull(meta);
             Contains(meta.Members, x => x.PropertyTypeName == "OrderedItem<number>[]");
         }
@@ -32,10 +33,12 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_GenericInterface_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(ClassWithGenericInterface), null);
+            var meta = ClassGeneratorType.Get(typeof(ClassWithGenericInterface), null, Resolver);
             NotNull(meta);
             Contains(meta.ImplementsInterfaceTypeNames, x => x == "IGenericInterface<number>");
         }
+
+        private static readonly ITypeNameResolver Resolver = new TypeScriptTypeNameResolver();
 
         private class ClassWithGenericInterface : IGenericInterface<int>
         {
@@ -48,7 +51,7 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_Struct_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(TestStruct), null);
+            var meta = ClassGeneratorType.Get(typeof(TestStruct), null, Resolver);
             NotNull(meta);
             True(meta.Kind == ATK.TypeForge.Models.GeneratorTypeKind.Class);
             True(meta.BaseTypeName == string.Empty);
@@ -59,7 +62,7 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_RecordStruct_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(TestRecordStruct), null);
+            var meta = ClassGeneratorType.Get(typeof(TestRecordStruct), null, Resolver);
             NotNull(meta);
             True(meta.Kind == ATK.TypeForge.Models.GeneratorTypeKind.Class);
             True(meta.BaseTypeName == string.Empty);
@@ -70,7 +73,7 @@ namespace ATK.TypeForge.Tests
         [Fact]
         public void Generate_Record_Works()
         {
-            var meta = ClassGeneratorType.Get(typeof(TestRecord), null);
+            var meta = ClassGeneratorType.Get(typeof(TestRecord), null, Resolver);
             NotNull(meta);
             True(meta.Kind == ATK.TypeForge.Models.GeneratorTypeKind.Class);
             True(meta.BaseTypeName == string.Empty);

@@ -1,12 +1,13 @@
-using ATK.TypeForge.Generators.TypeScript.OneFile;
-using ATK.TypeForge.Generators.TypeScript.SeparatedFiles;
+using ATK.TypeForge.Rendering;
 
 namespace ATK.TypeForge.Generators.TypeScript
 {
-    public class TypeScriptGenerator
+    public class TypeScriptGenerator : IGenerator
     {
-        public OneFileGenerator OneFile() => new();
+        private readonly ILanguageRenderer renderer = new TypeScriptRenderer();
 
-        public SeparatedFilesGenerator SeparatedFiles() => new();
+        public IOneFileGenerator OneFile() => new OneFileGenerator(this.renderer);
+
+        public ISeparatedFilesGenerator SeparatedFiles() => new SeparatedFilesGenerator(this.renderer);
     }
 }
