@@ -179,7 +179,11 @@ dotnet test
 - ATK.TypeForge
 - Repository: https://www.nuget.org/packages/ATK.TypeForge
 - Lizenz: LICENSE
-|----------|-----|--------------|-----------|
+
+### Zeitersparnis
+
+| Szenario | Manuell | Mit Generator | Zeitersparnis |
+|----------|---------|---------------|---------------|
 | Pro Änderung | 2-3 Stunden | 5 Minuten | 95% |
 | Pro Woche (5 Änderungen) | 50-75 Stunden | 25 Minuten | 95% |
 | Pro Monat | 200-300 Stunden | 100 Minuten | 95% |
