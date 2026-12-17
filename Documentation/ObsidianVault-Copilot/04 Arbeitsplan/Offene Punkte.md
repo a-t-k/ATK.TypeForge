@@ -34,4 +34,5 @@ stand: 2026-12-17
 
 - [x] Haupt-Vault: `ObsidianVault-Copilot` in Skill erwähnt, aber nicht vorhanden — jetzt angelegt
 - [x] Offene Punkte der User Story aktualisieren (DateOnly, Dictionary, Record/Struct, SetReturnTypeOfCommands, Methodennamen) — erledigt 2026-12-17
+- [x] Structs und Records wie Klassen behandeln — erledigt 2026-12-17
 - [x] README: `GenerateTypeScript()`/`Build()` an tatsächliche API anpassen — erledigt 2026-12-17

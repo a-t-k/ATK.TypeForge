@@ -105,12 +105,12 @@ namespace ATK.TypeForge.Tools
                 }
             }
 
-            if (type.IsClass || type.IsInterface)
+            if (type.IsClass || type.IsInterface || IsStruct(type))
             {
                 if (this.options.ResolveInherits)
                 {
                     var baseType = type.BaseType;
-                    if (baseType != null && baseType != typeof(object))
+                    if (baseType != null && baseType != typeof(object) && baseType != typeof(ValueType))
                     {
                         this.ResolveGenericsFromType([baseType], dependencies);
                     }
@@ -171,7 +171,8 @@ namespace ATK.TypeForge.Tools
         {
             bool result = !this.ignoredCSharpComplexTypes.Any(it => it.IsAssignableFrom(type))
                           && !this.ignoredCSharpValueType.Contains(type)
-                          && !this.ignoreCustomerTypes.Any(it => it.IsAssignableFrom(type));
+                          && !this.ignoreCustomerTypes.Any(it => it.IsAssignableFrom(type))
+                          && type.Namespace?.StartsWith("System") != true;
             result = type.IsGenericType
                 ? result && this.ignoreCustomerTypes.All(it => type.GetGenericTypeDefinition() != it)
                 : result;
@@ -224,7 +225,7 @@ namespace ATK.TypeForge.Tools
             {
                 return TypeKind.Interface;
             }
-            else if (type.IsClass)
+            else if (type.IsClass || IsStruct(type))
             {
                 return TypeKind.Class;
             }
@@ -235,6 +236,9 @@ namespace ATK.TypeForge.Tools
 
             return TypeKind.Unknown;
         }
+
+        private static bool IsStruct(Type type) =>
+            type.IsValueType && !type.IsPrimitive && !type.IsEnum && type != typeof(void);
 
         public enum TypeKind
         {

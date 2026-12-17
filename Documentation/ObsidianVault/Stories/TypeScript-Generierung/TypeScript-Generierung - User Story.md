@@ -72,4 +72,4 @@ Der Ablauf ist immer gleich: Typen auswählen, [[Glossar - Ubiquitous Language#T
 
 ## 6. Offene Punkte
 
-- Die Dokumentation nennt `Record` und `Struct` als Typarten; im Code gibt es nur `Interface`, `Enum`, `Class` und `CommandClass`.
+- Keine offenen Punkte.

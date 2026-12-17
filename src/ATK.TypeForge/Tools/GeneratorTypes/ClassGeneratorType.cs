@@ -68,23 +68,25 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 }
             }
 
-            return type.GetInterfaces().Select(i =>
-            {
-                if (!i.IsGenericType)
+            return type.GetInterfaces()
+                .Where(i => i.Namespace?.StartsWith("System") != true)
+                .Select(i =>
                 {
-                    return i.Name;
-                }
+                    if (!i.IsGenericType)
+                    {
+                        return i.Name;
+                    }
 
-                // name is generic. we get generic types 
-                return TypeNameResolver.Resolve(i);
-            }).ToArray();
+                    // name is generic. we get generic types 
+                    return TypeNameResolver.Resolve(i);
+                }).ToArray();
         }
 
         private static string GetBaseName(Type type)
         {
             string baseName = string.Empty;
             var baseType = type.BaseType;
-            if (baseType != null && baseType != typeof(object))
+            if (baseType != null && baseType != typeof(object) && baseType != typeof(ValueType))
             {
                 baseName = TypeNameResolver.Resolve(baseType);
             }

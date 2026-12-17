@@ -86,6 +86,26 @@ namespace ATK.TypeForge.Tests
             public Dictionary<string, int> Counts { get; set; } = [];
         }
 
+        [Fact]
+        public void Resolve_WhenPropertyIsStruct_Works()
+        {
+            var resolver = new TypeDependencyResolver();
+            var result = resolver.GetDependencies(typeof(ClassWithStructProperty));
+
+            NotNull(result);
+            Contains(result, x => x.Type == typeof(TestStruct));
+        }
+
+        private class ClassWithStructProperty
+        {
+            public TestStruct Data { get; set; }
+        }
+
+        private struct TestStruct
+        {
+            public string Name { get; set; }
+        }
+
         private class ClassWithNullableProperty
         {
             public int? IamNullable { get; set; }

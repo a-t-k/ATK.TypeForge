@@ -45,6 +45,49 @@ namespace ATK.TypeForge.Tests
         {
         }
 
+        [Fact]
+        public void Generate_Struct_Works()
+        {
+            var meta = ClassGeneratorType.Get(typeof(TestStruct), null);
+            NotNull(meta);
+            True(meta.Kind == ATK.TypeForge.Models.GeneratorTypeKind.Class);
+            True(meta.BaseTypeName == string.Empty);
+            Contains(meta.Members, x => x.PropertyTypeName == "string");
+            Contains(meta.Members, x => x.PropertyTypeName == "number");
+        }
+
+        [Fact]
+        public void Generate_RecordStruct_Works()
+        {
+            var meta = ClassGeneratorType.Get(typeof(TestRecordStruct), null);
+            NotNull(meta);
+            True(meta.Kind == ATK.TypeForge.Models.GeneratorTypeKind.Class);
+            True(meta.BaseTypeName == string.Empty);
+            Contains(meta.Members, x => x.PropertyTypeName == "string");
+            Contains(meta.Members, x => x.PropertyTypeName == "number");
+        }
+
+        [Fact]
+        public void Generate_Record_Works()
+        {
+            var meta = ClassGeneratorType.Get(typeof(TestRecord), null);
+            NotNull(meta);
+            True(meta.Kind == ATK.TypeForge.Models.GeneratorTypeKind.Class);
+            True(meta.BaseTypeName == string.Empty);
+            Contains(meta.Members, x => x.PropertyTypeName == "string");
+            Contains(meta.Members, x => x.PropertyTypeName == "number");
+        }
+
+        private struct TestStruct
+        {
+            public string Name { get; set; }
+            public int Age { get; set; }
+        }
+
+        private record struct TestRecordStruct(string Name, int Age);
+
+        private record TestRecord(string Name, int Age);
+
         private class GenerateTestClass
         {
             public int Id { get; set; }

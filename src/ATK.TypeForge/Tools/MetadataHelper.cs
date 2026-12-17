@@ -47,7 +47,7 @@ namespace ATK.TypeForge.Tools
             Type returnTypeFilter)
         {
             var typesToGenerate = types
-                .Where(t => (t.IsClass && !t.IsAbstract) || t.IsEnum || t.IsInterface);
+                .Where(t => (t.IsClass && !t.IsAbstract) || t.IsEnum || t.IsInterface || IsStruct(t));
 
             var generatorTypes = typesToGenerate
                 .Select(t =>
@@ -71,5 +71,8 @@ namespace ATK.TypeForge.Tools
 
             return generatorTypes;
         }
+
+        private static bool IsStruct(Type type) =>
+            type.IsValueType && !type.IsPrimitive && !type.IsEnum && type != typeof(void);
     }
 }
