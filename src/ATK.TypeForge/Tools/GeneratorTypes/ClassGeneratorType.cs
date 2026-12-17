@@ -20,7 +20,6 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 BaseTypeName = GetBaseName(type),
                 Members = GetMember(type),
                 TypeNameForJsonDeserialization = GetTypeForJsonDeserialization(type),
-                ReturnTypeName = name,
                 Documentation = type.GetDocumentation()?.OnlyDocumentationText()
             };
             return generatorType;
@@ -40,7 +39,6 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 BaseTypeName = GetBaseName(type),
                 Members = GetMember(type),
                 TypeNameForJsonDeserialization = GetTypeForJsonDeserialization(type),
-                ReturnTypeName = name,
                 Documentation = type.GetDocumentation()?.OnlyDocumentationText()
             };
 

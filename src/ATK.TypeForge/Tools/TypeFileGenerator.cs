@@ -24,12 +24,6 @@ namespace ATK.TypeForge.Tools
             }
         }
 
-        public string BuildFilePath(Type type, string outputDirectory)
-        {
-            string namespacePath = this.NamespacePath(type);
-            return Path.Combine(outputDirectory, namespacePath);
-        }
-
         public string GetFileNameFromType(Type type)
         {
             if (!type.IsGenericType)
@@ -65,6 +59,5 @@ namespace ATK.TypeForge.Tools
 
     public class TypeFileGeneratorOptions
     {
-        public string RootFolder { get; set; } = string.Empty;
     }
 }

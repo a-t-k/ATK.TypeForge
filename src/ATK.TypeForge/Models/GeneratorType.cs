@@ -8,7 +8,6 @@ namespace ATK.TypeForge.Models
     {
         public string Name { get; set; }
         public string TypeNameForJsonDeserialization { get; set; }
-        public string ReturnTypeName { get; set; }
 
         public string CommandReturnTypeName
         {
@@ -34,7 +33,6 @@ namespace ATK.TypeForge.Models
         public string BaseTypeName { get; set; }
 
         public string[] Documentation { get; set; }
-        public string GeneratedCode { get; set; }
         public Type Type { get; set; }
         public override string ToString() => $"{this.Kind}-{this.Name}";
 

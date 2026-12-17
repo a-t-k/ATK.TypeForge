@@ -97,15 +97,15 @@ namespace ATK.TypeForge.Tests
         private class MyDerivedTestClass : MyBaseClass<MyGenericType>
         {
             public int Id { get; set; }
-            public string Name { get; set; }
-            public Person Owner { get; set; }
+            public string Name { get; set; } = string.Empty;
+            public Person Owner { get; set; } = new();
             public Guid TypeId { get; set; }
             public DateTime CreatedAt { get; set; }
         }
 
         private class MyBaseClass<T> : object
         {
-            public T Data { get; set; }
+            public T Data { get; set; } = default!;
         }
 
         private class MyGenericType
@@ -114,9 +114,9 @@ namespace ATK.TypeForge.Tests
 
         private class Person : ICustomer
         {
-            public string FirstName { get; set; }
-            public string LastName { get; set; }
-            public object Value { get; set; }
+            public string FirstName { get; set; } = string.Empty;
+            public string LastName { get; set; } = string.Empty;
+            public object Value { get; set; } = new();
         }
 
         private interface ICustomer
@@ -180,7 +180,7 @@ namespace ATK.TypeForge.Tests
         private class IncludeSelf
         {
             public int Id { get; set; }
-            public IncludeSelf Self { get; set; }
+            public IncludeSelf Self { get; set; } = null!;
         }
     }
 }

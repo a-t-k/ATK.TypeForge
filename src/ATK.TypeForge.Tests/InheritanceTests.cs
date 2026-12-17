@@ -24,12 +24,12 @@ namespace ATK.TypeForge.Tests
         private class MyDerivedTestClass : MyBaseClass<MyGenericType>
         {
             public int Id { get; set; }
-            public string Name { get; set; }
+            public string Name { get; set; } = string.Empty;
         }
 
         private class MyBaseClass<T>
         {
-            public T Data { get; set; }
+            public T Data { get; set; } = default!;
         }
 
         private class MyGenericType

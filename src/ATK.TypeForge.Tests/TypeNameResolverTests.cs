@@ -113,10 +113,10 @@ namespace ATK.TypeForge.Tests
 
         private class MyClassWithGenericProperty<T1, T2>
         {
-            public T1 GenericPropertyT1 { get; set; }
-            public T2 GenericPropertyT2 { get; set; }
-            public T1[] GenericPropertyT1Array { get; set; }
-            public T2[] GenericPropertyT2Array { get; set; }
+            public T1 GenericPropertyT1 { get; set; } = default!;
+            public T2 GenericPropertyT2 { get; set; } = default!;
+            public T1[] GenericPropertyT1Array { get; set; } = [];
+            public T2[] GenericPropertyT2Array { get; set; } = [];
         }
 
 
@@ -130,7 +130,7 @@ namespace ATK.TypeForge.Tests
 
         private class MyClassWithProperties
         {
-            public IEnumerable<MyClass> GenericProperty1 { get; set; }
+            public IEnumerable<MyClass> GenericProperty1 { get; set; } = [];
         }
 
         [Fact]
