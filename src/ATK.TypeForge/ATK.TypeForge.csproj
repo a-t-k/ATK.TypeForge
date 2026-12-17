@@ -1,0 +1,103 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>library</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+        <Title>C# to TypeScript code generator</Title>
+        <Version>01.01.09</Version>
+        <Description>
+            Code generator for automatic generation of TypeScript types from C# types using .NET Reflection.
+            Support generics and collections.
+            Result can be stored as one file for all types, or separated in files per type.
+        </Description>
+        <RepositoryUrl>https://github.com/a-t-k/ATK.TypeForge</RepositoryUrl>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="..\..\LICENSE">
+            <Pack>True</Pack>
+            <PackagePath>\</PackagePath>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="..\..\README.md">
+            <Pack>True</Pack>
+            <PackagePath>\</PackagePath>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis" Version="5.0.0" />
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.12.0-beta1.25218.8">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="5.0.0" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+        <PackageReference Include="System.CodeDom" Version="10.0.1" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="Templates\SeparatedFiles\TypeScriptImports\TypeScriptImports.tt">
+            <LastGenOutput>TypeScriptImports.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
+            <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\SeparatedFiles\CommandInterface\CommandInterface.tt">
+            <LastGenOutput>CommandInterface.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\SeparatedFiles\Commands\CommandTypeScriptGenerator.tt">
+            <LastGenOutput>CommandTypeScriptGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\SeparatedFiles\ComplexTypes\ComplexTypeScriptGenerator.tt">
+            <LastGenOutput>ComplexTypeScriptGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\SeparatedFiles\Enumerations\EnumTypeScriptGenerator.tt">
+            <LastGenOutput>EnumTypeScriptGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+        <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Update="Templates\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
+            <DependentUpon>CodeGenerationWarning.tt</DependentUpon>
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+        </Compile>
+        <Compile Update="Templates\SeparatedFiles\CommandInterface\CommandInterface.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandInterface.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\SeparatedFiles\Commands\CommandTypeScriptGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandTypeScriptGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\SeparatedFiles\ComplexTypes\ComplexTypeScriptGenerator.cs">
+          <DesignTime>True</DesignTime>
+          <AutoGen>True</AutoGen>
+          <DependentUpon>ComplexTypeScriptGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\SeparatedFiles\Enumerations\EnumTypeScriptGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>EnumTypeScriptGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\SeparatedFiles\TypeScriptImports\TypeScriptImports.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>TypeScriptImports.tt</DependentUpon>
+        </Compile>
+    </ItemGroup>
+</Project>

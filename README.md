@@ -1,4 +1,4 @@
-# ATK.Command.CsToTsGenerator - Technical Documentation
+# ATK.TypeForge - Technical Documentation
 
 Code generator for automatic generation of TypeScript types from C# types using .NET Reflection.
 
@@ -11,7 +11,7 @@ Code generator for automatic generation of TypeScript types from C# types using 
 ## Entry Point
 
 ```csharp
-using ATK.Command.CsToTsGenerator;
+using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript();
@@ -77,7 +77,7 @@ T4 Text Templates in `Templates/`:
 ### SeparatedFilesGenerator
 
 ```csharp
-using ATK.Command.CsToTsGenerator;
+using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript();
@@ -99,7 +99,7 @@ builtFiles.Save(clearDestinationFolder: true);
 ### OneFileGenerator
 
 ```csharp
-using ATK.Command.CsToTsGenerator;
+using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript();
@@ -157,7 +157,7 @@ builtFile.Save();
 
 ## Testing
 
-Test projects in `src/ATK.Command.CsToTsGenerator.Tests`:
+Test projects in `src/ATK.TypeForge.Tests`:
 
 - `GeneratorTypeTests` - Type recognition
 - `ClassGeneratorTypeTests` - Class generation
@@ -176,6 +176,6 @@ dotnet test
 ```
 
 **Package:**
-- ATK.Command.CsToTsGenerator
-- Repository: https://www.nuget.org/packages/ATK.Command.CsToTsGenerator
+- ATK.TypeForge
+- Repository: https://www.nuget.org/packages/ATK.TypeForge
 - License: LICENSE

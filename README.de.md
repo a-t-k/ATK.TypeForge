@@ -1,4 +1,4 @@
-# ATK.Command.CsToTsGenerator - Technische Dokumentation
+# ATK.TypeForge - Technische Dokumentation
 
 Code-Generator zur automatischen Generierung von TypeScript Types aus C# Types mittels .NET Reflection.
 
@@ -11,7 +11,7 @@ Code-Generator zur automatischen Generierung von TypeScript Types aus C# Types m
 ## Einstiegspunkt
 
 ```csharp
-using ATK.Command.CsToTsGenerator;
+using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript();
@@ -77,7 +77,7 @@ T4 Text Templates in `Templates/`:
 ### SeparatedFilesGenerator
 
 ```csharp
-using ATK.Command.CsToTsGenerator;
+using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript();
@@ -99,7 +99,7 @@ builtFiles.Save(clearDestinationFolder: true);
 ### OneFileGenerator
 
 ```csharp
-using ATK.Command.CsToTsGenerator;
+using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript();
@@ -157,7 +157,7 @@ builtFile.Save();
 
 ## Testing
 
-Test-Projekte in `src/CsharpToTypeScriptConverter.Tests`:
+Test-Projekte in `src/ATK.TypeForge.Tests`:
 
 - `GeneratorTypeTests` - Typ-Erkennung
 - `ClassGeneratorTypeTests` - Class-Generierung
@@ -176,8 +176,8 @@ dotnet test
 ```
 
 **Paket:**
-- ATK.Command.CsToTsGenerator
-- Repository: https://www.nuget.org/packages/ATK.Command.CsToTsGenerator
+- ATK.TypeForge
+- Repository: https://www.nuget.org/packages/ATK.TypeForge
 - Lizenz: LICENSE
 |----------|-----|--------------|-----------|
 | Pro Änderung | 2-3 Stunden | 5 Minuten | 95% |
@@ -232,7 +232,7 @@ dotnet test
 
 ### NuGet Package
 ```bash
-dotnet add package TypeScriptRequestCommandsGenerator
+dotnet add package ATK.TypeForge
 ```
 
 ### Schnelleinstieg
@@ -271,14 +271,14 @@ Füge einen Build-Step hinzu, der den Generator nach Backend-Änderungen aufruft
 ## 📁 Projektstruktur
 
 ```
-CsharpToTypeScriptConverter/
+ATK.TypeForge/
 ├─ src/
-│  ├─ CsharpToTypeScriptConverter.Generator/
+│  ├─ ATK.TypeForge/
 │  │  ├─ Generators/          # Generator-Logik (SeparatedFiles, OneFile)
 │  │  ├─ Models/              # BuildFile, GeneratorType, etc.
 │  │  ├─ Templates/           # TypeScript Template Engine
 │  │  └─ Tools/               # TypeFileGenerator, TypeResolver, etc.
-│  └─ CsharpToTypeScriptConverter.Tests/
+│  └─ ATK.TypeForge.Tests/
 │     └─ ...                  # Unit & Integration Tests
 └─ README.md                  # Diese Datei
 ```
@@ -288,7 +288,7 @@ CsharpToTypeScriptConverter/
 ## 🧪 Tests
 
 ```bash
-dotnet test src/CsharpToTypeScriptConverter.Tests/CsharpToTypeScriptConverter.Tests.csproj
+dotnet test src/ATK.TypeForge.Tests/ATK.TypeForge.Tests.csproj
 ```
 
 Tests überprüfen:
@@ -357,7 +357,7 @@ Contributions sind willkommen! Bitte erstelle einen Pull Request oder öffne ein
 
 ## 🎯 Zusammenfassung
 
-**CsharpToTypeScriptConverter löst ein echtes Problem:**
+**ATK.TypeForge löst ein echtes Problem:**
 
 Statt Stunden mit manueller Typ-Synchronisation zu verschwenden, konzentrieren sich Teams auf das was zählt: **Features entwickeln.**
 
