@@ -76,11 +76,7 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 }
 
                 // name is generic. we get generic types 
-                string interfacePrefixName =
-                    $"{i.Name.Substring(0, i.Name.IndexOf("`", StringComparison.Ordinal))}";
-                string genericNameResult = TypeNameResolver.Resolve(type);
-                string genericInterfaceName = $"{interfacePrefixName}<{genericNameResult}>";
-                return genericInterfaceName;
+                return TypeNameResolver.Resolve(i);
             }).ToArray();
         }
 

@@ -29,6 +29,22 @@ namespace ATK.TypeForge.Tests
             Contains(meta.Members, x => x.PropertyTypeName == "OrderedItem<number>[]");
         }
 
+        [Fact]
+        public void Generate_GenericInterface_Works()
+        {
+            var meta = ClassGeneratorType.Get(typeof(ClassWithGenericInterface), null);
+            NotNull(meta);
+            Contains(meta.ImplementsInterfaceTypeNames, x => x == "IGenericInterface<number>");
+        }
+
+        private class ClassWithGenericInterface : IGenericInterface<int>
+        {
+        }
+
+        private interface IGenericInterface<T>
+        {
+        }
+
         private class GenerateTestClass
         {
             public int Id { get; set; }

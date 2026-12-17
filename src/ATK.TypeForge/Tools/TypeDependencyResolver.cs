@@ -60,7 +60,7 @@ namespace ATK.TypeForge.Tools
         {
             if (ignoreTypes != null)
             {
-                this.ignoreCustomerTypes.AddRange(ignoreTypes);
+                this.ignoreCustomerTypes.AddRange(ignoreTypes.Where(t => t != null));
             }
 
             if (options != null)

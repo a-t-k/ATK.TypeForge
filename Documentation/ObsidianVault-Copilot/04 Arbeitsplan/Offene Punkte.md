@@ -12,8 +12,8 @@ stand: 2026-12-17
 
 - [x] OneFile: `Interface` mit rendern (`OneFileGeneratorWithMetaData.GenerateString`, Filter `Class or Interface`) — erledigt 2026-12-17
 - [x] Importpfade nach Kollision: kollisionsbereinigten Dateinamen verwenden (`SeparatedFilesGeneratorWithMetaData`, `PreventNameCollision` vor dem Rendern oder Namensauflösung über `FileMetadata`) — erledigt 2026-12-17
-- [ ] `ClassGeneratorType.GetInterfaceNames`: Typparameter statt `Resolve(type)` einsetzen
-- [ ] `TypeDependencyResolver`: `null` in `ignoreTypes` abfangen oder Pflicht-Setter validieren
+- [x] `ClassGeneratorType.GetInterfaceNames`: Typparameter statt `Resolve(type)` einsetzen — erledigt 2026-12-17
+- [x] `TypeDependencyResolver`: `null` in `ignoreTypes` abfangen oder Pflicht-Setter validieren — erledigt 2026-12-17
 
 ### P2 — Typ-Mapping
 
