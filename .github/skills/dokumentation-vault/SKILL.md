@@ -4,10 +4,10 @@ description: >-
   Regeln für die Dokumentation in den Obsidian-Vaults des Repositories: Haupt-Vault
   (Documentation/ObsidianVault) als einzige Wahrheit, Copilot-Arbeitsvault
   (Documentation/ObsidianVault-Copilot), Glossar-Regeln, User Stories, Akzeptanzkriterien,
-  Workflows, Testfälle, Bugs, Frontmatter, Wikilinks, Sprachregel
+  Workflows, Testfälle, Bugs, ADRs, Frontmatter, Wikilinks, Sprachregel
   und Zeilenumbrüche. Anwenden bei Doku, Dokumentation,
   Vault, Obsidian, User Story, Akzeptanzkriterium, Glossar, Workflow, Testfall, Bug-Datei,
-  Wikilink, Frontmatter, Notiz und beim Schreiben oder Ändern von Markdown im Vault.
+  ADR, Architekturentscheidung, Wikilink, Frontmatter, Notiz und beim Schreiben oder Ändern von Markdown im Vault.
 ---
 
 # Dokumentation in den Vaults
@@ -16,14 +16,14 @@ Diese Skill fasst die Regeln für die tägliche Arbeit zusammen.
 
 ## Wann aktivieren
 
-- Der Nutzer sagt „Doku", „Dokumentation", „Vault", „Obsidian", „User Story", „Akzeptanzkriterium", „Glossar", „Workflow", „Testfall", „Bug-Datei".
+- Der Nutzer sagt „Doku", „Dokumentation", „Vault", „Obsidian", „User Story", „Akzeptanzkriterium", „Glossar", „Workflow", „Testfall", „Bug-Datei", „ADR", „Architekturentscheidung".
 - Eine Markdown-Datei unter `Documentation/` wird angelegt oder geändert.
 
 ## Die zwei Vaults
 
 | Vault | Pfad | Rolle |
 |---|---|---|
-| **Haupt-Vault** | `Documentation/ObsidianVault-Copilot/` | Arbeitsort und **einzige Wahrheit** — User Stories, Workflows, Testfälle, Glossar, Bugs |
+| **Haupt-Vault** | `Documentation/ObsidianVault/` | Arbeitsort und **einzige Wahrheit** — User Stories, Workflows, Testfälle, Glossar, Bugs, ADRs |
 | **Copilot-Vault** | `Documentation/ObsidianVault-Copilot/` | Arbeitsgedächtnis der KI, chronologisch nach `<JJJJ>/<MM - Monat>/` |
 
 - **Bei Widerspruch gilt der Haupt-Vault.** Der Copilot-Vault ist nur eine Kopie.
@@ -92,6 +92,17 @@ Pro Thema ein Ordner mit mindestens:
 - **Nicht-Ziele** ausdrücklich aufführen. **Offene Punkte** am Ende sammeln.
 - **Workflow** immer als eigenes Dokument mit Mermaid-Diagrammen.
 - Neue Story: Begriffe sammeln → Glossar prüfen/ergänzen → Story schreiben → Workflow und Testfälle anlegen → in `Stories/User Stories.md` eintragen.
+
+## ADRs
+
+- **Ablage:** `Documentation/ObsidianVault/ADRs/` — eine Datei je Entscheidung, fortlaufend nummeriert: `ADR-0001 - <Titel>.md`.
+- **Übersicht:** `ADRs/ADRs.md` listet alle ADRs mit Nummer, Titel und Status.
+- **Abschnitte:** Kontext, Entscheidung, Begründung, Konsequenzen, Alternativen, Verweise.
+- **Status im Frontmatter:** `vorgeschlagen`, `akzeptiert`, `abgelöst` oder `verworfen`.
+- **Ein ADR wird nicht geändert**, sondern durch ein neues ADR abgelöst; das alte erhält den Status `abgelöst durch [[ADR-XXXX - Titel]]`.
+- **Glossar-Verweisbox** nach dem Frontmatter, wie in den Story-Dokumenten.
+- **Keine H1-Überschrift**, Abschnitte mit `## 1. Kontext` beginnen.
+- Neues ADR: Nummer fortschreiben, in `ADRs/ADRs.md` eintragen, im Glossar unter `ADR` verlinken.
 
 ## Bugs
 
@@ -183,3 +194,4 @@ Vorschlag zur Behebung — kein Zwang, die Umsetzung darf abweichen.
 - [ ] Keine Entwicklernamen, keine Zeiterfassung
 - [ ] Jira-Ticket ohne Wiki-Links und ohne Vault-Verweis
 - [ ] Bug-Vorlage `_Vorlage - Bug.md` vorhanden — fehlt sie, wurde sie zuerst angelegt
+- [ ] ADR fortlaufend nummeriert, in `ADRs/ADRs.md` eingetragen, Status im Frontmatter

@@ -7,6 +7,7 @@ stand: 2026-12-17
 
 ## Begriffsindex
 
+- [[#ADR]]
 - [[#Command]]
 - [[#Command-Interface]]
 - [[#DTO]]
@@ -26,6 +27,16 @@ stand: 2026-12-17
 - [[#Typ-Abhängigkeit]]
 - [[#Typ-Metadaten]]
 - [[#Zielordner]]
+
+## ADR
+
+**Kurz:** Ein Dokument, das eine Architekturentscheidung festhält.
+
+**Details:** Ein ADR beschreibt Kontext, Entscheidung, Begründung, Konsequenzen und Alternativen. Es liegt im Ordner `ADRs/` des Haupt-Vaults und ist fortlaufend nummeriert. Ein ADR wird nicht geändert, sondern durch ein neues ADR abgelöst.
+
+**Abgrenzung:** Keine User Story; ein ADR beschreibt eine Entscheidung, keine Anforderung.
+
+**Im Code:** `Documentation/ObsidianVault/ADRs/`.
 
 ## Folder-Export
 
