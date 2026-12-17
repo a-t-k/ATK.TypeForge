@@ -72,12 +72,4 @@ Der Ablauf ist immer gleich: Typen auswählen, [[Glossar - Ubiquitous Language#T
 
 ## 6. Offene Punkte
 
-- Die Dokumentation nennt `Dictionary<K, V>` als Zuordnung; im Code ist keine eigene Zuordnung sichtbar.
-- Die Dokumentation nennt `DateOnly` als `string`; im Code ist `DateOnly` nicht in der Liste der Zeichenketten-Typen.
 - Die Dokumentation nennt `Record` und `Struct` als Typarten; im Code gibt es nur `Interface`, `Enum`, `Class` und `CommandClass`.
-- Die Dokumentation beschreibt `GenerateTypeScript()` und `Build()`; im Code heißen die Schritte `GenerateString()` beziehungsweise `Generate(...)` und `Build(...)`.
-- Die Dokumentation beschreibt `Save()` für OneFile; im Code erwartet `Save` einen Ordner und einen Dateinamen.
-- Die Dokumentation beschreibt `SetReturnTypeOfCommands` mit Standard `Response` und `ApiResponse`; im Code gibt es keinen Standardwert.
-- Die Dokumentation beschreibt `AddRangeOfCommandTypesToGenerate` als Umwandlung in TypeScript-Interfaces; im Code entstehen Klassen.
-- Die Dokumentation beschreibt `Dictionary<K, V>` als `{ [key: K]: V }`; im Code ist das nicht umgesetzt.
-- Der Test `SomeSameClassNamesWithDifferentNamespaces.Generation__Works` schlägt fehl: er erwartet 9 Dateien, erzeugt werden weniger.

@@ -56,19 +56,20 @@ Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 | `decimal`, `float`, `double` | `number` |
 | `bool` | `boolean` |
 | `string` | `string` |
-| `DateTime`, `DateOnly` | `string` |
+| `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset` | `string` |
 | `Enum` | `enum` |
 | `List<T>`, `IEnumerable<T>` | `T[]` |
 | `Dictionary<K, V>` | `{ [key: K]: V }` |
-| `Nullable<T>`, `T?` | `T \| null` |
+| `Nullable<T>`, `T?` | `T` |
 | `Guid` | `string` |
 
 
 
 T4 Text Templates in `Templates/`:
-- `SeparatedFiles/ComplexTypes/` - Class/Record Generierung
-- `SeparatedFiles/Commands/` - Command-Interface
-- `SeparatedFiles/Enums/` - Enum-Generierung
+- `SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
+- `SeparatedFiles/Commands/` - Command-Generierung
+- `SeparatedFiles/CommandInterface/` - Command-Interface
+- `SeparatedFiles/Enumerations/` - Enum-Generierung
 - `SeparatedFiles/TypeScriptImports/` - Import-Statements
 - `SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
 
@@ -85,13 +86,13 @@ var tsGenerator = generator.TypeScript();
 var builtFiles = tsGenerator
     .SeparatedFiles()
     .SetInterfaceFilter(typeof(IRequestCommand))
-    .SetReturnTypeOfCommands(typeof(Response))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
     .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
     .AddRangeOfCommandTypesToGenerate(commandTypes)
     .AddRangeOfExtraTypesToGenerate(dtoTypes)
     .GenerateMetadata()
-    .GenerateTypeScript()
-    .Build();
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
 
 builtFiles.Save(clearDestinationFolder: true);
 ```
@@ -107,15 +108,14 @@ var tsGenerator = generator.TypeScript();
 var builtFile = tsGenerator
     .OneFile()
     .SetInterfaceFilter(typeof(IRequestCommand))
-    .SetReturnTypeOfCommands(typeof(Response))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
     .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
     .AddRangeOfCommandTypesToGenerate(commandTypes)
     .AddRangeOfExtraTypesToGenerate(dtoTypes)
     .GenerateMetadata()
-    .GenerateTypeScript()
-    .Build("output/api-types.ts");
+    .GenerateString();
 
-builtFile.Save();
+builtFile.Save(new DirectoryInfo("output"), "api-types.ts");
 ```
 
 ## Datenmodelle
@@ -124,7 +124,7 @@ builtFile.Save();
 |---|---|
 | `GeneratorType` | C#-Typ mit Metadaten |
 | `GeneratorMember` | Property/Field eines Typs |
-| `GeneratorTypeKind` | Klassifizierung (Class, Enum, Interface, Record) |
+| `GeneratorTypeKind` | Klassifizierung (Class, Enum, Interface, CommandClass) |
 | `FileMetadata` | Zielordner und Metadaten |
 | `BuildFile` | Generierte TypeScript-Datei |
 | `BuildedSeparatedFiles` | Sammlung generierter Dateien |
@@ -137,11 +137,11 @@ builtFile.Save();
 
 **SetReturnTypeOfCommands**
 - Response-Type für generierte Commands
-- Standard: `Response`, `ApiResponse`
+- Kein Standardwert; muss gesetzt werden
 
 **AddRangeOfCommandTypesToGenerate**
 - Command-Typen auswählen
-- Werden zu TypeScript Interfaces
+- Werden zu TypeScript Klassen
 
 **AddRangeOfExtraTypesToGenerate**
 - DTOs und weitere Typen hinzufügen
@@ -151,9 +151,8 @@ builtFile.Save();
 `GeneratorTypeKind` Enum:
 - `Class` - Gewöhnliche Klassen
 - `Interface` - Schnittstellen
-- `Record` - Record-Typen
 - `Enum` - Enumerationen
-- `Struct` - Strukturtypen
+- `CommandClass` - Command-Klassen
 
 ## Testing
 
@@ -252,9 +251,11 @@ var dtos = assembly.GetTypes()
 
 2. **Generator konfigurieren:**
 ```csharp
-var generator = new SeparatedFilesGenerator()
+var generator = new Generator()
+    .TypeScript()
+    .SeparatedFiles()
     .SetInterfaceFilter(typeof(IRequestCommand))
-    .SetReturnTypeOfCommands(typeof(ApiResponse))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
     .AddRangeOfCommandTypesToGenerate(commands)
     .AddRangeOfExtraTypesToGenerate(dtos);
 ```
@@ -262,8 +263,8 @@ var generator = new SeparatedFilesGenerator()
 3. **Generieren & speichern:**
 ```csharp
 generator.GenerateMetadata()
-    .GenerateTypeScript()
-    .Build()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output")
     .Save(clearDestinationFolder: true);
 ```
 

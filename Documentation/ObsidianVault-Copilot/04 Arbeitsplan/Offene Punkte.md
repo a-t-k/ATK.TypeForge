@@ -32,6 +32,6 @@ stand: 2026-12-17
 
 ### P4 — Doku
 
-- [ ] Haupt-Vault: `ObsidianVault-Copilot` in Skill erwähnt, aber nicht vorhanden — jetzt angelegt
-- [ ] Offene Punkte der User Story aktualisieren (DateOnly, Dictionary, Record/Struct, SetReturnTypeOfCommands, Methodennamen)
-- [ ] README: `GenerateTypeScript()`/`Build()` an tatsächliche API anpassen
+- [x] Haupt-Vault: `ObsidianVault-Copilot` in Skill erwähnt, aber nicht vorhanden — jetzt angelegt
+- [x] Offene Punkte der User Story aktualisieren (DateOnly, Dictionary, Record/Struct, SetReturnTypeOfCommands, Methodennamen) — erledigt 2026-12-17
+- [x] README: `GenerateTypeScript()`/`Build()` an tatsächliche API anpassen — erledigt 2026-12-17
