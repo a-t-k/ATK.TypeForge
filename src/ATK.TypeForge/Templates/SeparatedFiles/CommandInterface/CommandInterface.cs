@@ -30,7 +30,7 @@ namespace ATK.TypeForge.Templates.SeparatedFiles.CommandInterface
             this.Write("\r\n/** request command interface */\r\nexport interface ");
             
             #line 7 "D:\GIT\ATK.TypeForge\src\ATK.TypeForge.Generator\Templates\SeparatedFiles\CommandInterface\CommandInterface.tt"
-            this.Write(this.ToStringHelper.ToStringWithCulture(@Settings.RequestCommandInterfaceName));
+            this.Write(this.ToStringHelper.ToStringWithCulture(@RequestCommandInterfaceName));
             
             #line default
             #line hidden

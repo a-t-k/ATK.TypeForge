@@ -13,7 +13,10 @@ using ATK.TypeForge.Tools;
 
 namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
 {
-    public class SeparatedFilesGeneratorWithMetaData(GeneratorType[] metadata, TypeFileGenerator typeFileGenerator)
+    public class SeparatedFilesGeneratorWithMetaData(
+        GeneratorType[] metadata,
+        TypeFileGenerator typeFileGenerator,
+        string requestCommandInterfaceName)
     {
         public SeparatedFilesGeneratorWithRenderedTypes Generate(List<Type> ignoredCustomerTypes = null)
         {
@@ -21,14 +24,17 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
             string generatedWarning = new CodeGenerationWarning().TransformText();
 
             // generate interface for commands
-            string generatedTypeScriptCommandInterface = new CommandInterface().TransformText().Trim();
+            string generatedTypeScriptCommandInterface = new CommandInterface
+            {
+                RequestCommandInterfaceName = requestCommandInterfaceName
+            }.TransformText().Trim();
             var commandInterfaceFileToSave = new FileMetadata
             {
                 FileMetadataType = FileMetadataType.CommandInterface,
                 TransformedText = generatedTypeScriptCommandInterface,
                 FilePath = Path.Combine(""),
-                FileName = this.GetFileName(CommandInterface.Settings.RequestCommandInterfaceName),
-                Name = CommandInterface.Settings.RequestCommandInterfaceName,
+                FileName = this.GetFileName(requestCommandInterfaceName),
+                Name = requestCommandInterfaceName,
                 Type = null
             };
 
@@ -105,7 +111,7 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
                 }).ToList();
                 result.Add(new TypeScriptImportDependency
                 {
-                    Name = CommandInterface.Settings.RequestCommandInterfaceName,
+                    Name = requestCommandInterfaceName,
                     Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
                            + Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName)
                 });

@@ -11,7 +11,7 @@ using ATK.TypeForge.Templates.SeparatedFiles.Enumerations;
 
 namespace ATK.TypeForge.Generators.TypeScript.OneFile
 {
-    public class OneFileGeneratorWithMetaData(GeneratorType[] metadata)
+    public class OneFileGeneratorWithMetaData(GeneratorType[] metadata, string requestCommandInterfaceName)
     {
         public string TransformedText { get; set; }
 
@@ -24,7 +24,10 @@ namespace ATK.TypeForge.Generators.TypeScript.OneFile
             generated.Append(generatedWarning).Append(Environment.NewLine);
 
             // generate interface for commands
-            string generatedTypeScriptCommandInterface = new CommandInterface().TransformText().Trim();
+            string generatedTypeScriptCommandInterface = new CommandInterface
+            {
+                RequestCommandInterfaceName = requestCommandInterfaceName
+            }.TransformText().Trim();
             generated.Append(generatedTypeScriptCommandInterface).Append(Environment.NewLine);
 
             // all enumerations

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ATK.TypeForge.Models;
-using ATK.TypeForge.Templates.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Tools;
 
 namespace ATK.TypeForge.Generators.TypeScript.OneFile
@@ -11,6 +10,7 @@ namespace ATK.TypeForge.Generators.TypeScript.OneFile
     {
         private Type interfaceFilterType;
         private Type returnTypeOfCommands;
+        private string requestCommandInterfaceName = "ICommand";
 
         private readonly List<Type> commandTypesToGenerate = [];
         private readonly List<Type> extraTypesToGenerate = [];
@@ -23,7 +23,7 @@ namespace ATK.TypeForge.Generators.TypeScript.OneFile
         /// <returns></returns>
         public OneFileGenerator SetRequestCommandInterfaceNameForGeneratedCommands(string requestCommandInterfaceName)
         {
-            CommandInterface.Settings.RequestCommandInterfaceName = requestCommandInterfaceName?.Trim();
+            this.requestCommandInterfaceName = requestCommandInterfaceName?.Trim() ?? "ICommand";
             return this;
         }
 
@@ -82,7 +82,7 @@ namespace ATK.TypeForge.Generators.TypeScript.OneFile
             var generatedCommands = MetadataHelper.GetMetadataForCommands(this.commandTypesToGenerate,
                 this.interfaceFilterType,
                 this.returnTypeOfCommands,
-                CommandInterface.Settings.RequestCommandInterfaceName);
+                this.requestCommandInterfaceName);
 
             // get metadata for all another types
             var extraTypesMetadata = MetadataHelper.GetGeneratorTypesMetadata(this.extraTypesToGenerate,
@@ -93,7 +93,7 @@ namespace ATK.TypeForge.Generators.TypeScript.OneFile
 
             // distinct all generated types
             var distinctMetadata = typesMetadata.GroupBy(x => x.Type).Select(x => x.First()).ToArray();
-            return new OneFileGeneratorWithMetaData(distinctMetadata);
+            return new OneFileGeneratorWithMetaData(distinctMetadata, this.requestCommandInterfaceName);
         }
     }
 }

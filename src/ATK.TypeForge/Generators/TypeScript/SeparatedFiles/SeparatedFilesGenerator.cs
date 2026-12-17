@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ATK.TypeForge.Models;
-using ATK.TypeForge.Templates.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Tools;
 
 namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
@@ -15,6 +14,7 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
 
         private Type interfaceFilterType;
         private Type returnTypeOfCommands;
+        private string requestCommandInterfaceName = "ICommand";
 
         public SeparatedFilesGenerator() => this.typeFileGenerator = new TypeFileGenerator();
 
@@ -25,7 +25,7 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
         public SeparatedFilesGenerator SetRequestCommandInterfaceNameForGeneratedCommands(
             string requestCommandInterfaceName)
         {
-            CommandInterface.Settings.RequestCommandInterfaceName = requestCommandInterfaceName?.Trim();
+            this.requestCommandInterfaceName = requestCommandInterfaceName?.Trim() ?? "ICommand";
             return this;
         }
 
@@ -87,7 +87,7 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
             var generatedCommands = MetadataHelper.GetMetadataForCommands(this.commandTypesToGenerate,
                 this.interfaceFilterType,
                 this.returnTypeOfCommands,
-                CommandInterface.Settings.RequestCommandInterfaceName);
+                this.requestCommandInterfaceName);
 
             // get metadata for extra types
             var extraTypesMetadata = MetadataHelper.GetGeneratorTypesMetadata(this.extraTypesToGenerate,
@@ -98,7 +98,8 @@ namespace ATK.TypeForge.Generators.TypeScript.SeparatedFiles
 
             // distinct all generated types
             var distinctMetadata = typesMetadata.GroupBy(x => x.Type.FullName).Select(x => x.First()).ToArray();
-            return new SeparatedFilesGeneratorWithMetaData(distinctMetadata, this.typeFileGenerator);
+            return new SeparatedFilesGeneratorWithMetaData(distinctMetadata, this.typeFileGenerator,
+                this.requestCommandInterfaceName);
         }
     }
 }

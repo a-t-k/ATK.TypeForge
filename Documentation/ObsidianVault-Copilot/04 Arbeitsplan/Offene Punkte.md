@@ -27,7 +27,7 @@ stand: 2026-12-17
 - [x] Dreifach kopierten `GetTypeScriptFieldTypeName` entfernen — erledigt 2026-12-17
 - [x] Ungenutzte Pakete aus `ATK.TypeForge.csproj` entfernen — erledigt 2026-12-17
 - [x] Toten Code entfernen (`RootFolder`, `BuildFilePath`, `ReturnTypeName`, `GeneratedCode`, `Classes`, `GenerationTime`, `Version`) — erledigt 2026-12-17
-- [ ] Statischen Zustand durch Instanzzustand ersetzen
+- [x] Statischen Zustand durch Instanzzustand ersetzen — erledigt 2026-12-17
 - [x] CS8618-Warnungen in Tests beheben — erledigt 2026-12-17
 
 ### P4 — Doku

@@ -100,5 +100,36 @@ namespace ATK.TypeForge.Tests
 
             Assert.True(countIndexFiles == 1);
         }
+
+        [Fact]
+        public void TwoGeneratorsWithDifferentInterfaceNames_DoNotInterfere()
+        {
+            var first = new Generator()
+                .TypeScript()
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("IFirstCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            var second = new Generator()
+                .TypeScript()
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ISecondCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            Assert.Contains(first.BuildFiles, f => f.Path.EndsWith("IFirstCommand.ts"));
+            Assert.Contains(first.BuildFiles, f => f.Content.Contains("implements IFirstCommand<boolean>"));
+            Assert.Contains(second.BuildFiles, f => f.Path.EndsWith("ISecondCommand.ts"));
+            Assert.Contains(second.BuildFiles, f => f.Content.Contains("implements ISecondCommand<boolean>"));
+        }
     }
 }

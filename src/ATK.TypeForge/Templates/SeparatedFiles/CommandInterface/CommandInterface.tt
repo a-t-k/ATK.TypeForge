@@ -4,4 +4,4 @@
 <#@ import namespace="System.Text" #>
 
 /** request command interface */
-export interface <#=@Settings.RequestCommandInterfaceName#><T>{ _?: T}
+export interface <#=@RequestCommandInterfaceName#><T>{ _?: T}

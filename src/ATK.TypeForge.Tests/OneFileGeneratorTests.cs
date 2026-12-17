@@ -52,5 +52,34 @@ namespace ATK.TypeForge.Tests
             Assert.Contains("export interface IEntity", transformedText);
             Assert.Contains("export interface IRequestCommand", transformedText);
         }
+
+        [Fact]
+        public void TwoGeneratorsWithDifferentInterfaceNames_DoNotInterfere()
+        {
+            var first = new Generator()
+                .TypeScript()
+                .OneFile()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("IFirstCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .GenerateMetadata()
+                .GenerateString().TransformedText;
+
+            var second = new Generator()
+                .TypeScript()
+                .OneFile()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ISecondCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .GenerateMetadata()
+                .GenerateString().TransformedText;
+
+            Assert.Contains("export interface IFirstCommand<T>", first);
+            Assert.Contains("implements IFirstCommand<boolean>", first);
+            Assert.Contains("export interface ISecondCommand<T>", second);
+            Assert.Contains("implements ISecondCommand<boolean>", second);
+        }
     }
 }
