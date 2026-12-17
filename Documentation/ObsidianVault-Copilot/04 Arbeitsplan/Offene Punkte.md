@@ -1,0 +1,37 @@
+---
+tags:
+  - copilot
+  - arbeitsplan
+  - stand/2026-12-17
+stand: 2026-12-17
+---
+
+## Priorisiert
+
+### P1 — Korrektheit
+
+- [ ] OneFile: `Interface` mit rendern (`OneFileGeneratorWithMetaData.GenerateString`, Filter `Class or Interface`)
+- [ ] Importpfade nach Kollision: kollisionsbereinigten Dateinamen verwenden (`SeparatedFilesGeneratorWithMetaData`, `PreventNameCollision` vor dem Rendern oder Namensauflösung über `FileMetadata`)
+- [ ] `ClassGeneratorType.GetInterfaceNames`: Typparameter statt `Resolve(type)` einsetzen
+- [ ] `TypeDependencyResolver`: `null` in `ignoreTypes` abfangen oder Pflicht-Setter validieren
+
+### P2 — Typ-Mapping
+
+- [ ] `object[]` → `any[]`
+- [ ] `Dictionary<K,V>` → `{ [key: K]: V }` oder Doku anpassen
+- [ ] `DateOnly`, `TimeSpan`, `DateTimeOffset` → `string`
+- [ ] `Aggregate` ohne Seed durch `string.Join` ersetzen
+
+### P3 — Aufräumen
+
+- [ ] Dreifach kopierten `GetTypeScriptFieldTypeName` entfernen
+- [ ] Ungenutzte Pakete aus `ATK.TypeForge.csproj` entfernen
+- [ ] Toten Code entfernen (`RootFolder`, `BuildFilePath`, `ReturnTypeName`, `GeneratedCode`, `Classes`, `GenerationTime`, `Version`)
+- [ ] Statischen Zustand durch Instanzzustand ersetzen
+- [ ] CS8618-Warnungen in Tests beheben
+
+### P4 — Doku
+
+- [ ] Haupt-Vault: `ObsidianVault-Copilot` in Skill erwähnt, aber nicht vorhanden — jetzt angelegt
+- [ ] Offene Punkte der User Story aktualisieren (DateOnly, Dictionary, Record/Struct, SetReturnTypeOfCommands, Methodennamen)
+- [ ] README: `GenerateTypeScript()`/`Build()` an tatsächliche API anpassen
