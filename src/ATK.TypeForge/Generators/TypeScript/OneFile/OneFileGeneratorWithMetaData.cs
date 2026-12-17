@@ -49,7 +49,8 @@ namespace ATK.TypeForge.Generators.TypeScript.OneFile
                 generated.Append(generatedCommand).Append(Environment.NewLine);
             }
 
-            string[] generatedTypes = metadata.Where(x => x.Kind == GeneratorTypeKind.Class).Select(c =>
+            string[] generatedTypes = metadata
+                .Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface).Select(c =>
             {
                 string generatedType = new ComplexTypeScriptGenerator { TypeToGenerate = c }.TransformText().Trim();
                 return generatedType;

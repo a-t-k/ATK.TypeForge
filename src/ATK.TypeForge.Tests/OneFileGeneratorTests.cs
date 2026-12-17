@@ -32,5 +32,25 @@ namespace ATK.TypeForge.Tests
             Assert.True(genericTypePropertyHasFullName);
             Assert.True(documentationOfGetUserRequestCommand);
         }
+
+        [Fact]
+        public void GenerateWithOneFileGenerator_RendersInterfaces()
+        {
+            var generator = new Generator()
+                .TypeScript()
+                .OneFile()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate(typeof(UserRoles).Assembly.ExportedTypes)
+                .AddRangeOfExtraTypesToGenerate(typeof(UserRoles).Assembly.ExportedTypes)
+                .GenerateMetadata()
+                .GenerateString();
+
+            string? transformedText = generator.TransformedText;
+
+            Assert.Contains("export interface IEntity", transformedText);
+            Assert.Contains("export interface IRequestCommand", transformedText);
+        }
     }
 }

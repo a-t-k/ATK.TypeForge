@@ -10,7 +10,7 @@ stand: 2026-12-17
 
 ### P1 — Korrektheit
 
-- [ ] OneFile: `Interface` mit rendern (`OneFileGeneratorWithMetaData.GenerateString`, Filter `Class or Interface`)
+- [x] OneFile: `Interface` mit rendern (`OneFileGeneratorWithMetaData.GenerateString`, Filter `Class or Interface`) — erledigt 2026-12-17
 - [x] Importpfade nach Kollision: kollisionsbereinigten Dateinamen verwenden (`SeparatedFilesGeneratorWithMetaData`, `PreventNameCollision` vor dem Rendern oder Namensauflösung über `FileMetadata`) — erledigt 2026-12-17
 - [ ] `ClassGeneratorType.GetInterfaceNames`: Typparameter statt `Resolve(type)` einsetzen
 - [ ] `TypeDependencyResolver`: `null` in `ignoreTypes` abfangen oder Pflicht-Setter validieren
