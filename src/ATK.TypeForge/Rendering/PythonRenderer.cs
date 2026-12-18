@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ATK.TypeForge.Models;
+using ATK.TypeForge.Templates.Python.CommandProcessor.Python;
 using ATK.TypeForge.Templates.Python.SeparatedFiles.CodeGenerationWarning;
 using ATK.TypeForge.Templates.Python.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Templates.Python.SeparatedFiles.Commands;
@@ -99,6 +100,27 @@ namespace ATK.TypeForge.Rendering
             }
 
             return this.RenderWarning() + string.Join("\n", imports) + "\n";
+        }
+
+        public bool SupportsCommandProcessor => true;
+
+        public IEnumerable<CommandProcessorFile> RenderCommandProcessor(CommandProcessorOptions options,
+            string requestCommandInterfaceName)
+        {
+            if (options.Framework != CommandProcessorFramework.Python)
+            {
+                return [];
+            }
+
+            return
+            [
+                new CommandProcessorFile
+                {
+                    FileName = "WebCommandProcessor.py",
+                    Content = new WebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                        .TransformText()
+                }
+            ];
         }
     }
 }

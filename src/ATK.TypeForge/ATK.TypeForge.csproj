@@ -100,6 +100,10 @@
             <LastGenOutput>PhpImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
+        <None Update="Templates\Python\CommandProcessor\Python\WebCommandProcessor.tt">
+            <LastGenOutput>WebCommandProcessor.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
         <None Update="Templates\Python\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
             <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
@@ -238,6 +242,11 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>PhpImports.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\CommandProcessor\Python\WebCommandProcessor.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>WebCommandProcessor.tt</DependentUpon>
         </Compile>
         <Compile Update="Templates\Python\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
             <DesignTime>True</DesignTime>

@@ -168,13 +168,92 @@ namespace ATK.TypeForge.Tests
         }
 
         [Fact]
-        public void AddCommandProcessor_OnPython_ThrowsNotSupportedException()
+        public void AddCommandProcessor_Python_AddsFileToRootFolder()
         {
-            var generator = new Generator()
+            var result = new Generator()
                 .Python
-                .SeparatedFiles();
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Python()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
 
-            Assert.Throws<NotSupportedException>(() => generator.AddCommandProcessor());
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("WebCommandProcessor.py"));
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Python_UsesConfiguredInterfaceName()
+        {
+            var result = new Generator()
+                .Python
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("IMyCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Python()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("WebCommandProcessor.py")).Content;
+            Assert.Contains("from .IMyCommand import IMyCommand", commandProcessor);
+            Assert.Contains("def execute(self, command: IMyCommand[TResult]) -> TResult:", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Python_UsesUrllibByDefaultAndOptionalClient()
+        {
+            var result = new Generator()
+                .Python
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Python()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("WebCommandProcessor.py")).Content;
+            Assert.Contains("import urllib.request", commandProcessor);
+            Assert.Contains("urllib.request.Request(", commandProcessor);
+            Assert.Contains("http_client: HttpClient | AsyncHttpClient | None = None", commandProcessor);
+            Assert.Contains("async def execute_async(self, command: ICommand[TResult]) -> TResult:", commandProcessor);
+            Assert.Contains("class CommandException(Exception):", commandProcessor);
+            Assert.Contains("json.dumps(command.to_dict())", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Python_IndexExportsCommandProcessor()
+        {
+            var result = new Generator()
+                .Python
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Python()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string index = result.BuildFiles
+                .Single(f => f.Path == Path.Combine("test", "__init__.py")).Content;
+            Assert.Contains("from .WebCommandProcessor import WebCommandProcessor", index);
         }
 
         [Fact]

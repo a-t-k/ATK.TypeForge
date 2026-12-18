@@ -1,4 +1,5 @@
 using ATK.TypeForge.Generators;
+using ATK.TypeForge.Models;
 using ATK.TypeForge.Sample.Contracts;
 
 namespace ATK.TypeForge.Sample;
@@ -137,6 +138,44 @@ public class PythonGenerationTests
         Assert.Contains("Changes the role of a user.", generated);
         Assert.Contains("Returns a paged list of users.", generated);
         Assert.Contains("Postal address as value type.", generated);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithPythonCommandProcessor_GeneratesFileInRoot()
+    {
+        var result = new Generator()
+            .Python
+            .SeparatedFiles()
+            .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+            .SetInterfaceFilter(typeof(IRequestCommand))
+            .SetReturnTypeOfCommands(typeof(ICommand<>))
+            .AddRangeOfCommandTypesToGenerate(typeof(IRequestCommand).Assembly.ExportedTypes)
+            .AddCommandProcessor()
+            .Python()
+            .GenerateMetadata()
+            .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+            .Build("test");
+
+        var commandProcessor = result.BuildFiles
+            .Single(f => f.Path.EndsWith("WebCommandProcessor.py"));
+        Assert.Equal(BuildFiLeType.CommandProcessor, commandProcessor.BuildFiLeType);
+        Assert.Contains("class WebCommandProcessor:", commandProcessor.Content);
+        Assert.Contains("def execute(self, command: ICommand[TResult]) -> TResult:", commandProcessor.Content);
+        Assert.Contains("async def execute_async(self, command: ICommand[TResult]) -> TResult:", commandProcessor.Content);
+        Assert.Contains("urllib.request.Request(", commandProcessor.Content);
+        Assert.Contains("class CommandException(Exception):", commandProcessor.Content);
+
+        var index = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "__init__.py"));
+        Assert.Contains("from .WebCommandProcessor import WebCommandProcessor", index.Content);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithoutCommandProcessor_GeneratesNoCommandProcessorFiles()
+    {
+        var result = GenerateSeparatedFiles("test");
+
+        Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("WebCommandProcessor.py"));
+        Assert.DoesNotContain(result.BuildFiles, f => f.BuildFiLeType == BuildFiLeType.CommandProcessor);
     }
 
     [Fact]

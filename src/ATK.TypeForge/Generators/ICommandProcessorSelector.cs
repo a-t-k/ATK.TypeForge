@@ -14,5 +14,11 @@ namespace ATK.TypeForge.Generators
         /// in the root folder next to the generated types. The command URL is passed to the constructor.
         /// </summary>
         ISeparatedFilesGenerator Php();
+
+        /// <summary>
+        /// Delivers the Python command processor file (WebCommandProcessor.py) in the root folder next
+        /// to the generated types. The command URL is passed to the constructor.
+        /// </summary>
+        ISeparatedFilesGenerator Python();
     }
 }

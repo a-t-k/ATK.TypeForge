@@ -23,6 +23,7 @@ Die User Stories liegen in zwei Ordnern: `Offen/` für geplante und `Geschlossen
 | [[Command-Processor - User Story]] | Frameworkspezifischen Command Processor für die generierten Commands mitliefern |
 | [[Command-Konfiguration - User Story]] | Command-URL zur Laufzeit in Angular konfigurieren |
 | [[Command-Processor-PHP - User Story]] | Command Processor für PHP mit ext-curl und optionalem PSR-18-Client |
+| [[Command-Processor-Python - User Story]] | Command Processor für Python mit urllib und optionalem Client, synchron und asynchron |
 | [[PHP-Generierung - User Story]] | PHP-Typen aus C#-Typen erzeugen, als Einzeldatei oder als Dateien je Typ |
 | [[Python-Generierung - User Story]] | Python-Typen aus C#-Typen erzeugen, als Einzeldatei oder als Dateien je Typ |
 | [[Rust-Generierung - User Story]] | Rust-Typen aus C#-Typen erzeugen, als Einzeldatei oder als Dateien je Typ |

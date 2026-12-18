@@ -15,5 +15,11 @@ namespace ATK.TypeForge.Generators
             {
                 Framework = CommandProcessorFramework.Php
             });
+
+        public ISeparatedFilesGenerator Python() =>
+            generator.SetCommandProcessorOptions(new CommandProcessorOptions
+            {
+                Framework = CommandProcessorFramework.Python
+            });
     }
 }

@@ -20,6 +20,7 @@ stand: 2026-12-18
 | [[ADR-0008 - Skill Angular]] | Skill Angular | akzeptiert |
 | [[ADR-0009 - WebCommandProcessor statt CommandProcessor]] | WebCommandProcessor statt CommandProcessor | akzeptiert |
 | [[ADR-0010 - Command Processor für PHP]] | Command Processor für PHP | akzeptiert |
+| [[ADR-0011 - Command Processor für Python]] | Command Processor für Python | akzeptiert |
 
 ## Regeln
 

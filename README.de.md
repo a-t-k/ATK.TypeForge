@@ -450,6 +450,66 @@ class ChangeUserRoleRequestCommand(ICommand):
 }
 ```
 
+#### Command Processor für Python
+
+Im Modus `SeparatedFiles` kann der Python-Generator einen Command Processor im Wurzelordner neben `ICommand.py` und `__init__.py` ausliefern. Die Datei entsteht als `BuildFile` mit `BuildFiLeType.CommandProcessor` und wird von der Wurzel-`__init__.py` exportiert.
+
+```csharp
+var builtFiles = generator
+    .Python
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddCommandProcessor()
+    .Python()
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+```
+
+`AddCommandProcessor().Python()` liefert eine Datei:
+
+| Datei | Inhalt |
+|---|---|
+| `WebCommandProcessor.py` | `WebCommandProcessor` mit `execute(command)` und `execute_async(command)`, `CommandException`, Protokolle `HttpClient` und `AsyncHttpClient` |
+
+- Der Name des Command-Interface in `WebCommandProcessor.py` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
+- Der Konstruktor nimmt die Command-URL als ersten Parameter und optional einen HTTP-Client.
+- Ohne Client nutzt `execute` `urllib.request` aus der Standardbibliothek; es ist keine Abhängigkeit nötig.
+- Mit Client ruft `execute` `post(url, data=..., headers=...)` auf und liest `text` und `status_code`; das funktioniert mit `requests` und `httpx`.
+- `execute_async` braucht einen asynchronen Client wie `httpx.AsyncClient` und wirft `CommandException`, wenn keiner übergeben wurde.
+- `execute` und `execute_async` senden `json.dumps(command.to_dict())` mit `$type` als erstem Feld und liefern die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `CommandException` mit Status und Antwortkörper.
+- Die Command-URL kommt als Konstruktor-Parameter; wie der Konsument sie aus Umgebungsvariablen oder der Framework-Konfiguration liest, entscheidet er selbst.
+
+```python
+from WebCommandProcessor import CommandException, WebCommandProcessor
+from atk.typeforge.sample.contracts.ChangeUserRoleRequestCommand import ChangeUserRoleRequestCommand
+from atk.typeforge.sample.contracts.UserRole import UserRole
+
+command = ChangeUserRoleRequestCommand(user_id="u1", new_role=UserRole.Admin)
+
+processor = WebCommandProcessor("http://localhost:5100/commands/")
+
+try:
+    result = processor.execute(command)
+    print(result)
+except CommandException as exception:
+    print(exception.status, exception.response_body)
+```
+
+Mit einem asynchronen Client:
+
+```python
+import httpx
+
+from WebCommandProcessor import WebCommandProcessor
+
+processor = WebCommandProcessor("http://localhost:5100/commands/", httpx.AsyncClient())
+result = await processor.execute_async(command)
+```
+
 ### Rust
 
 Rust mit Edition 2021 oder neuer wird vorausgesetzt. Der erzeugte Code nutzt die Crates `serde` (Feature `derive`), `serde_json` und `serde_repr`; der Generator erzeugt keine `Cargo.toml`.
@@ -533,6 +593,7 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
 - `TypeScript/CommandProcessor/Angular/` - Angular Command Processor (`webCommandProcessor.ts`, `base.http.ts`, `config.ts`)
 - `Php/CommandProcessor/Php/` - PHP Command Processor (`WebCommandProcessor.php`, `CommandException.php`)
+- `Python/CommandProcessor/Python/` - Python Command Processor (`WebCommandProcessor.py`)
 - `Php/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
 - `Php/SeparatedFiles/Commands/` - Command-Generierung
 - `Php/SeparatedFiles/CommandInterface/` - Command-Interface

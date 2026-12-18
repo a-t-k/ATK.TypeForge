@@ -1,0 +1,112 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+"""
+Delivered by ATK.TypeForge. Changes are overwritten when the types are regenerated.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import urllib.error
+import urllib.request
+from typing import Any, Protocol, TypeVar, cast
+
+from .<#= this.RequestCommandInterfaceName #> import <#= this.RequestCommandInterfaceName #>
+
+TResult = TypeVar("TResult")
+
+
+class CommandException(Exception):
+    """Thrown when a command request fails or the command endpoint returns a non-successful status."""
+
+    def __init__(self, message: str, status: int = 0, response_body: str | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+        self.response_body = response_body
+
+
+class HttpClient(Protocol):
+    """Minimal protocol for an optional synchronous HTTP client such as requests."""
+
+    def post(self, url: str, data: str, headers: dict[str, str]) -> Any: ...
+
+
+class AsyncHttpClient(Protocol):
+    """Minimal protocol for an optional asynchronous HTTP client such as httpx.AsyncClient."""
+
+    async def post(self, url: str, data: str, headers: dict[str, str]) -> Any: ...
+
+
+class WebCommandProcessor:
+    """Executes generated commands over HTTP.
+
+    Uses urllib.request from the standard library by default. An optional HTTP client
+    (for example requests or httpx) can be passed to the constructor.
+    """
+
+    def __init__(
+        self,
+        command_url: str,
+        http_client: HttpClient | AsyncHttpClient | None = None,
+    ) -> None:
+        self.command_url = command_url
+        self._http_client: Any = http_client
+
+    def execute(self, command: <#= this.RequestCommandInterfaceName #>[TResult]) -> TResult:
+        """Executes a command and returns the decoded response."""
+        body = json.dumps(command.to_dict())
+
+        if self._http_client is not None:
+            response = self._http_client.post(
+                self.command_url, data=body, headers={"Content-Type": "application/json"}
+            )
+            return self._decode(response.text, response.status_code)
+
+        return self._execute_with_urllib(body)
+
+    async def execute_async(self, command: <#= this.RequestCommandInterfaceName #>[TResult]) -> TResult:
+        """Executes a command asynchronously and returns the decoded response.
+
+        Requires an async HTTP client (for example httpx.AsyncClient) passed to the constructor.
+        """
+        if self._http_client is None or not asyncio.iscoroutinefunction(self._http_client.post):
+            raise CommandException(
+                "execute_async needs an async HTTP client (for example httpx.AsyncClient) in the constructor."
+            )
+
+        body = json.dumps(command.to_dict())
+        response = await self._http_client.post(
+            self.command_url, data=body, headers={"Content-Type": "application/json"}
+        )
+        return self._decode(response.text, response.status_code)
+
+    def _execute_with_urllib(self, body: str) -> TResult:
+        request = urllib.request.Request(
+            self.command_url,
+            data=body.encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return self._decode(response.read().decode("utf-8"), response.status)
+        except urllib.error.HTTPError as error:
+            response_body = error.read().decode("utf-8") if error.fp is not None else None
+            raise CommandException(
+                f"The command endpoint returned status {error.code}.", error.code, response_body
+            ) from error
+        except urllib.error.URLError as error:
+            raise CommandException(f"The command request failed: {error.reason}") from error
+
+    def _decode(self, response: str, status: int) -> TResult:
+        if status < 200 or status >= 300:
+            raise CommandException(f"The command endpoint returned status {status}.", status, response)
+
+        if response == "":
+            return cast(TResult, None)
+
+        return cast(TResult, json.loads(response))
