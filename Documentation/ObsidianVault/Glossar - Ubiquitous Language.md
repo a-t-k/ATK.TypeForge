@@ -53,7 +53,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein C#-Typ, der eine auszuführende Aktion beschreibt.
 
-**Details:** Ein Command ist eine Klasse, die das [[#Command-Interface]] implementiert und nicht abstrakt ist. Der Generator erzeugt daraus eine TypeScript-Klasse mit optionalen Eigenschaften und einem Rückgabetyp oder eine PHP-Klasse mit nullable Eigenschaften (`= null`) und dem Rückgabetyp im PHPDoc `@implements ICommand<…>`.
+**Details:** Ein Command ist eine Klasse, die das [[#Command-Interface]] implementiert und nicht abstrakt ist. Der Generator erzeugt daraus eine TypeScript-Klasse mit optionalen Eigenschaften und einem Rückgabetyp oder eine PHP-Klasse mit nullable Eigenschaften (`= null`) und dem Rückgabetyp im PHPDoc `@implements ICommand<…>`. Jeder Command enthält das Feld `$type` mit dem Typnamen für die JSON-Deserialisierung in C#; in PHP liefert `jsonSerialize()` `$type` als erstes Feld.
 
 **Abgrenzung:** Kein [[#DTO]]; ein Command trägt eine Aktion, ein DTO nur Daten.
 
@@ -213,7 +213,7 @@ stand: 2026-12-18
 
 **Kurz:** Die Beschreibung eines C#-Typs für die Vorlagen.
 
-**Details:** Die Metadaten enthalten Name, Art, Mitglieder, Basisklasse, Interfaces, Dokumentation und den Namen für die JSON-Deserialisierung. Sie werden einmal je Typ erzeugt und dedupliziert.
+**Details:** Die Metadaten enthalten Name, Art, Mitglieder, Basisklasse, Interfaces, Dokumentation und den Namen für die JSON-Deserialisierung (`TypeNameForJsonDeserialization`, im Command als `$type`). Sie werden einmal je Typ erzeugt und dedupliziert.
 
 **Abgrenzung:** Kein fertiger Code der Zielsprache.
 

@@ -18,7 +18,7 @@ namespace ATK.TypeForge.Templates.Php.SeparatedFiles.Commands {
     public partial class CommandPhpGenerator : CommandPhpGeneratorBase {
         
         
-        #line 27 "CommandPhpGenerator.tt"
+        #line 41 "CommandPhpGenerator.tt"
 
 private static string ToCamelCase(string name) => string.IsNullOrEmpty(name) ? name : char.ToLower(name[0]) + name.Substring(1);
 
@@ -134,97 +134,118 @@ private static string GetDocType(GeneratorMember member)
             #line hidden
             
             #line 19 "CommandPhpGenerator.tt"
- var implementsNames = @class.ImplementsInterfaceTypeNames.Select(i => i.Contains("<") ? i.Substring(0, i.IndexOf("<")) : i).ToArray(); 
+ var implementsNames = @class.ImplementsInterfaceTypeNames.Select(i => i.Contains("<") ? i.Substring(0, i.IndexOf("<")) : i).ToList(); 
             
             #line default
             #line hidden
             
             #line 20 "CommandPhpGenerator.tt"
+ implementsNames.Add("\\JsonSerializable"); 
+            
+            #line default
+            #line hidden
+            
+            #line 21 "CommandPhpGenerator.tt"
             this.Write("class ");
             
             #line default
             #line hidden
             
-            #line 20 "CommandPhpGenerator.tt"
+            #line 21 "CommandPhpGenerator.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( @class.Name ));
             
             #line default
             #line hidden
             
-            #line 20 "CommandPhpGenerator.tt"
+            #line 21 "CommandPhpGenerator.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( !string.IsNullOrWhiteSpace(@class.BaseTypeName) ? " extends " + @class.BaseTypeName : string.Empty ));
             
             #line default
             #line hidden
             
-            #line 20 "CommandPhpGenerator.tt"
+            #line 21 "CommandPhpGenerator.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( implementsNames.Any() ? " implements " + string.Join(", ", implementsNames) : string.Empty ));
             
             #line default
             #line hidden
             
-            #line 20 "CommandPhpGenerator.tt"
-            this.Write("\r\n{\r\n");
-            
-            #line default
-            #line hidden
-            
-            #line 22 "CommandPhpGenerator.tt"
- foreach (var member in @class.Members) { 
-            
-            #line default
-            #line hidden
-            
-            #line 23 "CommandPhpGenerator.tt"
-            this.Write("    /** @var ");
-            
-            #line default
-            #line hidden
-            
-            #line 23 "CommandPhpGenerator.tt"
-            this.Write(this.ToStringHelper.ToStringWithCulture( GetDocType(member) ));
-            
-            #line default
-            #line hidden
-            
-            #line 23 "CommandPhpGenerator.tt"
-            this.Write(" */\r\n    public ");
+            #line 21 "CommandPhpGenerator.tt"
+            this.Write("\r\n{\r\n    /** @var string */\r\n    public string $type = \"");
             
             #line default
             #line hidden
             
             #line 24 "CommandPhpGenerator.tt"
-            this.Write(this.ToStringHelper.ToStringWithCulture( GetPhpType(member) ));
+            this.Write(this.ToStringHelper.ToStringWithCulture( @class.TypeNameForJsonDeserialization ));
             
             #line default
             #line hidden
             
             #line 24 "CommandPhpGenerator.tt"
-            this.Write(" $");
-            
-            #line default
-            #line hidden
-            
-            #line 24 "CommandPhpGenerator.tt"
-            this.Write(this.ToStringHelper.ToStringWithCulture( ToCamelCase(member.Name) ));
-            
-            #line default
-            #line hidden
-            
-            #line 24 "CommandPhpGenerator.tt"
-            this.Write(" = null;\r\n");
+            this.Write("\";\r\n");
             
             #line default
             #line hidden
             
             #line 25 "CommandPhpGenerator.tt"
- } 
+ foreach (var member in @class.Members) { 
             
             #line default
             #line hidden
             
             #line 26 "CommandPhpGenerator.tt"
-            this.Write("}\r\n");
+            this.Write("    /** @var ");
+            
+            #line default
+            #line hidden
+            
+            #line 26 "CommandPhpGenerator.tt"
+            this.Write(this.ToStringHelper.ToStringWithCulture( GetDocType(member) ));
+            
+            #line default
+            #line hidden
+            
+            #line 26 "CommandPhpGenerator.tt"
+            this.Write(" */\r\n    public ");
+            
+            #line default
+            #line hidden
+            
+            #line 27 "CommandPhpGenerator.tt"
+            this.Write(this.ToStringHelper.ToStringWithCulture( GetPhpType(member) ));
+            
+            #line default
+            #line hidden
+            
+            #line 27 "CommandPhpGenerator.tt"
+            this.Write(" $");
+            
+            #line default
+            #line hidden
+            
+            #line 27 "CommandPhpGenerator.tt"
+            this.Write(this.ToStringHelper.ToStringWithCulture( ToCamelCase(member.Name) ));
+            
+            #line default
+            #line hidden
+            
+            #line 27 "CommandPhpGenerator.tt"
+            this.Write(" = null;\r\n");
+            
+            #line default
+            #line hidden
+            
+            #line 28 "CommandPhpGenerator.tt"
+ } 
+            
+            #line default
+            #line hidden
+            
+            #line 29 "CommandPhpGenerator.tt"
+            this.Write("\r\n    /**\r\n     * @return array<string, mixed>\r\n     */\r\n    public function json" +
+                    "Serialize(): array\r\n    {\r\n        $data = get_object_vars($this);\r\n        unse" +
+                    "t($data[\'type\']);\r\n\r\n        return [\'$type\' => $this->type] + $data;\r\n    }\r\n}\r" +
+                    "\n");
             
             #line default
             #line hidden

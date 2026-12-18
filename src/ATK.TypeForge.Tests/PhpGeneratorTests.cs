@@ -27,8 +27,11 @@ namespace ATK.TypeForge.Tests
             Contains("interface ICommand", transformedText);
             Contains("@template T", transformedText);
             Contains("enum UserRoles: int", transformedText);
-            Contains("class ChangeUserRoleRequestCommand implements ICommand", transformedText);
+            Contains("class ChangeUserRoleRequestCommand implements ICommand, \\JsonSerializable", transformedText);
             Contains("@implements ICommand<bool>", transformedText);
+            Contains("public string $type = \"ATK.TypeForge.Tests.ChangeUserRoleRequestCommand, ATK.TypeForge.Tests\";", transformedText);
+            Contains("public function jsonSerialize(): array", transformedText);
+            Contains("return ['$type' => $this->type] + $data;", transformedText);
             Contains("Simple command to get users. Can be filtered and paged.", transformedText);
             Contains("Auto-generated from C# code", transformedText);
         }

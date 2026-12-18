@@ -103,12 +103,13 @@ PHP 8.4 or newer is required because interfaces declare typed properties via pro
 | `Enum` | `enum X: int` | – |
 | Generic type `X<T>` | `X` | `X<T>` |
 | Command interface | `interface ICommand` | `@template T` |
-| Command | `class X implements ICommand` | `@implements ICommand<return type>` |
+| Command | `class X implements ICommand, \JsonSerializable` | `@implements ICommand<return type>` |
 
 - The C# namespace is mapped 1:1 with backslashes: `ATK.TypeForge.Sample.Contracts` → `ATK\TypeForge\Sample\Contracts`.
 - Every file starts with `<?php`, `declare(strict_types=1);` and the warning; files are written without BOM.
 - In SeparatedFiles mode each folder gets an `index.php` with `require_once` (base classes and interfaces first) and the target folder gets an `autoload.php`.
 - In OneFile mode all types use the global namespace.
+- Every command contains `public string $type = "<namespace>.<type>, <assembly>";` and implements `\JsonSerializable`; `jsonSerialize()` returns `$type` as the first field so the command can be deserialized back into C# during communication.
 
 ## Template Engine
 

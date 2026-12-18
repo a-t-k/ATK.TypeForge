@@ -47,7 +47,7 @@ Der C#-Namensraum wird 1:1 übernommen, nur der Punkt wird zum Backslash: `ATK.T
 | AK-3 | Nur nicht abstrakte Klassen, die das Filter-Interface implementieren, werden als [[Glossar - Ubiquitous Language#Command|Command]] erkannt. |
 | AK-4 | Der Name des Command-Interface ist über `SetRequestCommandInterfaceNameForGeneratedCommands` setzbar; ohne Angabe lautet er `ICommand`. |
 | AK-5 | Das Command-Interface wird als `interface ICommand` mit dem PHPDoc `@template T` erzeugt. |
-| AK-6 | Jeder Command wird als `class` mit `implements ICommand` erzeugt; der Rückgabetyp steht im PHPDoc `@implements ICommand<bool>`. |
+| AK-6 | Jeder Command wird als `class` mit `implements ICommand, \JsonSerializable` erzeugt; der Rückgabetyp steht im PHPDoc `@implements ICommand<bool>`. |
 | AK-7 | Command-Eigenschaften sind `public` und nullable mit `= null`, zum Beispiel `public ?string $userId = null;`. |
 | AK-8 | Jede Datei beginnt mit `<?php`, danach `declare(strict_types=1);` und dem Warnhinweis. |
 | AK-9 | Alle von Commands und weiteren Typen erreichbaren Abhängigkeiten werden automatisch ergänzt. |
@@ -68,6 +68,9 @@ Der C#-Namensraum wird 1:1 übernommen, nur der Punkt wird zum Backslash: `ATK.T
 | AK-24 | Bei [[Glossar - Ubiquitous Language#Namenskollision|Namenskollision]] erhält der zweite Typ einen Zähler als Suffix, zum Beispiel `UserRoles_1`, und die `index.php` exportiert ihn unter dem ursprünglichen Namen. |
 | AK-25 | Im Modus SeparatedFiles kann der Zielordner vor dem Schreiben geleert werden. |
 | AK-26 | Jede generierte Datei enthält den Hinweis `Auto-generated from C# code`. |
+| AK-27 | Jeder Command enthält die Eigenschaft `public string $type = "<Namensraum>.<Typ>, <Assembly>";`, damit das Command bei der Kommunikation wieder in C# deserialisiert werden kann. |
+| AK-28 | Jeder Command implementiert `\JsonSerializable`; `jsonSerialize()` gibt `$type` als erstes Feld zurück, gefolgt von den übrigen Eigenschaften. |
+| AK-29 | `$type` ist das erste Feld im JSON, weil der ModelBinder den Typnamen zuerst liest. |
 
 ## 5. Nicht-Ziele
 

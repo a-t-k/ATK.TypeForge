@@ -103,12 +103,13 @@ PHP 8.4 oder neuer wird vorausgesetzt, weil Interfaces typisierte Eigenschaften 
 | `Enum` | `enum X: int` | – |
 | Generischer Typ `X<T>` | `X` | `X<T>` |
 | Command-Interface | `interface ICommand` | `@template T` |
-| Command | `class X implements ICommand` | `@implements ICommand<Rückgabetyp>` |
+| Command | `class X implements ICommand, \JsonSerializable` | `@implements ICommand<Rückgabetyp>` |
 
 - Der C#-Namensraum wird 1:1 mit Backslash übernommen: `ATK.TypeForge.Sample.Contracts` → `ATK\TypeForge\Sample\Contracts`.
 - Jede Datei beginnt mit `<?php`, `declare(strict_types=1);` und dem Warnhinweis; die Dateien werden ohne BOM geschrieben.
 - Im Modus SeparatedFiles erhält jeder Ordner eine `index.php` mit `require_once` (Basisklassen und Interfaces zuerst) und der Zielordner eine `autoload.php`.
 - Im Modus OneFile nutzen alle Typen den globalen Namensraum.
+- Jeder Command enthält `public string $type = "<Namensraum>.<Typ>, <Assembly>";` und implementiert `\JsonSerializable`; `jsonSerialize()` liefert `$type` als erstes Feld, damit das Command bei der Kommunikation wieder in C# deserialisiert werden kann.
 
 T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung

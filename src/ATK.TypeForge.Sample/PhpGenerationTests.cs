@@ -111,8 +111,10 @@ public class PhpGenerationTests
         Assert.Contains("declare(strict_types=1);", generated);
         Assert.Contains("interface ICommand", generated);
         Assert.Contains("enum UserRole: int", generated);
-        Assert.Contains("class ChangeUserRoleRequestCommand implements ICommand", generated);
+        Assert.Contains("class ChangeUserRoleRequestCommand implements ICommand, \\JsonSerializable", generated);
         Assert.Contains("@implements ICommand<bool>", generated);
+        Assert.Contains("public string $type = \"ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample\";", generated);
+        Assert.Contains("public function jsonSerialize(): array", generated);
         Assert.Contains("@implements ICommand<FoundUsers[]>", generated);
         Assert.Contains("@implements ICommand<OrderSummary>", generated);
         Assert.Contains("interface IEntity", generated);
