@@ -2,8 +2,8 @@
 tags:
   - convert/to/PHP
   - workflow
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 gehoert-zu: "[[PHP-Generierung - User Story]]"
 ---
 
@@ -37,7 +37,19 @@ flowchart TD
     L --> M
 ```
 
-## 4. Typauflösung
+## 4. JSON-Deserialisierung
+
+```mermaid
+flowchart TD
+    A[PHP-Command] --> B[Eigenschaft $type mit Typname]
+    A --> C[jsonSerialize]
+    C --> D[$type als erstes Feld]
+    D --> E[json_encode]
+    E --> F[C#-ModelBinder liest $type]
+    F --> G[Command in C# deserialisiert]
+```
+
+## 5. Typauflösung
 
 ```mermaid
 flowchart TD

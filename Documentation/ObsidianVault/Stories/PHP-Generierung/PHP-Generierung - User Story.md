@@ -27,6 +27,8 @@ In PHP übernimmt der [[Glossar - Ubiquitous Language#Folder-Export|Folder-Expor
 
 Der C#-Namensraum wird 1:1 übernommen, nur der Punkt wird zum Backslash: `ATK.TypeForge.Sample.Contracts` wird zu `ATK\TypeForge\Sample\Contracts`. Eine Umwandlung in PascalCase je Segment findet nicht statt; die Ordnerstruktur entspricht der Schreibweise des Namensraums.
 
+Jeder Command enthält das Feld `$type` mit dem Typnamen für die JSON-Deserialisierung in C#, zum Beispiel `ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample`. Der Command implementiert `\JsonSerializable`; `jsonSerialize()` gibt `$type` als erstes Feld zurück, gefolgt von den übrigen Eigenschaften. So kann der C#-ModelBinder das Command bei der Kommunikation wieder deserialisieren, auch wenn das JSON von PHP kommt.
+
 ## 3. Ablauf
 
 1. Der Aufrufer erstellt den Generator und wählt die Zielsprache: `new Generator().Php`.

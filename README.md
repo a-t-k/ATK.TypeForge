@@ -111,6 +111,53 @@ PHP 8.4 or newer is required because interfaces declare typed properties via pro
 - In OneFile mode all types use the global namespace.
 - Every command contains `public string $type = "<namespace>.<type>, <assembly>";` and implements `\JsonSerializable`; `jsonSerialize()` returns `$type` as the first field so the command can be deserialized back into C# during communication.
 
+Example of a generated command:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace ATK\TypeForge\Sample\Contracts;
+
+use ICommand;
+
+/**
+ * Changes the role of a user.
+ * @implements ICommand<bool>
+ */
+class ChangeUserRoleRequestCommand implements ICommand, \JsonSerializable
+{
+    /** @var string */
+    public string $type = "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample";
+    /** @var string|null */
+    public ?string $userId = null;
+    /** @var UserRole|null */
+    public ?UserRole $newRole = null;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        $data = get_object_vars($this);
+        unset($data['type']);
+
+        return ['$type' => $this->type] + $data;
+    }
+}
+```
+
+`json_encode($command)` returns `$type` as the first field:
+
+```json
+{
+    "$type": "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample",
+    "userId": "u1",
+    "newRole": 1
+}
+```
+
 ## Template Engine
 
 T4 Text Templates in `Templates/`:

@@ -111,6 +111,53 @@ PHP 8.4 oder neuer wird vorausgesetzt, weil Interfaces typisierte Eigenschaften 
 - Im Modus OneFile nutzen alle Typen den globalen Namensraum.
 - Jeder Command enthält `public string $type = "<Namensraum>.<Typ>, <Assembly>";` und implementiert `\JsonSerializable`; `jsonSerialize()` liefert `$type` als erstes Feld, damit das Command bei der Kommunikation wieder in C# deserialisiert werden kann.
 
+Beispiel eines generierten Commands:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace ATK\TypeForge\Sample\Contracts;
+
+use ICommand;
+
+/**
+ * Changes the role of a user.
+ * @implements ICommand<bool>
+ */
+class ChangeUserRoleRequestCommand implements ICommand, \JsonSerializable
+{
+    /** @var string */
+    public string $type = "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample";
+    /** @var string|null */
+    public ?string $userId = null;
+    /** @var UserRole|null */
+    public ?UserRole $newRole = null;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        $data = get_object_vars($this);
+        unset($data['type']);
+
+        return ['$type' => $this->type] + $data;
+    }
+}
+```
+
+`json_encode($command)` liefert `$type` als erstes Feld:
+
+```json
+{
+    "$type": "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample",
+    "userId": "u1",
+    "newRole": 1
+}
+```
+
 T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
 - `TypeScript/SeparatedFiles/Commands/` - Command-Generierung
