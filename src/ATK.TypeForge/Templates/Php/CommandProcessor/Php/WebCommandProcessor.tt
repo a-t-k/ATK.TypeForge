@@ -1,0 +1,133 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Delivered by ATK.TypeForge. Changes are overwritten when the types are regenerated.
+ */
+
+/**
+ * Executes generated commands over HTTP.
+ *
+ * Uses ext-curl by default. A PSR-18 client can be passed to the constructor instead;
+ * in that case the PSR-17 request and stream factories are required too.
+ *
+ * @template T
+ */
+class WebCommandProcessor
+{
+    /**
+     * @param string $commandUrl URL of the command endpoint, for example http://localhost:5100/commands/
+     * @param object|null $httpClient Optional PSR-18 client (Psr\Http\Client\ClientInterface)
+     * @param object|null $requestFactory Optional PSR-17 request factory (Psr\Http\Message\RequestFactoryInterface)
+     * @param object|null $streamFactory Optional PSR-17 stream factory (Psr\Http\Message\StreamFactoryInterface)
+     */
+    public function __construct(
+        private readonly string $commandUrl,
+        private readonly ?object $httpClient = null,
+        private readonly ?object $requestFactory = null,
+        private readonly ?object $streamFactory = null,
+    ) {
+    }
+
+    /**
+     * Executes a command and returns the decoded response.
+     *
+     * @template TResult
+     * @param <#= this.RequestCommandInterfaceName #><TResult> $command
+     * @return TResult
+     * @throws CommandException when the request fails or the response is not successful
+     */
+    public function execute(<#= this.RequestCommandInterfaceName #> $command): mixed
+    {
+        $body = json_encode($command, JSON_THROW_ON_ERROR);
+
+        if ($this->httpClient !== null) {
+            return $this->executeWithPsr18($body);
+        }
+
+        return $this->executeWithCurl($body);
+    }
+
+    /**
+     * @return mixed
+     * @throws CommandException
+     */
+    private function executeWithCurl(string $body): mixed
+    {
+        if (!function_exists('curl_init')) {
+            throw new CommandException(
+                'ext-curl is not available. Install ext-curl or pass a PSR-18 client to the constructor.',
+                0,
+                null
+            );
+        }
+
+        $handle = curl_init($this->commandUrl);
+        if ($handle === false) {
+            throw new CommandException('Could not initialize curl.', 0, null);
+        }
+
+        curl_setopt($handle, CURLOPT_POST, true);
+        curl_setopt($handle, CURLOPT_POSTFIELDS, $body);
+        curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($handle, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($handle, CURLOPT_TIMEOUT, 30);
+
+        $response = curl_exec($handle);
+        $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+        $error = curl_error($handle);
+        curl_close($handle);
+
+        if ($response === false) {
+            throw new CommandException('The command request failed: ' . $error, $status, null);
+        }
+
+        return $this->decodeResponse((string) $response, $status);
+    }
+
+    /**
+     * @return mixed
+     * @throws CommandException
+     */
+    private function executeWithPsr18(string $body): mixed
+    {
+        if ($this->requestFactory === null || $this->streamFactory === null) {
+            throw new CommandException(
+                'A PSR-18 client needs a PSR-17 request factory and stream factory in the constructor.',
+                0,
+                null
+            );
+        }
+
+        $request = $this->requestFactory
+            ->createRequest('POST', $this->commandUrl)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody($this->streamFactory->createStream($body));
+
+        $response = $this->httpClient->sendRequest($request);
+
+        return $this->decodeResponse((string) $response->getBody(), $response->getStatusCode());
+    }
+
+    /**
+     * @return mixed
+     * @throws CommandException
+     */
+    private function decodeResponse(string $response, int $status): mixed
+    {
+        if ($status < 200 || $status >= 300) {
+            throw new CommandException('The command endpoint returned status ' . $status . '.', $status, $response);
+        }
+
+        if ($response === '') {
+            return null;
+        }
+
+        return json_decode($response, true, 512, JSON_THROW_ON_ERROR);
+    }
+}

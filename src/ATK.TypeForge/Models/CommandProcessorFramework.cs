@@ -2,6 +2,7 @@ namespace ATK.TypeForge.Models
 {
     public enum CommandProcessorFramework
     {
-        Angular
+        Angular,
+        Php
     }
 }

@@ -1,4 +1,5 @@
 using ATK.TypeForge.Generators;
+using ATK.TypeForge.Models;
 using ATK.TypeForge.Sample.Contracts;
 
 namespace ATK.TypeForge.Sample;
@@ -137,6 +138,50 @@ public class PhpGenerationTests
         Assert.Contains("Changes the role of a user.", generated);
         Assert.Contains("Returns a paged list of users.", generated);
         Assert.Contains("Postal address as value type.", generated);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithPhpCommandProcessor_GeneratesFilesInRoot()
+    {
+        var result = new Generator()
+            .Php
+            .SeparatedFiles()
+            .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+            .SetInterfaceFilter(typeof(IRequestCommand))
+            .SetReturnTypeOfCommands(typeof(ICommand<>))
+            .AddRangeOfCommandTypesToGenerate(typeof(IRequestCommand).Assembly.ExportedTypes)
+            .AddCommandProcessor()
+            .Php()
+            .GenerateMetadata()
+            .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+            .Build("test");
+
+        var commandProcessor = result.BuildFiles
+            .Single(f => f.Path.EndsWith("WebCommandProcessor.php"));
+        Assert.Equal(BuildFiLeType.CommandProcessor, commandProcessor.BuildFiLeType);
+        Assert.Contains("class WebCommandProcessor", commandProcessor.Content);
+        Assert.Contains("public function execute(ICommand $command): mixed", commandProcessor.Content);
+        Assert.Contains("curl_init($this->commandUrl)", commandProcessor.Content);
+        Assert.Contains("private function executeWithPsr18(string $body): mixed", commandProcessor.Content);
+        Assert.Contains("declare(strict_types=1);", commandProcessor.Content);
+
+        var exception = result.BuildFiles.Single(f => f.Path.EndsWith("CommandException.php"));
+        Assert.Equal(BuildFiLeType.CommandProcessor, exception.BuildFiLeType);
+        Assert.Contains("class CommandException extends \\RuntimeException", exception.Content);
+        Assert.Contains("public function getStatus(): int", exception.Content);
+
+        var index = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "index.php"));
+        Assert.Contains("require_once __DIR__ . '/WebCommandProcessor.php';", index.Content);
+        Assert.Contains("require_once __DIR__ . '/CommandException.php';", index.Content);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithoutCommandProcessor_GeneratesNoCommandProcessorFiles()
+    {
+        var result = GenerateSeparatedFiles("test");
+
+        Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("WebCommandProcessor.php"));
+        Assert.DoesNotContain(result.BuildFiles, f => f.BuildFiLeType == BuildFiLeType.CommandProcessor);
     }
 
     [Fact]

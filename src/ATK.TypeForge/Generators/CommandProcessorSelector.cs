@@ -9,5 +9,11 @@ namespace ATK.TypeForge.Generators
             {
                 Framework = CommandProcessorFramework.Angular
             });
+
+        public ISeparatedFilesGenerator Php() =>
+            generator.SetCommandProcessorOptions(new CommandProcessorOptions
+            {
+                Framework = CommandProcessorFramework.Php
+            });
     }
 }

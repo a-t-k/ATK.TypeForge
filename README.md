@@ -312,6 +312,73 @@ class ChangeUserRoleRequestCommand implements ICommand, \JsonSerializable
 }
 ```
 
+#### Command Processor for PHP
+
+In `SeparatedFiles` mode the PHP generator can deliver a command processor in the root folder next to `ICommand.php` and `index.php`. The files are generated as `BuildFile` with `BuildFiLeType.CommandProcessor` and are loaded by the root `index.php` via `require_once`.
+
+```csharp
+var builtFiles = generator
+    .Php
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddCommandProcessor()
+    .Php()
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+```
+
+`AddCommandProcessor().Php()` delivers two files:
+
+| File | Content |
+|---|---|
+| `WebCommandProcessor.php` | `WebCommandProcessor` with `execute($command)` |
+| `CommandException.php` | `CommandException` with `getStatus()` and `getResponseBody()` |
+
+- The command interface name in `WebCommandProcessor.php` follows `SetRequestCommandInterfaceNameForGeneratedCommands`.
+- The constructor takes the command URL as the first parameter and optionally a PSR-18 client with PSR-17 request and stream factories.
+- Without a PSR-18 client `execute` uses `ext-curl`; no Composer dependency is required.
+- `execute` sends `json_encode($command)` with `$type` as the first field and returns the decoded response. A status outside 200 to 299 throws a `CommandException` with status and response body.
+- The command URL is passed to the constructor; how the consumer reads it from environment variables or framework configuration is up to the consumer.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/output/autoload.php';
+
+use ATK\TypeForge\Sample\Contracts\ChangeUserRoleRequestCommand;
+use ATK\TypeForge\Sample\Contracts\UserRole;
+
+$command = new ChangeUserRoleRequestCommand();
+$command->userId = 'u1';
+$command->newRole = UserRole::Admin;
+
+$processor = new WebCommandProcessor('http://localhost:5100/commands/');
+
+try {
+    $result = $processor->execute($command);
+    var_dump($result);
+} catch (CommandException $exception) {
+    echo $exception->getStatus() . ': ' . $exception->getMessage();
+}
+```
+
+With a PSR-18 client (for example Guzzle or the Symfony HttpClient) the client and the PSR-17 factories are passed to the constructor:
+
+```php
+$processor = new WebCommandProcessor(
+    'http://localhost:5100/commands/',
+    $httpClient,        // Psr\Http\Client\ClientInterface
+    $requestFactory,    // Psr\Http\Message\RequestFactoryInterface
+    $streamFactory,     // Psr\Http\Message\StreamFactoryInterface
+);
+```
+
 ### Python
 
 Python 3.10 or newer is required because the types are generated as `dataclass` with `slots=True` and union types in the `T | None` notation.
@@ -467,6 +534,7 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/TypeScriptImports/` - Import statements
 - `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generation header
 - `TypeScript/CommandProcessor/Angular/` - Angular command processor (`webCommandProcessor.ts`, `base.http.ts`, `config.ts`)
+- `Php/CommandProcessor/Php/` - PHP command processor (`WebCommandProcessor.php`, `CommandException.php`)
 - `Php/SeparatedFiles/ComplexTypes/` - Class/Interface generation
 - `Php/SeparatedFiles/Commands/` - Command generation
 - `Php/SeparatedFiles/CommandInterface/` - Command interface

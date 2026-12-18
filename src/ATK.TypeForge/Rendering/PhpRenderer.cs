@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ATK.TypeForge.Models;
+using ATK.TypeForge.Templates.Php.CommandProcessor.Php;
 using ATK.TypeForge.Templates.Php.SeparatedFiles.CodeGenerationWarning;
 using ATK.TypeForge.Templates.Php.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Templates.Php.SeparatedFiles.Commands;
@@ -138,6 +139,32 @@ namespace ATK.TypeForge.Rendering
             }
 
             return this.RenderFileHeader() + this.RenderWarning() + string.Join("\n", requires) + "\n";
+        }
+
+        public bool SupportsCommandProcessor => true;
+
+        public IEnumerable<CommandProcessorFile> RenderCommandProcessor(CommandProcessorOptions options,
+            string requestCommandInterfaceName)
+        {
+            if (options.Framework != CommandProcessorFramework.Php)
+            {
+                return [];
+            }
+
+            return
+            [
+                new CommandProcessorFile
+                {
+                    FileName = "WebCommandProcessor.php",
+                    Content = new WebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                        .TransformText()
+                },
+                new CommandProcessorFile
+                {
+                    FileName = "CommandException.php",
+                    Content = new CommandException().TransformText()
+                }
+            ];
         }
     }
 }

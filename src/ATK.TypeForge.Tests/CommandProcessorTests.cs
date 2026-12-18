@@ -76,13 +76,95 @@ namespace ATK.TypeForge.Tests
         }
 
         [Fact]
-        public void AddCommandProcessor_OnPhp_ThrowsNotSupportedException()
+        public void AddCommandProcessor_Php_AddsFilesToRootFolder()
         {
-            var generator = new Generator()
+            var result = new Generator()
                 .Php
-                .SeparatedFiles();
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Php()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
 
-            Assert.Throws<NotSupportedException>(() => generator.AddCommandProcessor());
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("WebCommandProcessor.php"));
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("CommandException.php"));
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Php_UsesConfiguredInterfaceName()
+        {
+            var result = new Generator()
+                .Php
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("IMyCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Php()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("WebCommandProcessor.php")).Content;
+            Assert.Contains("public function execute(IMyCommand $command): mixed", commandProcessor);
+            Assert.Contains("@param IMyCommand<TResult> $command", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Php_UsesCurlByDefaultAndPsr18Optionally()
+        {
+            var result = new Generator()
+                .Php
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Php()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("WebCommandProcessor.php")).Content;
+            Assert.Contains("curl_init($this->commandUrl)", commandProcessor);
+            Assert.Contains("CURLOPT_POSTFIELDS", commandProcessor);
+            Assert.Contains("private readonly ?object $httpClient = null,", commandProcessor);
+            Assert.Contains("private function executeWithPsr18(string $body): mixed", commandProcessor);
+            Assert.Contains("->sendRequest($request)", commandProcessor);
+            Assert.Contains("declare(strict_types=1);", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Php_IndexRequiresCommandProcessorFiles()
+        {
+            var result = new Generator()
+                .Php
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Php()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string index = result.BuildFiles
+                .Single(f => f.Path == Path.Combine("test", "index.php")).Content;
+            Assert.Contains("require_once __DIR__ . '/WebCommandProcessor.php';", index);
+            Assert.Contains("require_once __DIR__ . '/CommandException.php';", index);
         }
 
         [Fact]
