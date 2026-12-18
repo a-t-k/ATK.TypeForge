@@ -29,7 +29,7 @@ flowchart TD
     D --> E[AddCommandProcessor aufrufen]
     E --> F[Php wählen]
     F --> G[Typdateien rendern]
-    G --> H[WebCommandProcessor.php und CommandException.php ergänzen]
+    G --> H[WebCommandProcessor.php und WebCommandException.php ergänzen]
     H --> I[index.php um require_once ergänzen]
     I --> J[Dateien in den Zielordner schreiben]
 ```
@@ -45,7 +45,7 @@ flowchart TD
     D --> E
     E --> F{Status 200 bis 299?}
     F -->|ja| G[json_decode und Rückgabe]
-    F -->|nein| H[CommandException mit Status und Body]
+    F -->|nein| H[WebCommandException mit Status und Body]
 ```
 
 ## 5. Dateien im Wurzelordner
@@ -56,6 +56,6 @@ flowchart TD
     A --> C[index.php]
     A --> D[autoload.php]
     A --> E[WebCommandProcessor.php]
-    A --> F[CommandException.php]
-    C --> G[require_once für ICommand, WebCommandProcessor, CommandException]
+    A --> F[WebCommandException.php]
+    C --> G[require_once für ICommand, WebCommandProcessor, WebCommandException]
 ```

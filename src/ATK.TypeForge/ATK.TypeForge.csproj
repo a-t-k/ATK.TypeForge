@@ -72,8 +72,8 @@
             <LastGenOutput>WebCommandProcessor.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\Php\CommandProcessor\Php\CommandException.tt">
-            <LastGenOutput>CommandException.cs</LastGenOutput>
+        <None Update="Templates\Php\CommandProcessor\Php\WebCommandException.tt">
+            <LastGenOutput>WebCommandException.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
         <None Update="Templates\Php\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
@@ -208,10 +208,10 @@
             <AutoGen>True</AutoGen>
             <DependentUpon>WebCommandProcessor.tt</DependentUpon>
         </Compile>
-        <Compile Update="Templates\Php\CommandProcessor\Php\CommandException.cs">
+        <Compile Update="Templates\Php\CommandProcessor\Php\WebCommandException.cs">
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
-            <DependentUpon>CommandException.tt</DependentUpon>
+            <DependentUpon>WebCommandException.tt</DependentUpon>
         </Compile>
         <Compile Update="Templates\Php\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
             <DesignTime>True</DesignTime>

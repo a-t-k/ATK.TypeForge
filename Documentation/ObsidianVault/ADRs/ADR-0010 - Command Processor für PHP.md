@@ -19,20 +19,20 @@ Der [[Glossar - Ubiquitous Language#Command Processor|Command Processor]] wird f
 Der PHP-Generator liefert auf Wunsch einen Command Processor im [[Glossar - Ubiquitous Language#Zielordner|Zielordner]] mit:
 
 - Der Aufruf erfolgt über `AddCommandProcessor().Php()` auf dem Generator im Modus [[Glossar - Ubiquitous Language#SeparatedFiles|SeparatedFiles]].
-- Die Dateien `WebCommandProcessor.php` und `CommandException.php` liegen auf der Wurzelebene neben dem [[Glossar - Ubiquitous Language#Command-Interface|Command-Interface]].
+- Die Dateien `WebCommandProcessor.php` und `WebCommandException.php` liegen auf der Wurzelebene neben dem [[Glossar - Ubiquitous Language#Command-Interface|Command-Interface]].
 - Die Dateien entstehen als `BuildFile` mit `BuildFiLeType.CommandProcessor` und werden von der `index.php` per `require_once` geladen.
 - Die Dateien liegen als T4-Templates unter `Templates/Php/CommandProcessor/Php/`.
 - Der Name des Command-Interface in `WebCommandProcessor.php` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
 - Der Konstruktor nimmt die Command-URL als ersten Parameter und optional einen PSR-18-Client sowie PSR-17-Request- und Stream-Factory.
 - Ohne PSR-18-Client nutzt `execute` `ext-curl`; damit braucht der Konsument keine Composer-Abhängigkeit.
-- `CommandException` erbt von `\RuntimeException` und trägt Status und Antwortkörper.
+- `WebCommandException` erbt von `\RuntimeException` und trägt Status und Antwortkörper.
 
 ## 3. Begründung
 
 - `ext-curl` ist in fast jeder PHP-Installation vorhanden und braucht keine Composer-Abhängigkeit.
 - Ein fester PSR-18-Client würde den Konsumenten auf Guzzle oder den Symfony HttpClient festlegen; der optionale Parameter lässt beides offen.
 - Die Command-URL kommt als Konstruktor-Parameter, weil PHP keinen DI-Container in der Sprache hat; wie der Konsument sie liest, entscheidet er selbst.
-- `CommandException` mit Status und Antwortkörper macht Fehler auswertbar, ohne die Antwort zu verlieren.
+- `WebCommandException` mit Status und Antwortkörper macht Fehler auswertbar, ohne die Antwort zu verlieren.
 - Die Wurzelebene ist der Ort, an dem die `index.php` die Dateien per `require_once` lädt.
 
 ## 4. Konsequenzen

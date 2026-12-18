@@ -40,7 +40,7 @@ class WebCommandProcessor
      * @template TResult
      * @param <#= this.RequestCommandInterfaceName #><TResult> $command
      * @return TResult
-     * @throws CommandException when the request fails or the response is not successful
+     * @throws WebCommandException when the request fails or the response is not successful
      */
     public function execute(<#= this.RequestCommandInterfaceName #> $command): mixed
     {
@@ -55,12 +55,12 @@ class WebCommandProcessor
 
     /**
      * @return mixed
-     * @throws CommandException
+     * @throws WebCommandException
      */
     private function executeWithCurl(string $body): mixed
     {
         if (!function_exists('curl_init')) {
-            throw new CommandException(
+            throw new WebCommandException(
                 'ext-curl is not available. Install ext-curl or pass a PSR-18 client to the constructor.',
                 0,
                 null
@@ -69,7 +69,7 @@ class WebCommandProcessor
 
         $handle = curl_init($this->commandUrl);
         if ($handle === false) {
-            throw new CommandException('Could not initialize curl.', 0, null);
+            throw new WebCommandException('Could not initialize curl.', 0, null);
         }
 
         curl_setopt($handle, CURLOPT_POST, true);
@@ -84,7 +84,7 @@ class WebCommandProcessor
         curl_close($handle);
 
         if ($response === false) {
-            throw new CommandException('The command request failed: ' . $error, $status, null);
+            throw new WebCommandException('The command request failed: ' . $error, $status, null);
         }
 
         return $this->decodeResponse((string) $response, $status);
@@ -92,12 +92,12 @@ class WebCommandProcessor
 
     /**
      * @return mixed
-     * @throws CommandException
+     * @throws WebCommandException
      */
     private function executeWithPsr18(string $body): mixed
     {
         if ($this->requestFactory === null || $this->streamFactory === null) {
-            throw new CommandException(
+            throw new WebCommandException(
                 'A PSR-18 client needs a PSR-17 request factory and stream factory in the constructor.',
                 0,
                 null
@@ -116,12 +116,12 @@ class WebCommandProcessor
 
     /**
      * @return mixed
-     * @throws CommandException
+     * @throws WebCommandException
      */
     private function decodeResponse(string $response, int $status): mixed
     {
         if ($status < 200 || $status >= 300) {
-            throw new CommandException('The command endpoint returned status ' . $status . '.', $status, $response);
+            throw new WebCommandException('The command endpoint returned status ' . $status . '.', $status, $response);
         }
 
         if ($response === '') {

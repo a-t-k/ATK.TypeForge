@@ -19,7 +19,7 @@ from .<#= this.RequestCommandInterfaceName #> import <#= this.RequestCommandInte
 TResult = TypeVar("TResult")
 
 
-class CommandException(Exception):
+class WebCommandException(Exception):
     """Thrown when a command request fails or the command endpoint returns a non-successful status."""
 
     def __init__(self, message: str, status: int = 0, response_body: str | None = None) -> None:
@@ -73,7 +73,7 @@ class WebCommandProcessor:
         Requires an async HTTP client (for example httpx.AsyncClient) passed to the constructor.
         """
         if self._http_client is None or not asyncio.iscoroutinefunction(self._http_client.post):
-            raise CommandException(
+            raise WebCommandException(
                 "execute_async needs an async HTTP client (for example httpx.AsyncClient) in the constructor."
             )
 
@@ -96,15 +96,15 @@ class WebCommandProcessor:
                 return self._decode(response.read().decode("utf-8"), response.status)
         except urllib.error.HTTPError as error:
             response_body = error.read().decode("utf-8") if error.fp is not None else None
-            raise CommandException(
+            raise WebCommandException(
                 f"The command endpoint returned status {error.code}.", error.code, response_body
             ) from error
         except urllib.error.URLError as error:
-            raise CommandException(f"The command request failed: {error.reason}") from error
+            raise WebCommandException(f"The command request failed: {error.reason}") from error
 
     def _decode(self, response: str, status: int) -> TResult:
         if status < 200 or status >= 300:
-            raise CommandException(f"The command endpoint returned status {status}.", status, response)
+            raise WebCommandException(f"The command endpoint returned status {status}.", status, response)
 
         if response == "":
             return cast(TResult, None)

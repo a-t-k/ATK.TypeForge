@@ -161,8 +161,8 @@ namespace ATK.TypeForge.Rendering
                 },
                 new CommandProcessorFile
                 {
-                    FileName = "CommandException.php",
-                    Content = new CommandException().TransformText()
+                    FileName = "WebCommandException.php",
+                    Content = new WebCommandException().TransformText()
                 }
             ];
         }

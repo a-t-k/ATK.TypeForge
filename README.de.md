@@ -336,12 +336,12 @@ var builtFiles = generator
 | Datei | Inhalt |
 |---|---|
 | `WebCommandProcessor.php` | `WebCommandProcessor` mit `execute($command)` |
-| `CommandException.php` | `CommandException` mit `getStatus()` und `getResponseBody()` |
+| `WebCommandException.php` | `WebCommandException` mit `getStatus()` und `getResponseBody()` |
 
 - Der Name des Command-Interface in `WebCommandProcessor.php` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
 - Der Konstruktor nimmt die Command-URL als ersten Parameter und optional einen PSR-18-Client mit PSR-17-Request- und Stream-Factory.
 - Ohne PSR-18-Client nutzt `execute` `ext-curl`; es ist keine Composer-Abhängigkeit nötig.
-- `execute` sendet `json_encode($command)` mit `$type` als erstem Feld und liefert die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `CommandException` mit Status und Antwortkörper.
+- `execute` sendet `json_encode($command)` mit `$type` als erstem Feld und liefert die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `WebCommandException` mit Status und Antwortkörper.
 - Die Command-URL kommt als Konstruktor-Parameter; wie der Konsument sie aus Umgebungsvariablen oder der Framework-Konfiguration liest, entscheidet er selbst.
 
 ```php
@@ -363,7 +363,7 @@ $processor = new WebCommandProcessor('http://localhost:5100/commands/');
 try {
     $result = $processor->execute($command);
     var_dump($result);
-} catch (CommandException $exception) {
+} catch (WebCommandException $exception) {
     echo $exception->getStatus() . ': ' . $exception->getMessage();
 }
 ```
@@ -473,18 +473,18 @@ var builtFiles = generator
 
 | Datei | Inhalt |
 |---|---|
-| `WebCommandProcessor.py` | `WebCommandProcessor` mit `execute(command)` und `execute_async(command)`, `CommandException`, Protokolle `HttpClient` und `AsyncHttpClient` |
+| `WebCommandProcessor.py` | `WebCommandProcessor` mit `execute(command)` und `execute_async(command)`, `WebCommandException`, Protokolle `HttpClient` und `AsyncHttpClient` |
 
 - Der Name des Command-Interface in `WebCommandProcessor.py` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
 - Der Konstruktor nimmt die Command-URL als ersten Parameter und optional einen HTTP-Client.
 - Ohne Client nutzt `execute` `urllib.request` aus der Standardbibliothek; es ist keine Abhängigkeit nötig.
 - Mit Client ruft `execute` `post(url, data=..., headers=...)` auf und liest `text` und `status_code`; das funktioniert mit `requests` und `httpx`.
-- `execute_async` braucht einen asynchronen Client wie `httpx.AsyncClient` und wirft `CommandException`, wenn keiner übergeben wurde.
-- `execute` und `execute_async` senden `json.dumps(command.to_dict())` mit `$type` als erstem Feld und liefern die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `CommandException` mit Status und Antwortkörper.
+- `execute_async` braucht einen asynchronen Client wie `httpx.AsyncClient` und wirft `WebCommandException`, wenn keiner übergeben wurde.
+- `execute` und `execute_async` senden `json.dumps(command.to_dict())` mit `$type` als erstem Feld und liefern die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `WebCommandException` mit Status und Antwortkörper.
 - Die Command-URL kommt als Konstruktor-Parameter; wie der Konsument sie aus Umgebungsvariablen oder der Framework-Konfiguration liest, entscheidet er selbst.
 
 ```python
-from WebCommandProcessor import CommandException, WebCommandProcessor
+from WebCommandProcessor import WebCommandException, WebCommandProcessor
 from atk.typeforge.sample.contracts.ChangeUserRoleRequestCommand import ChangeUserRoleRequestCommand
 from atk.typeforge.sample.contracts.UserRole import UserRole
 
@@ -495,7 +495,7 @@ processor = WebCommandProcessor("http://localhost:5100/commands/")
 try:
     result = processor.execute(command)
     print(result)
-except CommandException as exception:
+except WebCommandException as exception:
     print(exception.status, exception.response_body)
 ```
 
@@ -592,7 +592,7 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/TypeScriptImports/` - Import-Statements
 - `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
 - `TypeScript/CommandProcessor/Angular/` - Angular Command Processor (`webCommandProcessor.ts`, `base.http.ts`, `config.ts`)
-- `Php/CommandProcessor/Php/` - PHP Command Processor (`WebCommandProcessor.php`, `CommandException.php`)
+- `Php/CommandProcessor/Php/` - PHP Command Processor (`WebCommandProcessor.php`, `WebCommandException.php`)
 - `Python/CommandProcessor/Python/` - Python Command Processor (`WebCommandProcessor.py`)
 - `Php/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
 - `Php/SeparatedFiles/Commands/` - Command-Generierung

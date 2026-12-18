@@ -165,14 +165,14 @@ public class PhpGenerationTests
         Assert.Contains("private function executeWithPsr18(string $body): mixed", commandProcessor.Content);
         Assert.Contains("declare(strict_types=1);", commandProcessor.Content);
 
-        var exception = result.BuildFiles.Single(f => f.Path.EndsWith("CommandException.php"));
+        var exception = result.BuildFiles.Single(f => f.Path.EndsWith("WebCommandException.php"));
         Assert.Equal(BuildFiLeType.CommandProcessor, exception.BuildFiLeType);
-        Assert.Contains("class CommandException extends \\RuntimeException", exception.Content);
+        Assert.Contains("class WebCommandException extends \\RuntimeException", exception.Content);
         Assert.Contains("public function getStatus(): int", exception.Content);
 
         var index = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "index.php"));
         Assert.Contains("require_once __DIR__ . '/WebCommandProcessor.php';", index.Content);
-        Assert.Contains("require_once __DIR__ . '/CommandException.php';", index.Content);
+        Assert.Contains("require_once __DIR__ . '/WebCommandException.php';", index.Content);
     }
 
     [Fact]

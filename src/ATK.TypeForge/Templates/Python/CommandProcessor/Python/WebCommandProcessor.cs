@@ -51,7 +51,7 @@ namespace ATK.TypeForge.Templates.Python.CommandProcessor.Python {
 TResult = TypeVar(""TResult"")
 
 
-class CommandException(Exception):
+class WebCommandException(Exception):
     """"""Thrown when a command request fails or the command endpoint returns a non-successful status.""""""
 
     def __init__(self, message: str, status: int = 0, response_body: str | None = None) -> None:
@@ -127,27 +127,27 @@ class WebCommandProcessor:
                     "he decoded response.\n\n        Requires an async HTTP client (for example httpx.A" +
                     "syncClient) passed to the constructor.\n        \"\"\"\n        if self._http_client " +
                     "is None or not asyncio.iscoroutinefunction(self._http_client.post):\n            " +
-                    "raise CommandException(\n                \"execute_async needs an async HTTP clien" +
-                    "t (for example httpx.AsyncClient) in the constructor.\"\n            )\n\n        bo" +
-                    "dy = json.dumps(command.to_dict())\n        response = await self._http_client.po" +
-                    "st(\n            self.command_url, data=body, headers={\"Content-Type\": \"applicati" +
-                    "on/json\"}\n        )\n        return self._decode(response.text, response.status_c" +
-                    "ode)\n\n    def _execute_with_urllib(self, body: str) -> TResult:\n        request " +
-                    "= urllib.request.Request(\n            self.command_url,\n            data=body.en" +
-                    "code(\"utf-8\"),\n            headers={\"Content-Type\": \"application/json\"},\n       " +
-                    "     method=\"POST\",\n        )\n\n        try:\n            with urllib.request.urlo" +
-                    "pen(request, timeout=30) as response:\n                return self._decode(respon" +
-                    "se.read().decode(\"utf-8\"), response.status)\n        except urllib.error.HTTPErro" +
-                    "r as error:\n            response_body = error.read().decode(\"utf-8\") if error.fp" +
-                    " is not None else None\n            raise CommandException(\n                f\"The" +
-                    " command endpoint returned status {error.code}.\", error.code, response_body\n    " +
-                    "        ) from error\n        except urllib.error.URLError as error:\n            " +
-                    "raise CommandException(f\"The command request failed: {error.reason}\") from error" +
-                    "\n\n    def _decode(self, response: str, status: int) -> TResult:\n        if statu" +
-                    "s < 200 or status >= 300:\n            raise CommandException(f\"The command endpo" +
-                    "int returned status {status}.\", status, response)\n\n        if response == \"\":\n  " +
-                    "          return cast(TResult, None)\n\n        return cast(TResult, json.loads(re" +
-                    "sponse))");
+                    "raise WebCommandException(\n                \"execute_async needs an async HTTP cl" +
+                    "ient (for example httpx.AsyncClient) in the constructor.\"\n            )\n\n       " +
+                    " body = json.dumps(command.to_dict())\n        response = await self._http_client" +
+                    ".post(\n            self.command_url, data=body, headers={\"Content-Type\": \"applic" +
+                    "ation/json\"}\n        )\n        return self._decode(response.text, response.statu" +
+                    "s_code)\n\n    def _execute_with_urllib(self, body: str) -> TResult:\n        reque" +
+                    "st = urllib.request.Request(\n            self.command_url,\n            data=body" +
+                    ".encode(\"utf-8\"),\n            headers={\"Content-Type\": \"application/json\"},\n    " +
+                    "        method=\"POST\",\n        )\n\n        try:\n            with urllib.request.u" +
+                    "rlopen(request, timeout=30) as response:\n                return self._decode(res" +
+                    "ponse.read().decode(\"utf-8\"), response.status)\n        except urllib.error.HTTPE" +
+                    "rror as error:\n            response_body = error.read().decode(\"utf-8\") if error" +
+                    ".fp is not None else None\n            raise WebCommandException(\n               " +
+                    " f\"The command endpoint returned status {error.code}.\", error.code, response_bod" +
+                    "y\n            ) from error\n        except urllib.error.URLError as error:\n      " +
+                    "      raise WebCommandException(f\"The command request failed: {error.reason}\") f" +
+                    "rom error\n\n    def _decode(self, response: str, status: int) -> TResult:\n       " +
+                    " if status < 200 or status >= 300:\n            raise WebCommandException(f\"The c" +
+                    "ommand endpoint returned status {status}.\", status, response)\n\n        if respon" +
+                    "se == \"\":\n            return cast(TResult, None)\n\n        return cast(TResult, j" +
+                    "son.loads(response))");
             
             #line default
             #line hidden

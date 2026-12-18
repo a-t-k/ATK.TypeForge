@@ -13,7 +13,7 @@ declare(strict_types=1);
 /**
  * Thrown when a command request fails or the command endpoint returns a non-successful status.
  */
-class CommandException extends \RuntimeException
+class WebCommandException extends \RuntimeException
 {
     public function __construct(
         string $message,

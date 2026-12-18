@@ -25,8 +25,8 @@ Der Python-Generator liefert auf Wunsch einen Command Processor im [[Glossar - U
 - Der Name des Command-Interface in `WebCommandProcessor.py` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
 - Der Konstruktor nimmt die Command-URL als ersten Parameter und optional einen HTTP-Client.
 - Ohne Client nutzt `execute` `urllib.request`; damit braucht der Konsument keine Abhängigkeit.
-- `execute_async` nutzt einen asynchronen Client (zum Beispiel `httpx.AsyncClient`) und wirft `CommandException`, wenn keiner übergeben wurde.
-- `CommandException` erbt von `Exception` und trägt `status` und `response_body`.
+- `execute_async` nutzt einen asynchronen Client (zum Beispiel `httpx.AsyncClient`) und wirft `WebCommandException`, wenn keiner übergeben wurde.
+- `WebCommandException` erbt von `Exception` und trägt `status` und `response_body`.
 
 ## 3. Begründung
 

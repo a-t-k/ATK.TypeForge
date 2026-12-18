@@ -94,7 +94,7 @@ namespace ATK.TypeForge.Tests
             Assert.Contains(result.BuildFiles, f =>
                 f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("WebCommandProcessor.php"));
             Assert.Contains(result.BuildFiles, f =>
-                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("CommandException.php"));
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("WebCommandException.php"));
         }
 
         [Fact]
@@ -164,7 +164,7 @@ namespace ATK.TypeForge.Tests
             string index = result.BuildFiles
                 .Single(f => f.Path == Path.Combine("test", "index.php")).Content;
             Assert.Contains("require_once __DIR__ . '/WebCommandProcessor.php';", index);
-            Assert.Contains("require_once __DIR__ . '/CommandException.php';", index);
+            Assert.Contains("require_once __DIR__ . '/WebCommandException.php';", index);
         }
 
         [Fact]
@@ -231,7 +231,7 @@ namespace ATK.TypeForge.Tests
             Assert.Contains("urllib.request.Request(", commandProcessor);
             Assert.Contains("http_client: HttpClient | AsyncHttpClient | None = None", commandProcessor);
             Assert.Contains("async def execute_async(self, command: ICommand[TResult]) -> TResult:", commandProcessor);
-            Assert.Contains("class CommandException(Exception):", commandProcessor);
+            Assert.Contains("class WebCommandException(Exception):", commandProcessor);
             Assert.Contains("json.dumps(command.to_dict())", commandProcessor);
         }
 

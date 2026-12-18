@@ -90,7 +90,7 @@ stand: 2026-12-18
 - [x] Skill `angular` unter `.github/skills/angular/SKILL.md` angelegt — erledigt 2026-12-18
 - [x] ADR-0008 `Skill Angular` angelegt — erledigt 2026-12-18
 - [x] README.md und README.de.md um Angular-Einrichtung und Komponenten-Beispiel ergänzt — erledigt 2026-12-18
-- [x] Command Processor für PHP (`AddCommandProcessor().Php()`, `WebCommandProcessor.php`, `CommandException.php`, ext-curl und optionaler PSR-18-Client) — erledigt 2026-12-18
+- [x] Command Processor für PHP (`AddCommandProcessor().Php()`, `WebCommandProcessor.php`, `WebCommandException.php`, ext-curl und optionaler PSR-18-Client) — erledigt 2026-12-18
 - [x] User Story `Command-Processor-PHP` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
 - [x] ADR-0010 `Command Processor für PHP` angelegt — erledigt 2026-12-18
 - [x] Command Processor für Python (`AddCommandProcessor().Python()`, `WebCommandProcessor.py`, urllib und optionaler Client, `execute_async`) — erledigt 2026-12-18

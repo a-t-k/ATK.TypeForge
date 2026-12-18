@@ -13,12 +13,12 @@ namespace ATK.TypeForge.Templates.Php.CommandProcessor.Php {
     using System;
     
     
-    public partial class CommandException : CommandExceptionBase {
+    public partial class WebCommandException : WebCommandExceptionBase {
         
         public virtual string TransformText() {
             this.GenerationEnvironment = null;
             
-            #line 5 "CommandException.tt"
+            #line 5 "WebCommandException.tt"
             this.Write(@"<?php
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ declare(strict_types=1);
 /**
  * Thrown when a command request fails or the command endpoint returns a non-successful status.
  */
-class CommandException extends \RuntimeException
+class WebCommandException extends \RuntimeException
 {
     public function __construct(
         string $message,
@@ -61,7 +61,7 @@ class CommandException extends \RuntimeException
         }
     }
     
-    public class CommandExceptionBase {
+    public class WebCommandExceptionBase {
         
         private global::System.Text.StringBuilder builder;
         

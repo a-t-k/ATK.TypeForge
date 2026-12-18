@@ -45,7 +45,7 @@ flowchart TD
     D --> E
     E --> F{Status 200 bis 299?}
     F -->|ja| G[json.loads und Rückgabe]
-    F -->|nein| H[CommandException mit Status und Body]
+    F -->|nein| H[WebCommandException mit Status und Body]
 ```
 
 ## 5. Dateien im Wurzelordner

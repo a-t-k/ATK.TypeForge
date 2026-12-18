@@ -67,9 +67,9 @@ class WebCommandProcessor
             #line hidden
             
             #line 41 "WebCommandProcessor.tt"
-            this.Write("<TResult> $command\n     * @return TResult\n     * @throws CommandException when th" +
-                    "e request fails or the response is not successful\n     */\n    public function ex" +
-                    "ecute(");
+            this.Write("<TResult> $command\n     * @return TResult\n     * @throws WebCommandException when" +
+                    " the request fails or the response is not successful\n     */\n    public function" +
+                    " execute(");
             
             #line default
             #line hidden
@@ -84,38 +84,39 @@ class WebCommandProcessor
             this.Write(" $command): mixed\n    {\n        $body = json_encode($command, JSON_THROW_ON_ERROR" +
                     ");\n\n        if ($this->httpClient !== null) {\n            return $this->executeW" +
                     "ithPsr18($body);\n        }\n\n        return $this->executeWithCurl($body);\n    }\n" +
-                    "\n    /**\n     * @return mixed\n     * @throws CommandException\n     */\n    privat" +
-                    "e function executeWithCurl(string $body): mixed\n    {\n        if (!function_exis" +
-                    "ts(\'curl_init\')) {\n            throw new CommandException(\n                \'ext-" +
-                    "curl is not available. Install ext-curl or pass a PSR-18 client to the construct" +
-                    "or.\',\n                0,\n                null\n            );\n        }\n\n        " +
-                    "$handle = curl_init($this->commandUrl);\n        if ($handle === false) {\n       " +
-                    "     throw new CommandException(\'Could not initialize curl.\', 0, null);\n        " +
-                    "}\n\n        curl_setopt($handle, CURLOPT_POST, true);\n        curl_setopt($handle" +
-                    ", CURLOPT_POSTFIELDS, $body);\n        curl_setopt($handle, CURLOPT_RETURNTRANSFE" +
-                    "R, true);\n        curl_setopt($handle, CURLOPT_HTTPHEADER, [\'Content-Type: appli" +
-                    "cation/json\']);\n        curl_setopt($handle, CURLOPT_TIMEOUT, 30);\n\n        $res" +
-                    "ponse = curl_exec($handle);\n        $status = (int) curl_getinfo($handle, CURLIN" +
-                    "FO_RESPONSE_CODE);\n        $error = curl_error($handle);\n        curl_close($han" +
-                    "dle);\n\n        if ($response === false) {\n            throw new CommandException" +
-                    "(\'The command request failed: \' . $error, $status, null);\n        }\n\n        ret" +
-                    "urn $this->decodeResponse((string) $response, $status);\n    }\n\n    /**\n     * @r" +
-                    "eturn mixed\n     * @throws CommandException\n     */\n    private function execute" +
-                    "WithPsr18(string $body): mixed\n    {\n        if ($this->requestFactory === null " +
-                    "|| $this->streamFactory === null) {\n            throw new CommandException(\n    " +
-                    "            \'A PSR-18 client needs a PSR-17 request factory and stream factory i" +
-                    "n the constructor.\',\n                0,\n                null\n            );\n    " +
-                    "    }\n\n        $request = $this->requestFactory\n            ->createRequest(\'POS" +
-                    "T\', $this->commandUrl)\n            ->withHeader(\'Content-Type\', \'application/jso" +
-                    "n\')\n            ->withBody($this->streamFactory->createStream($body));\n\n        " +
-                    "$response = $this->httpClient->sendRequest($request);\n\n        return $this->dec" +
-                    "odeResponse((string) $response->getBody(), $response->getStatusCode());\n    }\n\n " +
-                    "   /**\n     * @return mixed\n     * @throws CommandException\n     */\n    private " +
-                    "function decodeResponse(string $response, int $status): mixed\n    {\n        if (" +
-                    "$status < 200 || $status >= 300) {\n            throw new CommandException(\'The c" +
-                    "ommand endpoint returned status \' . $status . \'.\', $status, $response);\n        " +
-                    "}\n\n        if ($response === \'\') {\n            return null;\n        }\n\n        r" +
-                    "eturn json_decode($response, true, 512, JSON_THROW_ON_ERROR);\n    }\n}");
+                    "\n    /**\n     * @return mixed\n     * @throws WebCommandException\n     */\n    pri" +
+                    "vate function executeWithCurl(string $body): mixed\n    {\n        if (!function_e" +
+                    "xists(\'curl_init\')) {\n            throw new WebCommandException(\n               " +
+                    " \'ext-curl is not available. Install ext-curl or pass a PSR-18 client to the con" +
+                    "structor.\',\n                0,\n                null\n            );\n        }\n\n  " +
+                    "      $handle = curl_init($this->commandUrl);\n        if ($handle === false) {\n " +
+                    "           throw new WebCommandException(\'Could not initialize curl.\', 0, null);" +
+                    "\n        }\n\n        curl_setopt($handle, CURLOPT_POST, true);\n        curl_setop" +
+                    "t($handle, CURLOPT_POSTFIELDS, $body);\n        curl_setopt($handle, CURLOPT_RETU" +
+                    "RNTRANSFER, true);\n        curl_setopt($handle, CURLOPT_HTTPHEADER, [\'Content-Ty" +
+                    "pe: application/json\']);\n        curl_setopt($handle, CURLOPT_TIMEOUT, 30);\n\n   " +
+                    "     $response = curl_exec($handle);\n        $status = (int) curl_getinfo($handl" +
+                    "e, CURLINFO_RESPONSE_CODE);\n        $error = curl_error($handle);\n        curl_c" +
+                    "lose($handle);\n\n        if ($response === false) {\n            throw new WebComm" +
+                    "andException(\'The command request failed: \' . $error, $status, null);\n        }\n" +
+                    "\n        return $this->decodeResponse((string) $response, $status);\n    }\n\n    /" +
+                    "**\n     * @return mixed\n     * @throws WebCommandException\n     */\n    private f" +
+                    "unction executeWithPsr18(string $body): mixed\n    {\n        if ($this->requestFa" +
+                    "ctory === null || $this->streamFactory === null) {\n            throw new WebComm" +
+                    "andException(\n                \'A PSR-18 client needs a PSR-17 request factory an" +
+                    "d stream factory in the constructor.\',\n                0,\n                null\n " +
+                    "           );\n        }\n\n        $request = $this->requestFactory\n            ->" +
+                    "createRequest(\'POST\', $this->commandUrl)\n            ->withHeader(\'Content-Type\'" +
+                    ", \'application/json\')\n            ->withBody($this->streamFactory->createStream(" +
+                    "$body));\n\n        $response = $this->httpClient->sendRequest($request);\n\n       " +
+                    " return $this->decodeResponse((string) $response->getBody(), $response->getStatu" +
+                    "sCode());\n    }\n\n    /**\n     * @return mixed\n     * @throws WebCommandException" +
+                    "\n     */\n    private function decodeResponse(string $response, int $status): mix" +
+                    "ed\n    {\n        if ($status < 200 || $status >= 300) {\n            throw new We" +
+                    "bCommandException(\'The command endpoint returned status \' . $status . \'.\', $stat" +
+                    "us, $response);\n        }\n\n        if ($response === \'\') {\n            return nu" +
+                    "ll;\n        }\n\n        return json_decode($response, true, 512, JSON_THROW_ON_ER" +
+                    "ROR);\n    }\n}");
             
             #line default
             #line hidden

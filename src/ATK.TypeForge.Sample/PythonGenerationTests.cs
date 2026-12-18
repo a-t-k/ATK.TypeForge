@@ -163,7 +163,7 @@ public class PythonGenerationTests
         Assert.Contains("def execute(self, command: ICommand[TResult]) -> TResult:", commandProcessor.Content);
         Assert.Contains("async def execute_async(self, command: ICommand[TResult]) -> TResult:", commandProcessor.Content);
         Assert.Contains("urllib.request.Request(", commandProcessor.Content);
-        Assert.Contains("class CommandException(Exception):", commandProcessor.Content);
+        Assert.Contains("class WebCommandException(Exception):", commandProcessor.Content);
 
         var index = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "__init__.py"));
         Assert.Contains("from .WebCommandProcessor import WebCommandProcessor", index.Content);

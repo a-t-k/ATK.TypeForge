@@ -47,9 +47,9 @@ Die Command-URL kommt als Konstruktor-Parameter. Wie sie zur Laufzeit aus Umgebu
 | AK-6 | Ohne Client nutzt `execute` `urllib.request` mit `Request`, `method="POST"` und `Content-Type: application/json`. |
 | AK-7 | Mit Client nutzt `execute` `post(url, data=..., headers=...)` und wertet `text` und `status_code` aus. |
 | AK-8 | `execute` und `execute_async` senden `json.dumps(command.to_dict())` mit `$type` als erstem Feld. |
-| AK-9 | `execute` und `execute_async` liefern die dekodierte Antwort; bei Status außerhalb 200 bis 299 werfen sie `CommandException` mit Status und Antwortkörper. |
-| AK-10 | `execute_async` wirft `CommandException`, wenn kein asynchroner Client übergeben wurde. |
-| AK-11 | `CommandException` erbt von `Exception` und trägt `status` und `response_body`. |
+| AK-9 | `execute` und `execute_async` liefern die dekodierte Antwort; bei Status außerhalb 200 bis 299 werfen sie `WebCommandException` mit Status und Antwortkörper. |
+| AK-10 | `execute_async` wirft `WebCommandException`, wenn kein asynchroner Client übergeben wurde. |
+| AK-11 | `WebCommandException` erbt von `Exception` und trägt `status` und `response_body`. |
 | AK-12 | Der Name des Command-Interface in `WebCommandProcessor.py` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`. |
 | AK-13 | Die `__init__.py` im Wurzelordner exportiert `WebCommandProcessor` mit `from .WebCommandProcessor import WebCommandProcessor`. |
 | AK-14 | Ohne Aufruf von `AddCommandProcessor()` entstehen keine Dateien des Command Processors. |
