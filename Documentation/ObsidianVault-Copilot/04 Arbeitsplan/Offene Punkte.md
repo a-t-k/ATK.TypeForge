@@ -2,8 +2,8 @@
 tags:
   - copilot
   - arbeitsplan
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 ---
 
 ## Priorisiert
@@ -51,3 +51,16 @@ stand: 2026-12-17
 - [ ] OneFile mit mehreren Namensräumen (bracketed namespaces oder Suffix)
 - [ ] `use`-Alias bei Namenskollision
 - [ ] PHP-Templates in `ATK.TypeForge.csproj` sind eingetragen; `t4`-Aufruf dokumentiert
+
+### P7 — Python-Umsetzung
+
+- [x] User Story `Python-Generierung` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
+- [x] Glossar um Python-Bezüge ergänzt — erledigt 2026-12-18
+- [ ] `PythonTypeNameResolver` anlegen
+- [ ] Python-T4-Templates unter `Templates/Python/SeparatedFiles/**` anlegen und mit `t4` umwandeln
+- [ ] `PythonRenderer` implementieren
+- [ ] `PythonGenerator` implementieren und `Generator.Python` ergänzen
+- [ ] Tests (`PythonTypeNameResolverTests`, `PythonGeneratorTests`, `PythonGenerationTests`)
+- [ ] Generierte Dateien mit `python -m py_compile` und Import prüfen
+- [ ] README.md und README.de.md um Python ergänzen
+- [ ] Fortschritt in `03 Aktueller Stand/Python-Umsetzung.md` festhalten
