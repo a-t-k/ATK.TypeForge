@@ -106,7 +106,7 @@ var builtFiles = generator
 - `execute` uses `reqwest::blocking::Client`, `execute_async` uses `reqwest::Client` with tokio; both return `Result<T, WebCommandException>`.
 - `WebCommandException` is an enum with `Http(String)`, `Status(u16, String)` and `Json(String)` and implements `Display` and `std::error::Error`.
 - The commands stay unchanged: `execute` requires `C: ICommand<T> + Serialize` and `T: DeserializeOwned`; `serde_json::to_string(command)` contains `$type` as the first field.
-- The consumer needs the crates `reqwest` (features `blocking` and `json`), `serde` (feature `derive`), `serde_json` and, for `execute_async`, `tokio`.
+- Required crates: `reqwest` (features `blocking` and `json`), `serde` (feature `derive`), `serde_json` and, for `execute_async`, `tokio`.
 - `execute` must not be called inside a tokio runtime; use `execute_async` there.
 
 ```rust

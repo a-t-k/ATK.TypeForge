@@ -104,7 +104,7 @@ var builtFiles = generator
 - Der Konstruktor nimmt die Command-URL als ersten Parameter und optional einen PSR-18-Client mit PSR-17-Request- und Stream-Factory.
 - Ohne PSR-18-Client nutzt `execute` `ext-curl`; es ist keine Composer-Abhängigkeit nötig.
 - `execute` sendet `json_encode($command)` mit `$type` als erstem Feld und liefert die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `WebCommandException` mit Status und Antwortkörper.
-- Die Command-URL kommt als Konstruktor-Parameter; wie der Konsument sie aus Umgebungsvariablen oder der Framework-Konfiguration liest, entscheidet er selbst.
+- Die Command-URL kommt als Konstruktor-Parameter; das Auslesen aus Umgebungsvariablen oder der Framework-Konfiguration bleibt der Anwendung überlassen.
 
 ```php
 <?php

@@ -412,28 +412,28 @@ Frequent changes? The generator saves hours every week.
 
 ## ❓ FAQ
 
-### "But we use Swagger/OpenAPI?"
+### Swagger/OpenAPI is already in use
 **Difference:**
-- Swagger documents HTTP interfaces (what you can send)
+- Swagger documents HTTP interfaces (what can be sent)
 - This generator generates exact TypeScript, PHP, Python and Rust types (what the structure looks like)
 
 Both can be used together!
 
 For command-based ASP.NET Core APIs there is a matching solution in the ATK family: **ATK.Command.Explorer** is Swashbuckle for commands. It exposes metadata, properties, authorization and JSON Schema for every command over HTTP, with an interactive UI, Markdown/PDF docs and TypeScript export. Repository: https://github.com/a-t-k/ATK.Command.Explorer
 
-### "We have never had type sync problems?"
-Then you are probably:
+### No type sync problems so far
+Typical reasons:
 - Very small (< 3 Devs)
 - Very well organized
 - Very lucky
 
-Still: the generator would save you 10+ hours/month.
+Still: the generator saves 10+ hours/month.
 
-### "Isn't this overkill?"
+### Is this overkill?
 No. With 200+ types and 5+ changes/week, 10-20 hours of sync overhead is normal. The generator eliminates that completely.
 
-### "Can we integrate this into our CI/CD?"
-**Yes!** Perfect for:
+### CI/CD integration
+**Yes.** Suitable for:
 - Post-build hook
 - PR validation
 - Auto-commit of generated types
@@ -448,7 +448,7 @@ See LICENSE file.
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please create a pull request or open an issue.
+Contributions are welcome. Create a pull request or open an issue.
 
 ---
 
@@ -468,4 +468,4 @@ The generator makes the backend code the single source of truth. The result:
 
 ---
 
-**Ready to sync your types automatically?** 🚀
+**Types stay in sync automatically.** 🚀

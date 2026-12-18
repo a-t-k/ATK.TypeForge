@@ -104,7 +104,7 @@ var builtFiles = generator
 - Mit Client ruft `execute` `post(url, data=..., headers=...)` auf und liest `text` und `status_code`; das funktioniert mit `requests` und `httpx`.
 - `execute_async` braucht einen asynchronen Client wie `httpx.AsyncClient` und wirft `WebCommandException`, wenn keiner übergeben wurde.
 - `execute` und `execute_async` senden `json.dumps(command.to_dict())` mit `$type` als erstem Feld und liefern die dekodierte Antwort. Ein Status außerhalb 200 bis 299 wirft eine `WebCommandException` mit Status und Antwortkörper.
-- Die Command-URL kommt als Konstruktor-Parameter; wie der Konsument sie aus Umgebungsvariablen oder der Framework-Konfiguration liest, entscheidet er selbst.
+- Die Command-URL kommt als Konstruktor-Parameter; das Auslesen aus Umgebungsvariablen oder der Framework-Konfiguration bleibt der Anwendung überlassen.
 
 ```python
 from WebCommandProcessor import WebCommandException, WebCommandProcessor

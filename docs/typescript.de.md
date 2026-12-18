@@ -45,14 +45,14 @@ var builtFiles = generator
 | `config.ts` | `AppConfig` mit `AppSettings`, `set()`, `load(url)` und `provideAppConfig(url)` |
 
 - Der Name des Command-Interface in `webCommandProcessor.ts` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
-- Die Command-URL wird zur Laufzeit aus einer Konfiguration gelesen, die der Konsument in Angular festlegt; der Generator entscheidet kein Environment. `provideAppConfig(url)` lädt die JSON-Datei beim App-Start (`provideAppInitializer`), Standard-URL ist `assets/config.json`.
-- Die Konfigurationsdatei enthält `{ "commandUrl": "..." }`; der Konsument kann den Wert auch direkt mit `AppConfig.set({ commandUrl: '...' })` setzen.
-- Der Konsument providet `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` und `{ provide: Window, useValue: window }` in `app.config.ts`.
+- Die Command-URL wird zur Laufzeit aus einer Konfiguration in Angular gelesen; der Generator entscheidet kein Environment. `provideAppConfig(url)` lädt die JSON-Datei beim App-Start (`provideAppInitializer`), Standard-URL ist `assets/config.json`.
+- Die Konfigurationsdatei enthält `{ "commandUrl": "..." }`; der Wert lässt sich auch direkt mit `AppConfig.set({ commandUrl: '...' })` setzen.
+- `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` und `{ provide: Window, useValue: window }` werden in `app.config.ts` registriert.
 - `AddCommandProcessor()` wirft `NotSupportedException` bei Renderern ohne Command-Processor-Unterstützung.
 
 ### Einrichtung in Angular
 
-Die generierten Dateien liegen in dem Ordner, den der Konsument wählt, zum Beispiel `src/app/modules/shared/services/commands/ui`. Die Command-URL konfiguriert der Konsument zur Laufzeit, damit derselbe Build gegen verschiedene Backends läuft.
+Die generierten Dateien liegen in einem frei wählbaren Ordner, zum Beispiel `src/app/modules/shared/services/commands/ui`. Die Command-URL wird zur Laufzeit konfiguriert, damit derselbe Build gegen verschiedene Backends läuft.
 
 `src/assets/config.json`:
 

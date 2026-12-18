@@ -45,14 +45,14 @@ var builtFiles = generator
 | `config.ts` | `AppConfig` with `AppSettings`, `set()`, `load(url)` and `provideAppConfig(url)` |
 
 - The command interface name in `webCommandProcessor.ts` follows `SetRequestCommandInterfaceNameForGeneratedCommands`.
-- The command URL is read at runtime from a configuration the consumer provides in Angular; the generator does not decide an environment. `provideAppConfig(url)` loads the JSON file during app initialization (`provideAppInitializer`), the default URL is `assets/config.json`.
-- The configuration file contains `{ "commandUrl": "..." }`; the consumer can also set the value directly with `AppConfig.set({ commandUrl: '...' })`.
-- The consumer provides `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` and `{ provide: Window, useValue: window }` in `app.config.ts`.
+- The command URL is read at runtime from a configuration in Angular; the generator does not decide an environment. `provideAppConfig(url)` loads the JSON file during app initialization (`provideAppInitializer`), the default URL is `assets/config.json`.
+- The configuration file contains `{ "commandUrl": "..." }`; the value can also be set directly with `AppConfig.set({ commandUrl: '...' })`.
+- `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` and `{ provide: Window, useValue: window }` are registered in `app.config.ts`.
 - `AddCommandProcessor()` throws `NotSupportedException` for renderers without command processor support.
 
 ### Angular setup
 
-The generated files are placed in the folder the consumer chooses, for example `src/app/modules/shared/services/commands/ui`. The consumer configures the command URL at runtime, so the same build runs against different backends.
+The generated files are placed in a folder of choice, for example `src/app/modules/shared/services/commands/ui`. The command URL is configured at runtime, so the same build runs against different backends.
 
 `src/assets/config.json`:
 
