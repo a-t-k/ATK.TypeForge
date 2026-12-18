@@ -26,6 +26,7 @@ stand: 2026-12-18
 - [[#T4-Template]]
 - [[#Typ-Abhängigkeit]]
 - [[#Typ-Metadaten]]
+- [[#ZIP-Export]]
 - [[#Zielordner]]
 
 ## ADR
@@ -218,11 +219,21 @@ stand: 2026-12-18
 
 **Im Code:** `GeneratorType`, `GeneratorMember`, `MetadataHelper`.
 
+## ZIP-Export
+
+**Kurz:** Die Ausgabe der generierten Dateien als ZIP-Archiv im Speicher.
+
+**Details:** Der Aufrufer ruft `ToZip()` auf und erhält ein `BuildedZipFile`. Die Einträge tragen relative Pfade mit `/` als Trennzeichen, ohne den [[#Zielordner]] als Präfix. Das Archiv kann als Byte-Array abgerufen, in einen Stream geschrieben oder als ZIP-Datei gespeichert werden. Die Kodierung der Einträge entspricht der Kodierung des Renderers.
+
+**Abgrenzung:** Kein Ersatz für `Save`; der ZIP-Export ist ein zusätzlicher Ausgabeweg.
+
+**Im Code:** `BuildedZipFile`, `BuildedSeparatedFiles.ToZip`, `IOneFileGeneratorWithMetaData.ToZip`.
+
 ## Zielordner
 
 **Kurz:** Der Ordner, in den die generierten Dateien geschrieben werden.
 
-**Details:** Der Zielordner wird beim Erzeugen der Dateien angegeben. Im Modus [[#SeparatedFiles]] kann er vor dem Schreiben geleert werden. Im Modus [[#OneFile]] wird nur geschrieben, wenn der Ordner existiert.
+**Details:** Der Zielordner wird beim Erzeugen der Dateien angegeben. Im Modus [[#SeparatedFiles]] kann er vor dem Schreiben geleert werden. Im Modus [[#OneFile]] wird nur geschrieben, wenn der Ordner existiert. Alternativ kann das Ergebnis über den [[#ZIP-Export]] ohne Zielordner ausgegeben werden.
 
 **Abgrenzung:** Kein Quellordner.
 

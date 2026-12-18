@@ -42,5 +42,17 @@ namespace ATK.TypeForge.Generators
                 File.WriteAllText(buildFile.Path, buildFile.Content, this.fileEncoding);
             }
         }
+
+        public BuildedZipFile ToZip()
+        {
+            var entries = this.BuildFiles.Select(buildFile =>
+            {
+                string entryName = Path.GetRelativePath(this.outputDirectory, buildFile.Path)
+                    .Replace('\\', '/');
+                return (entryName, buildFile.Content);
+            });
+
+            return new BuildedZipFile(entries, this.fileEncoding);
+        }
     }
 }

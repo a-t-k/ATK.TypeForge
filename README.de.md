@@ -12,6 +12,7 @@ Code-Generator zur automatischen Generierung von TypeScript- und PHP-Typen aus C
 - **Typ-Mapping:** Generika, Sammlungen, `Dictionary`, `Nullable`, Datums- und Zeittypen, Enums, Structs und Records
 - **Dokumentation:** XML-Doku wird als Kommentar (TypeScript) oder PHPDoc (PHP) übernommen
 - **Folder-Export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP
+- **ZIP-Export:** das Ergebnis als ZIP-Datei im Speicher, als Byte-Array, Stream oder Datei
 - **Namenskollisionen:** automatisch mit Suffix aufgelöst
 - **Erweiterbar:** neue Zielsprache über `ILanguageRenderer` und `ITypeNameResolver`
 
@@ -192,6 +193,45 @@ builtFiles.Save(clearDestinationFolder: true);
 
 Im Zielordner entstehen `autoload.php`, `ICommand.php` und je Namensraum ein Ordner mit den Typdateien und einer `index.php`.
 
+### ZIP-Export
+
+```csharp
+using ATK.TypeForge;
+
+var generator = new Generator();
+
+// SeparatedFiles: alle Dateien als ZIP
+var zip = generator
+    .TypeScript
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output")
+    .ToZip();
+
+zip.Save("types.zip");          // als Datei speichern
+byte[] bytes = zip.ToArray();   // als Byte-Array
+zip.Save(stream);               // in einen Stream
+
+// OneFile: eine Datei als ZIP
+var oneFileZip = generator
+    .TypeScript
+    .OneFile()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .GenerateString()
+    .ToZip("api-types.ts");
+```
+
+Die Einträge im ZIP tragen relative Pfade mit `/` als Trennzeichen, ohne den Zielordner als Präfix. Der ZIP-Export benötigt keinen Schreibzugriff auf den Zielordner.
+
 ## Datenmodelle
 
 | Klasse | Zweck |
@@ -241,6 +281,7 @@ Test-Projekte in `src/ATK.TypeForge.Tests`:
 - `TypeNameResolverTests` - Namen-Auflösung (TypeScript)
 - `PhpTypeNameResolverTests` - Namen-Auflösung (PHP)
 - `PhpGeneratorTests` - PHP-Generierung
+- `ZipExportTests` - ZIP-Export
 
 ## Build & NuGet
 

@@ -61,5 +61,8 @@ namespace ATK.TypeForge.Generators
 
             return this;
         }
+
+        public BuildedZipFile ToZip(string fileName) =>
+            new([(fileName, this.TransformedText)], renderer.FileEncoding);
     }
 }

@@ -12,6 +12,7 @@ Code generator for automatic generation of TypeScript and PHP types from C# type
 - **Type mapping:** generics, collections, `Dictionary`, `Nullable`, date and time types, enums, structs and records
 - **Documentation:** XML docs are carried over as comments (TypeScript) or PHPDoc (PHP)
 - **Folder export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP
+- **ZIP export:** the result as a ZIP file in memory, as byte array, stream or file
 - **Name collisions:** resolved automatically with a suffix
 - **Extensible:** new target language via `ILanguageRenderer` and `ITypeNameResolver`
 
@@ -194,6 +195,45 @@ builtFiles.Save(clearDestinationFolder: true);
 
 The target folder contains `autoload.php`, `ICommand.php` and one folder per namespace with the type files and an `index.php`.
 
+### ZIP Export
+
+```csharp
+using ATK.TypeForge;
+
+var generator = new Generator();
+
+// SeparatedFiles: all files as ZIP
+var zip = generator
+    .TypeScript
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output")
+    .ToZip();
+
+zip.Save("types.zip");          // save as file
+byte[] bytes = zip.ToArray();   // as byte array
+zip.Save(stream);               // write to a stream
+
+// OneFile: one file as ZIP
+var oneFileZip = generator
+    .TypeScript
+    .OneFile()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .GenerateString()
+    .ToZip("api-types.ts");
+```
+
+ZIP entries use relative paths with `/` as separator, without the target folder as prefix. The ZIP export does not need write access to the target folder.
+
 ## Data Models
 
 | Class | Purpose |
@@ -243,6 +283,7 @@ Test projects in `src/ATK.TypeForge.Tests`:
 - `TypeNameResolverTests` - Name resolution (TypeScript)
 - `PhpTypeNameResolverTests` - Name resolution (PHP)
 - `PhpGeneratorTests` - PHP generation
+- `ZipExportTests` - ZIP export
 
 ## Build & NuGet
 

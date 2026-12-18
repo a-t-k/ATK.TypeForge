@@ -26,5 +26,7 @@ namespace ATK.TypeForge.Generators
         IOneFileGeneratorWithMetaData GenerateString();
 
         IOneFileGeneratorWithMetaData Save(DirectoryInfo directory, string fileName);
+
+        BuildedZipFile ToZip(string fileName);
     }
 }
