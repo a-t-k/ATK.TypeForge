@@ -1,0 +1,13 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+
+/**
+ * Request command interface.
+ *
+ * @template T
+ */
+interface <#= @RequestCommandInterfaceName #>
+{
+}

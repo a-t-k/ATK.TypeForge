@@ -8,5 +8,9 @@ namespace ATK.TypeForge.Rendering
         public string Resolve(Type type, bool generateNullableTypesAsType = false,
             string replaceTypeNameWithThisName = null) =>
             TypeNameResolver.Resolve(type, generateNullableTypesAsType, replaceTypeNameWithThisName);
+
+        public string ResolveDocType(Type type, bool generateNullableTypesAsType = false,
+            string replaceTypeNameWithThisName = null) =>
+            TypeNameResolver.Resolve(type, generateNullableTypesAsType, replaceTypeNameWithThisName);
     }
 }

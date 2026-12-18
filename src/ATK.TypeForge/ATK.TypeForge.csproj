@@ -4,10 +4,10 @@
         <OutputType>library</OutputType>
         <TargetFramework>net10.0</TargetFramework>
         <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-        <Title>C# to TypeScript code generator</Title>
+        <Title>C# to TypeScript and PHP code generator</Title>
         <Version>01.01.09</Version>
         <Description>
-            Code generator for automatic generation of TypeScript types from C# types using .NET Reflection.
+            Code generator for automatic generation of TypeScript and PHP types from C# types using .NET Reflection.
             Support generics and collections.
             Result can be stored as one file for all types, or separated in files per type.
         </Description>
@@ -56,6 +56,30 @@
             <LastGenOutput>EnumTypeScriptGenerator.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
+        <None Update="Templates\Php\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
+            <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Php\SeparatedFiles\CommandInterface\CommandInterface.tt">
+            <LastGenOutput>CommandInterface.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Php\SeparatedFiles\Commands\CommandPhpGenerator.tt">
+            <LastGenOutput>CommandPhpGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Php\SeparatedFiles\ComplexTypes\ComplexTypePhpGenerator.tt">
+            <LastGenOutput>ComplexTypePhpGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Php\SeparatedFiles\Enumerations\EnumPhpGenerator.tt">
+            <LastGenOutput>EnumPhpGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Php\SeparatedFiles\PhpImports\PhpImports.tt">
+            <LastGenOutput>PhpImports.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
     </ItemGroup>
     <ItemGroup>
         <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
@@ -91,6 +115,36 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>TypeScriptImports.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Php\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CodeGenerationWarning.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Php\SeparatedFiles\CommandInterface\CommandInterface.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandInterface.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Php\SeparatedFiles\Commands\CommandPhpGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandPhpGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Php\SeparatedFiles\ComplexTypes\ComplexTypePhpGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>ComplexTypePhpGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Php\SeparatedFiles\Enumerations\EnumPhpGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>EnumPhpGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Php\SeparatedFiles\PhpImports\PhpImports.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>PhpImports.tt</DependentUpon>
         </Compile>
     </ItemGroup>
 </Project>

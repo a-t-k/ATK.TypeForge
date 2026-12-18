@@ -18,6 +18,7 @@ namespace ATK.TypeForge.Generators
         {
             var generated = new StringBuilder();
 
+            generated.Append(renderer.RenderFileHeader());
             generated.Append(renderer.RenderWarning()).Append(Environment.NewLine);
 
             generated.Append(renderer.RenderCommandInterface(requestCommandInterfaceName))
@@ -35,6 +36,11 @@ namespace ATK.TypeForge.Generators
 
             foreach (var type in metadata.Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface))
             {
+                if (type.Type?.IsGenericTypeDefinition == true && type.Name == requestCommandInterfaceName)
+                {
+                    continue;
+                }
+
                 string generatedType = type.Kind == GeneratorTypeKind.Interface
                     ? renderer.RenderInterface(type)
                     : renderer.RenderClass(type);
@@ -50,7 +56,7 @@ namespace ATK.TypeForge.Generators
             if (directory.Exists)
             {
                 string path = Path.Combine(directory.FullName, fileName);
-                File.WriteAllText(path, this.TransformedText, Encoding.UTF8);
+                File.WriteAllText(path, this.TransformedText, renderer.FileEncoding);
             }
 
             return this;

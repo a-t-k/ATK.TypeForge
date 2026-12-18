@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using ATK.TypeForge.Models;
 
 namespace ATK.TypeForge.Rendering
@@ -7,13 +8,19 @@ namespace ATK.TypeForge.Rendering
     {
         string FileExtension { get; }
 
+        Encoding FileEncoding { get; }
+
         string FolderExportFileName { get; }
 
         string IndexFileName { get; }
 
         ITypeNameResolver TypeNameResolver { get; }
 
+        string RenderFileHeader();
+
         string RenderWarning();
+
+        string RenderNamespace(GeneratorType type);
 
         string RenderCommandInterface(string interfaceName);
 

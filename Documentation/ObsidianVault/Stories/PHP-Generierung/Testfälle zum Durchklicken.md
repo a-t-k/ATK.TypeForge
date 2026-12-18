@@ -30,4 +30,5 @@ Die Testfälle prüfen die Akzeptanzkriterien der [[PHP-Generierung - User Story
 | TF-6 | `TypeDependencyResolverTests` ausführen | Abhängigkeiten werden rekursiv gefunden, Nullable und einfache Typen nicht. | AK-9, AK-10, AK-11 |
 | TF-7 | Generierte Datei öffnen | Die Datei beginnt mit `<?php`, danach `declare(strict_types=1);` und dem Hinweis `Auto-generated from C# code`. | AK-8, AK-26 |
 | TF-8 | Generierte Datei mit `php -l` prüfen | Keine Syntaxfehler. | AK-8, AK-17 |
+| TF-10 | `php -r "require 'autoload.php';"` ausführen | Alle Typen werden geladen, ohne dass PHP einen unbekannten Typ meldet. | AK-22 |
 | TF-9 | `BuildedSeparatedFiles.Save(clearDestinationFolder: true)` aufrufen | Der Zielordner ist vor dem Schreiben leer. | AK-25 |

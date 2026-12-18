@@ -44,4 +44,10 @@ stand: 2026-12-17
 - [x] `TypeScriptImportDependency` → `ImportDependency` — erledigt 2026-12-17
 - [x] `BuildFiLeType` neutral benennen (`GeneratedSource`, `FolderExportFile`, `IndexFile`) — erledigt 2026-12-17
 - [x] `Generator` um weitere Sprachmethoden erweiterbar machen — erledigt 2026-12-17
-- [ ] Zweite Zielsprache als Machbarkeitsnachweis umsetzen — User Story `PHP-Generierung` angelegt 2026-12-17
+- [x] Zweite Zielsprache als Machbarkeitsnachweis umsetzen — PHP umgesetzt 2026-12-18 (User Story `PHP-Generierung`)
+
+### P6 — PHP-Feinschliff
+
+- [ ] OneFile mit mehreren Namensräumen (bracketed namespaces oder Suffix)
+- [ ] `use`-Alias bei Namenskollision
+- [ ] PHP-Templates in `ATK.TypeForge.csproj` sind eingetragen; `t4`-Aufruf dokumentiert

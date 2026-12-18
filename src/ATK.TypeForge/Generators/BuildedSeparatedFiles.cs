@@ -13,14 +13,16 @@ namespace ATK.TypeForge.Generators
         private IGrouping<string, FileMetadata>[] Groups { get; }
         private readonly string outputDirectory;
         private readonly TypeFileGenerator typeFileGenerator;
+        private readonly Encoding fileEncoding;
 
         public BuildedSeparatedFiles(List<BuildFile> buildFiles, string outputDirectory,
-            IGrouping<string, FileMetadata>[] groups)
+            IGrouping<string, FileMetadata>[] groups, Encoding fileEncoding = null)
         {
             this.BuildFiles = buildFiles;
             this.Groups = groups;
             this.outputDirectory = outputDirectory;
             this.typeFileGenerator = new TypeFileGenerator();
+            this.fileEncoding = fileEncoding ?? Encoding.UTF8;
         }
 
         public void Save(bool clearDestinationFolder = false)
@@ -37,7 +39,7 @@ namespace ATK.TypeForge.Generators
 
             foreach (var buildFile in this.BuildFiles)
             {
-                File.WriteAllText(buildFile.Path, buildFile.Content, Encoding.UTF8);
+                File.WriteAllText(buildFile.Path, buildFile.Content, this.fileEncoding);
             }
         }
     }

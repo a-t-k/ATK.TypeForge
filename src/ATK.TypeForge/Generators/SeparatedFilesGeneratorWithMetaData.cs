@@ -17,12 +17,13 @@ namespace ATK.TypeForge.Generators
         public ISeparatedFilesGeneratorWithRenderedTypes Generate(List<Type> ignoredCustomerTypes = null)
         {
             string generatedWarning = renderer.RenderWarning();
+            string fileHeader = renderer.RenderFileHeader();
 
             string generatedCommandInterface = renderer.RenderCommandInterface(requestCommandInterfaceName);
             var commandInterfaceFileToSave = new FileMetadata
             {
                 FileMetadataType = FileMetadataType.CommandInterface,
-                TransformedText = generatedCommandInterface,
+                TransformedText = fileHeader + generatedWarning + generatedCommandInterface,
                 FilePath = Path.Combine(""),
                 FileName = this.GetFileName(requestCommandInterfaceName),
                 Name = requestCommandInterfaceName,
@@ -36,7 +37,7 @@ namespace ATK.TypeForge.Generators
                 return new FileMetadata
                 {
                     FileMetadataType = FileMetadataType.Enumeration,
-                    TransformedText = generatedWarning + enumGenerated,
+                    TransformedText = fileHeader + renderer.RenderNamespace(e) + generatedWarning + enumGenerated,
                     FilePath = Path.Combine(typeFileGenerator.NamespacePath(e.Type)),
                     FileName = this.GetFileName(enumName),
                     Type = e.Type,
@@ -95,17 +96,22 @@ namespace ATK.TypeForge.Generators
                     Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
                            + typeFileGenerator.NamespacePath(d.Type)
                            + "/"
-                           + GetImportFileName(d.Type, filesByType)
+                           + GetImportFileName(d.Type, filesByType),
+                    Namespace = d.Type.Namespace?.Replace('.', '\\'),
+                    IsSameNamespace = d.Type.Namespace == command.Type.Namespace
                 }).ToList();
                 result.Add(new ImportDependency
                 {
                     Name = requestCommandInterfaceName,
                     Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
-                           + Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName)
+                           + Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName),
+                    Namespace = string.Empty,
+                    IsSameNamespace = string.IsNullOrEmpty(command.Type.Namespace)
                 });
 
                 string importsGenerated = renderer.RenderImports(result);
-                file.TransformedText = generatedWarning + importsGenerated + commandGenerated;
+                file.TransformedText = fileHeader + renderer.RenderNamespace(command) + generatedWarning
+                                       + importsGenerated + commandGenerated;
             }
 
             foreach (var usedType in metadata.Where(x => x.Kind is GeneratorTypeKind.Class or GeneratorTypeKind.Interface))
@@ -122,11 +128,14 @@ namespace ATK.TypeForge.Generators
                     Path = typeFileGenerator.GenerateRelativePath(usedType.Type.Namespace)
                            + typeFileGenerator.NamespacePath(d.Type)
                            + "/"
-                           + GetImportFileName(d.Type, filesByType)
+                           + GetImportFileName(d.Type, filesByType),
+                    Namespace = d.Type.Namespace?.Replace('.', '\\'),
+                    IsSameNamespace = d.Type.Namespace == usedType.Type.Namespace
                 });
 
                 string importsGenerated = renderer.RenderImports(result.ToList());
-                file.TransformedText = generatedWarning + importsGenerated + generatedType;
+                file.TransformedText = fileHeader + renderer.RenderNamespace(usedType) + generatedWarning
+                                       + importsGenerated + generatedType;
             }
 
             return new SeparatedFilesGeneratorWithRenderedTypes(allGeneratedFiles, renderer);

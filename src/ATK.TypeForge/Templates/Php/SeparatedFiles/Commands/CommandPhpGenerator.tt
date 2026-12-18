@@ -1,0 +1,49 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+
+<# var @class = this.TypeToGenerate; #>
+<# var docLines = new List<string>(); #>
+<# if (@class.Documentation != null) { foreach (var line in @class.Documentation) { docLines.Add(line); } } #>
+<# foreach (var iface in @class.ImplementsInterfaceTypeNames) { docLines.Add("@implements " + iface); } #>
+<# if (docLines.Count > 0) { #>
+/**
+<# foreach (var line in docLines) { #>
+ * <#= line #>
+<# } #>
+ */
+<# } #>
+<# var implementsNames = @class.ImplementsInterfaceTypeNames.Select(i => i.Contains("<") ? i.Substring(0, i.IndexOf("<")) : i).ToArray(); #>
+class <#= @class.Name #><#= !string.IsNullOrWhiteSpace(@class.BaseTypeName) ? " extends " + @class.BaseTypeName : string.Empty #><#= implementsNames.Any() ? " implements " + string.Join(", ", implementsNames) : string.Empty #>
+{
+<# foreach (var member in @class.Members) { #>
+    /** @var <#= GetDocType(member) #> */
+    public <#= GetPhpType(member) #> $<#= ToCamelCase(member.Name) #> = null;
+<# } #>
+}
+<#+
+private static string ToCamelCase(string name) => string.IsNullOrEmpty(name) ? name : char.ToLower(name[0]) + name.Substring(1);
+
+private static string GetPhpType(GeneratorMember member)
+{
+    string typeName = member.PropertyTypeName;
+    if (!typeName.StartsWith("?") && typeName != "mixed")
+    {
+        return "?" + typeName;
+    }
+    return typeName;
+}
+
+private static string GetDocType(GeneratorMember member)
+{
+    string docType = member.PropertyDocTypeName;
+    if (!docType.EndsWith("|null") && docType != "mixed")
+    {
+        return docType + "|null";
+    }
+    return docType;
+}
+#>

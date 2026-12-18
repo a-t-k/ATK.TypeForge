@@ -55,7 +55,7 @@ namespace ATK.TypeForge.Generators
                 Content = indexContent
             });
 
-            return new BuildedSeparatedFiles(buildFiles, outputDirectory, groups);
+            return new BuildedSeparatedFiles(buildFiles, outputDirectory, groups, this.renderer.FileEncoding);
         }
 
         /// <summary>

@@ -1,6 +1,6 @@
 # ATK.TypeForge - Technische Dokumentation
 
-Code-Generator zur automatischen Generierung von TypeScript Types aus C# Types mittels .NET Reflection.
+Code-Generator zur automatischen Generierung von TypeScript- und PHP-Typen aus C#-Typen mittels .NET Reflection.
 
 ## Anforderungen
 
@@ -14,12 +14,14 @@ using ATK.TypeForge;
 
 var generator = new Generator();
 var tsGenerator = generator.TypeScript;
+var phpGenerator = generator.Php;
 ```
 
 Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
-- `Generator.TypeScript` → liefert einen `IGenerator` (aktuell `TypeScriptGenerator`)
+- `Generator.TypeScript` → liefert einen `IGenerator` (`TypeScriptGenerator`)
+- `Generator.Php` → liefert einen `IGenerator` (`PhpGenerator`)
 - `IGenerator` stellt `OneFile()` und `SeparatedFiles()` bereit
-- Die sprachspezifische Ausgabe steuert ein `ILanguageRenderer` (aktuell `TypeScriptRenderer`)
+- Die sprachspezifische Ausgabe steuert ein `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`)
 
 ## Generierungsmodi
 
@@ -42,13 +44,16 @@ Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 | **Generator** | Einstiegspunkt, liefert `IGenerator` pro Zielsprache |
 | **IGenerator** | Sprachneutraler Einstieg mit `OneFile()` und `SeparatedFiles()` |
 | **TypeScriptGenerator** | Implementiert `IGenerator` für TypeScript |
+| **PhpGenerator** | Implementiert `IGenerator` für PHP |
 | **ILanguageRenderer** | Sprachspezifische Ausgabe (Templates, Dateinamen, Typ-Mapping) |
 | **TypeScriptRenderer** | Implementiert `ILanguageRenderer` für TypeScript |
+| **PhpRenderer** | Implementiert `ILanguageRenderer` für PHP |
 | **SeparatedFilesGenerator** | Generiert separate Dateien pro Typ |
 | **OneFileGenerator** | Generiert alle Typen in eine Datei |
 | **TypeDependencyResolver** | Löst Typ-Abhängigkeiten rekursiv auf |
 | **ITypeNameResolver** | Konvertiert C#-Namen in Namen der Zielsprache |
 | **TypeScriptTypeNameResolver** | Implementiert `ITypeNameResolver` für TypeScript |
+| **PhpTypeNameResolver** | Implementiert `ITypeNameResolver` für PHP |
 | **GeneratorType** | Repräsentiert einen C#-Typ mit Metadaten |
 | **GeneratorMember** | Repräsentiert ein Property/Field eines Typs |
 
@@ -67,7 +72,29 @@ Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 | `Nullable<T>`, `T?` | `T` |
 | `Guid` | `string` |
 
+### PHP
 
+PHP 8.4 oder neuer wird vorausgesetzt, weil Interfaces typisierte Eigenschaften über Property Hooks deklarieren.
+
+| C# | PHP | PHPDoc |
+|---|---|---|
+| `int`, `long`, `short`, `byte` | `int` | `int` |
+| `decimal`, `float`, `double` | `float` | `float` |
+| `bool` | `bool` | `bool` |
+| `string`, `char`, `Guid`, `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset` | `string` | `string` |
+| `object` | `mixed` | `mixed` |
+| `Nullable<T>`, `T?` | `?T` | `T\|null` |
+| `List<T>`, `IEnumerable<T>`, `T[]` | `array` | `T[]` |
+| `Dictionary<K, V>` | `array` | `array<K, V>` |
+| `Enum` | `enum X: int` | – |
+| Generischer Typ `X<T>` | `X` | `X<T>` |
+| Command-Interface | `interface ICommand` | `@template T` |
+| Command | `class X implements ICommand` | `@implements ICommand<Rückgabetyp>` |
+
+- Der C#-Namensraum wird 1:1 mit Backslash übernommen: `ATK.TypeForge.Sample.Contracts` → `ATK\TypeForge\Sample\Contracts`.
+- Jede Datei beginnt mit `<?php`, `declare(strict_types=1);` und dem Warnhinweis; die Dateien werden ohne BOM geschrieben.
+- Im Modus SeparatedFiles erhält jeder Ordner eine `index.php` mit `require_once` (Basisklassen und Interfaces zuerst) und der Zielordner eine `autoload.php`.
+- Im Modus OneFile nutzen alle Typen den globalen Namensraum.
 
 T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
@@ -76,6 +103,12 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/Enumerations/` - Enum-Generierung
 - `TypeScript/SeparatedFiles/TypeScriptImports/` - Import-Statements
 - `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
+- `Php/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
+- `Php/SeparatedFiles/Commands/` - Command-Generierung
+- `Php/SeparatedFiles/CommandInterface/` - Command-Interface
+- `Php/SeparatedFiles/Enumerations/` - Enum-Generierung
+- `Php/SeparatedFiles/PhpImports/` - `use`-Statements
+- `Php/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
 
 ## API
 
@@ -121,6 +154,30 @@ var builtFile = tsGenerator
 
 builtFile.Save(new DirectoryInfo("output"), "api-types.ts");
 ```
+
+### PHP
+
+```csharp
+using ATK.TypeForge;
+
+var generator = new Generator();
+
+var builtFiles = generator
+    .Php
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+
+builtFiles.Save(clearDestinationFolder: true);
+```
+
+Im Zielordner entstehen `autoload.php`, `ICommand.php` und je Namensraum ein Ordner mit den Typdateien und einer `index.php`.
 
 ## Datenmodelle
 
@@ -168,7 +225,9 @@ Test-Projekte in `src/ATK.TypeForge.Tests`:
 - `SeparatedFilesGeneratorTests` - SeparatedFiles-Modus
 - `InheritanceTests` - Vererbungs-Handling
 - `TypeDependencyResolverTests` - Abhängigkeits-Auflösung
-- `TypeNameResolverTests` - Namen-Auflösung
+- `TypeNameResolverTests` - Namen-Auflösung (TypeScript)
+- `PhpTypeNameResolverTests` - Namen-Auflösung (PHP)
+- `PhpGeneratorTests` - PHP-Generierung
 
 ## Build & NuGet
 
@@ -234,8 +293,9 @@ dotnet test
 ## 🔧 Installation & Setup
 
 ### Voraussetzungen
-- .NET 9+
+- .NET 10.0
 - C# 13.0
+- Für die PHP-Ausgabe: PHP 8.4 oder neuer
 
 ### NuGet Package
 ```bash
@@ -285,10 +345,10 @@ ATK.TypeForge/
 │  ├─ ATK.TypeForge/
 │  │  ├─ Generators/          # Generator-Logik (SeparatedFiles, OneFile)
 │  │  ├─ Models/              # BuildFile, GeneratorType, etc.
-│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer
-│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/)
+│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer, PhpRenderer
+│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/, Php/)
 │  │  └─ Tools/               # TypeFileGenerator, TypeResolver, etc.
-│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript aus C#
+│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript und PHP aus C#
 │  └─ ATK.TypeForge.Tests/
 │     └─ ...                  # Unit & Integration Tests
 └─ README.md                  # Diese Datei
@@ -303,7 +363,7 @@ dotnet test TypeForge.sln
 ```
 
 Tests überprüfen:
-- ✓ Korrekte TypeScript Generierung
+- ✓ Korrekte TypeScript- und PHP-Generierung
 - ✓ Dependency Resolution
 - ✓ Datei-Strukturen (Separated vs OneFile)
 - ✓ Spezielle Typen (Enums, Interfaces, etc.)

@@ -19,6 +19,7 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 Kind = GeneratorTypeKind.Class,
                 ImplementsInterfaceTypeNames = GetInterfaceNames(type, typeNameResolver),
                 BaseTypeName = GetBaseName(type, typeNameResolver),
+                BaseTypeDocName = GetBaseDocName(type, typeNameResolver),
                 Members = GetMember(type, typeNameResolver),
                 TypeNameForJsonDeserialization = GetTypeForJsonDeserialization(type),
                 Documentation = type.GetDocumentation()?.OnlyDocumentationText()
@@ -40,6 +41,7 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                     GetInterfaceNames(type, typeNameResolver, implementOnlyThisInterfaceWhenExists,
                         replaceInterfaceNameWithThisOne),
                 BaseTypeName = GetBaseName(type, typeNameResolver),
+                BaseTypeDocName = GetBaseDocName(type, typeNameResolver),
                 Members = GetMember(type, typeNameResolver),
                 TypeNameForJsonDeserialization = GetTypeForJsonDeserialization(type),
                 Documentation = type.GetDocumentation()?.OnlyDocumentationText()
@@ -67,7 +69,7 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                 if (explicitType is not null)
                 {
                     string genericNameResult =
-                        typeNameResolver.Resolve(explicitType, false, replaceInterfaceNameWithThisName);
+                        typeNameResolver.ResolveDocType(explicitType, false, replaceInterfaceNameWithThisName);
                     return [genericNameResult];
                 }
             }
@@ -82,7 +84,7 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
                     }
 
                     // name is generic. we get generic types
-                    return typeNameResolver.Resolve(i);
+                    return typeNameResolver.ResolveDocType(i);
                 }).ToArray();
         }
 
@@ -98,16 +100,36 @@ namespace ATK.TypeForge.Tools.GeneratorTypes
             return baseName;
         }
 
-        private static List<GeneratorMember> GetMember(Type type, ITypeNameResolver typeNameResolver) =>
-            type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        private static string GetBaseDocName(Type type, ITypeNameResolver typeNameResolver)
+        {
+            string baseName = string.Empty;
+            var baseType = type.BaseType;
+            if (baseType != null && baseType != typeof(object) && baseType != typeof(ValueType))
+            {
+                baseName = typeNameResolver.ResolveDocType(baseType);
+            }
+
+            return baseName;
+        }
+
+        private static List<GeneratorMember> GetMember(Type type, ITypeNameResolver typeNameResolver)
+        {
+            var nullabilityContext = new NullabilityInfoContext();
+            return type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Select(p =>
                 {
                     var generatorMember = new GeneratorMember { Name = p.Name, Type = p.PropertyType };
 
                     string propertyGenericTypeName = typeNameResolver.Resolve(p.PropertyType);
                     generatorMember.PropertyTypeName = propertyGenericTypeName;
+                    generatorMember.PropertyDocTypeName = typeNameResolver.ResolveDocType(p.PropertyType);
+
+                    var nullability = nullabilityContext.Create(p);
+                    generatorMember.IsNullable = nullability.ReadState == NullabilityState.Nullable
+                                                 || nullability.WriteState == NullabilityState.Nullable;
                     return generatorMember;
                 }).ToList();
+        }
 
 
         private static string GetTypeForJsonDeserialization(Type type)

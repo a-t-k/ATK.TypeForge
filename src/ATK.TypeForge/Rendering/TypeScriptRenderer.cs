@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using ATK.TypeForge.Models;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CodeGenerationWarning;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CommandInterface;
@@ -15,13 +16,19 @@ namespace ATK.TypeForge.Rendering
     {
         public string FileExtension => ".ts";
 
+        public Encoding FileEncoding => Encoding.UTF8;
+
         public string FolderExportFileName => "api";
 
         public string IndexFileName => "index";
 
         public ITypeNameResolver TypeNameResolver { get; } = new TypeScriptTypeNameResolver();
 
+        public string RenderFileHeader() => string.Empty;
+
         public string RenderWarning() => new CodeGenerationWarning().TransformText();
+
+        public string RenderNamespace(GeneratorType type) => string.Empty;
 
         public string RenderCommandInterface(string interfaceName) =>
             new CommandInterface { RequestCommandInterfaceName = interfaceName }.TransformText().Trim();

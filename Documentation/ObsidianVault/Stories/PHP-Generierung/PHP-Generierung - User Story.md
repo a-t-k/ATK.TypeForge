@@ -19,6 +19,8 @@ Als Entwicklerin eines Backends möchte ich PHP-Typen aus meinen C#-Typen erzeug
 
 Die Bibliothek `ATK.TypeForge` liest C#-Typen über [[Glossar - Ubiquitous Language#Reflection|Reflection]] aus und erzeugt daraus PHP-Code. PHP ist die zweite Zielsprache neben TypeScript. Die Pipeline aus Typauswahl, [[Glossar - Ubiquitous Language#Typ-Abhängigkeit|Typ-Abhängigkeit]], [[Glossar - Ubiquitous Language#Typ-Metadaten|Typ-Metadaten]] und Dateierzeugung bleibt unverändert; sprachspezifisch sind nur der Renderer und das Typ-Mapping.
 
+Voraussetzung ist PHP 8.4 oder neuer, weil Interfaces ihre typisierten Eigenschaften über Property Hooks deklarieren (`public int $id { get; set; }`).
+
 Der Aufrufer wählt einen [[Glossar - Ubiquitous Language#Generierungsmodus|Generierungsmodus]], übergibt die [[Glossar - Ubiquitous Language#Request Command|Request Command]] und optional weitere Typen wie [[Glossar - Ubiquitous Language#DTO|DTO]], und erhält fertige PHP-Dateien für den [[Glossar - Ubiquitous Language#Zielordner|Zielordner]].
 
 In PHP übernimmt der [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]] das Nachladen der Typen: `index.php` je Ordner mit `require_once`, im Zielordner `autoload.php`. Bei PSR-4-Autoload über Composer sind diese Dateien nicht nötig, aber unschädlich.
@@ -56,13 +58,13 @@ Der C#-Namensraum wird 1:1 übernommen, nur der Punkt wird zum Backslash: `ATK.T
 | AK-14 | `Dictionary<K,V>` wird zu `array` mit dem PHPDoc `@var array<K, V>`. |
 | AK-15 | [[Glossar - Ubiquitous Language#Generischer Typ|Generischer Typ]] behalten ihre Typparameter im PHPDoc `@template`, zum Beispiel `@template T` und `@var T[]`. |
 | AK-16 | [[Glossar - Ubiquitous Language#Enum|Enum]] werden als Enum mit `int` als zugrunde liegendem Typ und `case`-Einträgen erzeugt, zum Beispiel `enum UserRole: int`. |
-| AK-17 | Klassen und [[Glossar - Ubiquitous Language#Interface|Interface]] werden als `class` oder `interface` mit typisierten Eigenschaften erzeugt. |
+| AK-17 | Klassen und [[Glossar - Ubiquitous Language#Interface|Interface]] werden als `class` oder `interface` mit typisierten Eigenschaften erzeugt; Interface-Eigenschaften nutzen Property Hooks (PHP 8.4). |
 | AK-18 | Vererbung wird als `extends` abgebildet, Interfaces werden als `implements` angehängt. |
 | AK-19 | XML-Dokumentation der C#-Typen wird als PHPDoc-Kommentar über den Typ übernommen. |
-| AK-20 | Im Modus OneFile enthält eine Datei Warnhinweis, Command-Interface, Enums, Commands und übrige Typen in dieser Reihenfolge. |
+| AK-20 | Im Modus OneFile enthält eine Datei Warnhinweis, Command-Interface, Enums, Commands und übrige Typen in dieser Reihenfolge; alle Typen nutzen den globalen Namensraum. |
 | AK-21 | Im Modus SeparatedFiles erhält jeder Typ eine eigene Datei mit der Endung `.php` im Ordner seines Namensraums; der C#-Namensraum wird 1:1 mit Backslash übernommen, zum Beispiel `ATK\TypeForge\Sample\Contracts`. |
-| AK-22 | Im Modus SeparatedFiles erhält jeder Ordner eine `index.php` mit `require_once` für alle Typen des Ordners und der Zielordner eine `autoload.php` als [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]]. |
-| AK-23 | Im Modus SeparatedFiles enthält jede Datei die nötigen `use`-Importe und den Warnhinweis. |
+| AK-22 | Im Modus SeparatedFiles erhält jeder Ordner eine `index.php` mit `require_once` für alle Typen des Ordners (Basisklassen und Interfaces zuerst) und der Zielordner eine `autoload.php` als [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]]. |
+| AK-23 | Im Modus SeparatedFiles enthält jede Datei die nötigen `use`-Importe (nur für Typen aus anderen Namensräumen) und den Warnhinweis. |
 | AK-24 | Bei [[Glossar - Ubiquitous Language#Namenskollision|Namenskollision]] erhält der zweite Typ einen Zähler als Suffix, zum Beispiel `UserRoles_1`, und die `index.php` exportiert ihn unter dem ursprünglichen Namen. |
 | AK-25 | Im Modus SeparatedFiles kann der Zielordner vor dem Schreiben geleert werden. |
 | AK-26 | Jede generierte Datei enthält den Hinweis `Auto-generated from C# code`. |
@@ -79,4 +81,5 @@ Der C#-Namensraum wird 1:1 übernommen, nur der Punkt wird zum Backslash: `ATK.T
 
 ## 6. Offene Punkte
 
-- Keine offenen Punkte.
+- Im Modus OneFile können Typen aus verschiedenen Namensräumen denselben Namen haben; PHP kennt nur einen Namensraum je Datei. Eine Lösung (bracketed namespaces oder Suffix) steht aus.
+- Bei [[Glossar - Ubiquitous Language#Namenskollision|Namenskollision]] wird nur die Datei umbenannt, nicht der Klassenname; `use`-Importe mit Alias sind noch nicht umgesetzt.

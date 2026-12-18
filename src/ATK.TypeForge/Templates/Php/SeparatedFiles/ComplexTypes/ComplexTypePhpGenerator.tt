@@ -1,0 +1,76 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+
+<# var @type = this.TypeToGenerate; #>
+<# var isInterface = @type.Kind == GeneratorTypeKind.Interface; #>
+<# var genericParameters = @type.Type != null && @type.Type.IsGenericTypeDefinition ? @type.Type.GetGenericArguments() : new Type[0]; #>
+<# var docLines = new List<string>(); #>
+<# if (@type.Documentation != null) { foreach (var line in @type.Documentation) { docLines.Add(line); } } #>
+<# foreach (var gp in genericParameters) { docLines.Add("@template " + gp.Name); } #>
+<# if (!string.IsNullOrWhiteSpace(@type.BaseTypeDocName) && @type.BaseTypeDocName.Contains("<")) { docLines.Add("@extends " + @type.BaseTypeDocName); } #>
+<# foreach (var iface in @type.ImplementsInterfaceTypeNames) { if (iface.Contains("<")) { docLines.Add("@implements " + iface); } } #>
+<# if (docLines.Count > 0) { #>
+/**
+<# foreach (var line in docLines) { #>
+ * <#= line #>
+<# } #>
+ */
+<# } #>
+<# var implementsNames = @type.ImplementsInterfaceTypeNames.Select(i => i.Contains("<") ? i.Substring(0, i.IndexOf("<")) : i).ToArray(); #>
+<# if (isInterface) { #>
+interface <#= @type.Name #><#= implementsNames.Any() ? " extends " + string.Join(", ", implementsNames) : string.Empty #>
+{
+<# foreach (var member in @type.Members) { #>
+    /** @var <#= GetDocType(member) #> */
+    public <#= GetPhpType(member) #> $<#= ToCamelCase(member.Name) #> { get; set; }
+<# } #>
+}
+<# } else { #>
+class <#= @type.Name #><#= !string.IsNullOrWhiteSpace(@type.BaseTypeName) ? " extends " + @type.BaseTypeName : string.Empty #><#= implementsNames.Any() ? " implements " + string.Join(", ", implementsNames) : string.Empty #>
+{
+<# foreach (var member in @type.Members) { #>
+    /** @var <#= GetDocType(member) #> */
+    public <#= GetPhpType(member) #> $<#= ToCamelCase(member.Name) #><#= GetDefault(member) #>;
+<# } #>
+}
+<# } #>
+<#+
+private static string ToCamelCase(string name) => string.IsNullOrEmpty(name) ? name : char.ToLower(name[0]) + name.Substring(1);
+
+private static string GetPhpType(GeneratorMember member)
+{
+    string typeName = member.PropertyTypeName;
+    if (member.IsNullable && !typeName.StartsWith("?") && typeName != "mixed")
+    {
+        return "?" + typeName;
+    }
+    return typeName;
+}
+
+private static string GetDocType(GeneratorMember member)
+{
+    string docType = member.PropertyDocTypeName;
+    if (member.IsNullable && !docType.EndsWith("|null") && docType != "mixed")
+    {
+        return docType + "|null";
+    }
+    return docType;
+}
+
+private static string GetDefault(GeneratorMember member)
+{
+    if (member.IsNullable)
+    {
+        return " = null";
+    }
+    if (member.PropertyTypeName == "array")
+    {
+        return " = []";
+    }
+    return string.Empty;
+}
+#>

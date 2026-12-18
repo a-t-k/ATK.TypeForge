@@ -31,6 +31,7 @@ namespace ATK.TypeForge.Models
             string.Join(", ", this.ImplementsInterfaceTypeNames);
 
         public string BaseTypeName { get; set; }
+        public string BaseTypeDocName { get; set; }
 
         public string[] Documentation { get; set; }
         public Type Type { get; set; }
