@@ -2,6 +2,19 @@
 
 Code generator for automatic generation of TypeScript and PHP types from C# types using .NET Reflection.
 
+## Features
+
+- **Two target languages:** TypeScript and PHP from the same C# types
+- **Two generation modes:** one file per type (`SeparatedFiles`) or everything in one file (`OneFile`)
+- **Reflection instead of source analysis:** the C# types only need to be loaded
+- **Automatic dependency resolution:** properties, base classes and interfaces are added recursively
+- **Commands and DTOs:** command detection via a filter interface, return type from the command interface
+- **Type mapping:** generics, collections, `Dictionary`, `Nullable`, date and time types, enums, structs and records
+- **Documentation:** XML docs are carried over as comments (TypeScript) or PHPDoc (PHP)
+- **Folder export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP
+- **Name collisions:** resolved automatically with a suffix
+- **Extensible:** new target language via `ILanguageRenderer` and `ITypeNameResolver`
+
 ## Requirements
 
 - **.NET 10.0**
@@ -189,7 +202,7 @@ The target folder contains `autoload.php`, `ICommand.php` and one folder per nam
 | `GeneratorMember` | Property/field of a type |
 | `GeneratorTypeKind` | Classification (Class, Enum, Interface, CommandClass) |
 | `FileMetadata` | Output folder and metadata |
-| `BuildFile` | Generated TypeScript file |
+| `BuildFile` | Generated file of the target language |
 | `BuildedSeparatedFiles` | Collection of generated files |
 
 ## Filter and Configuration
@@ -204,7 +217,7 @@ The target folder contains `autoload.php`, `ICommand.php` and one folder per nam
 
 **AddRangeOfCommandTypesToGenerate**
 - Select command types
-- Converted to TypeScript classes
+- Converted to classes of the target language
 
 **AddRangeOfExtraTypesToGenerate**
 - Add DTOs and other types
@@ -283,7 +296,7 @@ dotnet test
    ↓
 4. Metadata Generation: Create type definitions
    ↓
-5. TypeScript Rendering: Generate .ts code
+5. Rendering: Generate target language code (.ts or .php)
    ↓
 6. File Building: Create BuildFile objects
    ↓
@@ -393,9 +406,11 @@ Frequent changes? The generator saves hours every week.
 ### "But we use Swagger/OpenAPI?"
 **Difference:**
 - Swagger documents HTTP interfaces (what you can send)
-- This generator generates exact TypeScript types (what the structure looks like)
+- This generator generates exact TypeScript and PHP types (what the structure looks like)
 
 Both can be used together!
+
+For command-based ASP.NET Core APIs there is a matching solution in the ATK family: **ATK.Command.Explorer** is Swashbuckle for commands. It exposes metadata, properties, authorization and JSON Schema for every command over HTTP, with an interactive UI, Markdown/PDF docs and TypeScript export. Repository: https://github.com/a-t-k/ATK.Command.Explorer
 
 ### "We have never had type sync problems?"
 Then you are probably:
