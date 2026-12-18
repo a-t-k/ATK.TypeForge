@@ -8,7 +8,7 @@ stand: 2026-12-18
 
 ## Ziel
 
-`ATK.TypeForge` soll aus C#-Typen in mehrere Zielsprachen generieren. Umgesetzt sind TypeScript, PHP und Python. Der Name ist sprachneutral gewählt.
+`ATK.TypeForge` soll aus C#-Typen in mehrere Zielsprachen generieren. Umgesetzt sind TypeScript, PHP und Python; Rust ist als vierte Zielsprache geplant (User Story `Rust-Generierung`). Der Name ist sprachneutral gewählt.
 
 ## Umsetzung (Stand 2026-12-18)
 
@@ -47,7 +47,7 @@ Die Pipeline ist sprachneutral, die Ausgabe steuert ein Renderer:
 
 ## Nächste Schritte
 
-1. Weitere Zielsprache ergänzen: `ILanguageRenderer` implementieren, Templates unter `Templates/<Sprache>/...` ablegen, `IGenerator` implementieren, in `Generator` als Property ergänzen.
+1. Vierte Zielsprache Rust umsetzen (User Story `Rust-Generierung`): `ILanguageRenderer` implementieren, Templates unter `Templates/Rust/...` ablegen, `IGenerator` implementieren, in `Generator` als Property ergänzen.
 2. Offene Punkte PHP: OneFile mit mehreren Namensräumen, `use`-Alias bei Namenskollision.
 3. Offene Punkte Python: OneFile mit mehreren Namensräumen, Import-Alias bei Namenskollision.
 
@@ -55,3 +55,4 @@ Die Pipeline ist sprachneutral, die Ausgabe steuert ein Renderer:
 
 - Welche Sprachen als nächste? (Vorschlag: C#/Java/Kotlin)
 - Soll `TypeNameResolver` öffentlich bleiben (Breaking Change)?
+- Rust: `decimal` als `f64`, `rust_decimal::Decimal` oder `String`?

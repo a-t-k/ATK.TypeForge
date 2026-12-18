@@ -2,6 +2,7 @@
 tags:
   - convert/to/Python
   - user-story
+  - status/geschlossen
   - stand/2026-12-18
 stand: 2026-12-18
 gehoert-zu: "[[User Stories]]"

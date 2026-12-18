@@ -43,7 +43,7 @@ stand: 2026-12-18
 
 **Kurz:** Eine Datei, die alle Typen eines Ordners weiterreicht.
 
-**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in PHP heißt sie `index.php` mit `require_once` (Basisklassen und Interfaces zuerst) und der Index `autoload.php`, in Python heißt sie `__init__.py` mit Re-Exports und der Index `__init__.py`.
+**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in PHP heißt sie `index.php` mit `require_once` (Basisklassen und Interfaces zuerst) und der Index `autoload.php`, in Python heißt sie `__init__.py` mit Re-Exports und der Index `__init__.py`. In Rust heißt sie `mod.rs` mit `pub use` und `pub mod` für Unterordner und der Index `lib.rs`.
 
 **Abgrenzung:** Kein eigener Typ, nur eine Exportdatei.
 
@@ -53,7 +53,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein C#-Typ, der eine auszuführende Aktion beschreibt.
 
-**Details:** Ein Command ist eine Klasse, die das [[#Command-Interface]] implementiert und nicht abstrakt ist. Der Generator erzeugt daraus eine TypeScript-Klasse mit optionalen Eigenschaften und einem Rückgabetyp, eine PHP-Klasse mit nullable Eigenschaften (`= null`) und dem Rückgabetyp im PHPDoc `@implements ICommand<…>` oder eine Python-Dataclass mit nullable Eigenschaften (`= None`) und dem Rückgabetyp im Kommentar `# implements ICommand<…>`. Jeder Command enthält das Feld `$type` mit dem Typnamen für die JSON-Deserialisierung in C#; in PHP liefert `jsonSerialize()` `$type` als erstes Feld, in Python `to_dict()`.
+**Details:** Ein Command ist eine Klasse, die das [[#Command-Interface]] implementiert und nicht abstrakt ist. Der Generator erzeugt daraus eine TypeScript-Klasse mit optionalen Eigenschaften und einem Rückgabetyp, eine PHP-Klasse mit nullable Eigenschaften (`= null`) und dem Rückgabetyp im PHPDoc `@implements ICommand<…>`, eine Python-Dataclass mit nullable Eigenschaften (`= None`) und dem Rückgabetyp im Kommentar `# implements ICommand<…>` oder eine Rust-Struktur mit `Option<T>`-Eigenschaften und dem Rückgabetyp im Kommentar `// implements ICommand<…>`. Jeder Command enthält das Feld `$type` mit dem Typnamen für die JSON-Deserialisierung in C#; in PHP liefert `jsonSerialize()` `$type` als erstes Feld, in Python `to_dict()`, in Rust `to_json()` mit `#[serde(rename = "$type")]`.
 
 **Abgrenzung:** Kein [[#DTO]]; ein Command trägt eine Aktion, ein DTO nur Daten.
 
@@ -63,7 +63,7 @@ stand: 2026-12-18
 
 **Kurz:** Die Schnittstelle der Zielsprache, die jeder generierte Command implementiert.
 
-**Details:** Der Name ist konfigurierbar, Standard ist `ICommand`. In TypeScript ist die Schnittstelle generisch über den Rückgabetyp: `export interface ICommand<T>{ _?: T}`. In PHP ist sie nicht generisch: `interface ICommand` mit dem PHPDoc `@template T`; der Rückgabetyp steht am Command im PHPDoc `@implements ICommand<bool>`. In Python ist sie ein `Protocol` mit dem Typparameter `T`: `class ICommand(Protocol[T])`; der Rückgabetyp steht am Command im Kommentar `# implements ICommand<bool>`. Sie wird in beiden [[#Generierungsmodus|Generierungsmodi]] genau einmal erzeugt.
+**Details:** Der Name ist konfigurierbar, Standard ist `ICommand`. In TypeScript ist die Schnittstelle generisch über den Rückgabetyp: `export interface ICommand<T>{ _?: T}`. In PHP ist sie nicht generisch: `interface ICommand` mit dem PHPDoc `@template T`; der Rückgabetyp steht am Command im PHPDoc `@implements ICommand<bool>`. In Python ist sie ein `Protocol` mit dem Typparameter `T`: `class ICommand(Protocol[T])`; der Rückgabetyp steht am Command im Kommentar `# implements ICommand<bool>`. In Rust ist sie ein Trait mit dem Typparameter `T`: `pub trait ICommand<T> {}`; der Rückgabetyp steht am Command im Kommentar `// implements ICommand<bool>`. Sie wird in beiden [[#Generierungsmodus|Generierungsmodi]] genau einmal erzeugt.
 
 **Abgrenzung:** Nicht zu verwechseln mit dem C#-Interface, das als Filter dient (siehe [[#Request Command]]).
 
@@ -73,7 +73,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein reiner Datenträger ohne Verhalten.
 
-**Details:** DTOs werden über `AddRangeOfExtraTypesToGenerate` übergeben und als TypeScript-Interface, PHP-Klasse oder Python-Dataclass erzeugt. Abhängige Typen werden automatisch ergänzt.
+**Details:** DTOs werden über `AddRangeOfExtraTypesToGenerate` übergeben und als TypeScript-Interface, PHP-Klasse, Python-Dataclass oder Rust-Struktur erzeugt. Abhängige Typen werden automatisch ergänzt.
 
 **Abgrenzung:** Kein [[#Command]].
 
@@ -83,7 +83,7 @@ stand: 2026-12-18
 
 **Kurz:** Eine C#-Enumeration, die als Enum der Zielsprache erzeugt wird.
 
-**Details:** Der Generator übernimmt die Namen und die numerischen Werte. In TypeScript entsteht `export enum`, in PHP `enum X: int` mit `case`-Einträgen, in Python `class X(IntEnum)` mit Einträgen in der Form `Name = Wert`. Unterstützt werden Enums mit `int` und `byte` als zugrunde liegendem Typ.
+**Details:** Der Generator übernimmt die Namen und die numerischen Werte. In TypeScript entsteht `export enum`, in PHP `enum X: int` mit `case`-Einträgen, in Python `class X(IntEnum)` mit Einträgen in der Form `Name = Wert`, in Rust `#[repr(i32)] pub enum X` mit `Name = Wert`. Unterstützt werden Enums mit `int` und `byte` als zugrunde liegendem Typ.
 
 **Abgrenzung:** Kein [[#Interface]].
 
@@ -93,7 +93,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein Typ mit Typparametern, zum Beispiel `PaginationResponse<T>`.
 
-**Details:** Der Generator erhält die Typparameter in der Ausgabe. Bei einer generischen Typdefinition werden die Parameternamen übernommen, zum Beispiel `PaginationResponse<T>`. Bei einer geschlossenen generischen Verwendung werden die konkreten Argumente eingesetzt, zum Beispiel `PaginationResponse<User>`. In PHP stehen die Typparameter nur im PHPDoc (`@template T`, `@var T[]`), weil PHP keine generischen Typen kennt. In Python werden sie als Typparameter geschrieben, zum Beispiel `PaginationResponse[T]` und `list[T]`.
+**Details:** Der Generator erhält die Typparameter in der Ausgabe. Bei einer generischen Typdefinition werden die Parameternamen übernommen, zum Beispiel `PaginationResponse<T>`. Bei einer geschlossenen generischen Verwendung werden die konkreten Argumente eingesetzt, zum Beispiel `PaginationResponse<User>`. In PHP stehen die Typparameter nur im PHPDoc (`@template T`, `@var T[]`), weil PHP keine generischen Typen kennt. In Python werden sie als Typparameter geschrieben, zum Beispiel `PaginationResponse[T]` und `list[T]`. In Rust werden sie als Typparameter geschrieben, zum Beispiel `PaginationResponse<T>` und `Vec<T>`.
 
 **Abgrenzung:** Kein [[#Nullable]].
 
@@ -101,9 +101,9 @@ stand: 2026-12-18
 
 ## Generator
 
-**Kurz:** Die Bibliothek `ATK.TypeForge`, die aus C#-Typen TypeScript-, PHP- oder Python-Code erzeugt.
+**Kurz:** Die Bibliothek `ATK.TypeForge`, die aus C#-Typen TypeScript-, PHP-, Python- oder Rust-Code erzeugt.
 
-**Details:** Einstiegspunkt ist `Generator.TypeScript`, `Generator.Php` oder `Generator.Python`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
+**Details:** Einstiegspunkt ist `Generator.TypeScript`, `Generator.Php`, `Generator.Python` oder `Generator.Rust`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
 
 **Abgrenzung:** Kein Werkzeug für Laufzeit-Konvertierung von Daten.
 
@@ -123,7 +123,7 @@ stand: 2026-12-18
 
 **Kurz:** Eine C#-Schnittstelle, die als Interface der Zielsprache erzeugt wird.
 
-**Details:** Interfaces werden wie Klassen behandelt, aber als `export interface` (TypeScript), `interface` (PHP) oder `class X(Protocol)` (Python) ausgegeben. Sie können von anderen Interfaces erben. In PHP deklarieren Interfaces ihre typisierten Eigenschaften über Property Hooks (`public int $id { get; set; }`, PHP 8.4).
+**Details:** Interfaces werden wie Klassen behandelt, aber als `export interface` (TypeScript), `interface` (PHP), `class X(Protocol)` (Python) oder `pub trait` (Rust) ausgegeben. Sie können von anderen Interfaces erben. In PHP deklarieren Interfaces ihre typisierten Eigenschaften über Property Hooks (`public int $id { get; set; }`, PHP 8.4). In Rust deklariert ein Trait Getter-Methoden, und jede Struktur erhält einen `impl`-Block.
 
 **Abgrenzung:** Nicht zu verwechseln mit dem [[#Command-Interface]].
 
@@ -133,7 +133,7 @@ stand: 2026-12-18
 
 **Kurz:** Zwei Typen mit gleichem Namen aus verschiedenen Namensräumen.
 
-**Details:** Im Modus [[#SeparatedFiles]] erhalten Kollisionen einen Zähler als Suffix, zum Beispiel `UserRoles_1`. Der Export in der `api.ts` verwendet dann einen Alias, damit der ursprüngliche Name erhalten bleibt. In PHP wird nur die Datei umbenannt; der Klassenname bleibt, weil die Namensräume die Typen trennen. In Python wird die Datei umbenannt und die `__init__.py` exportiert den Typ unter dem ursprünglichen Namen.
+**Details:** Im Modus [[#SeparatedFiles]] erhalten Kollisionen einen Zähler als Suffix, zum Beispiel `UserRoles_1`. Der Export in der `api.ts` verwendet dann einen Alias, damit der ursprüngliche Name erhalten bleibt. In PHP wird nur die Datei umbenannt; der Klassenname bleibt, weil die Namensräume die Typen trennen. In Python wird die Datei umbenannt und die `__init__.py` exportiert den Typ unter dem ursprünglichen Namen. In Rust wird die Datei umbenannt und die `mod.rs` exportiert den Typ unter dem ursprünglichen Namen.
 
 **Abgrenzung:** Keine Umbenennung der C#-Typen.
 
@@ -143,7 +143,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein C#-Typ, der `null` annehmen kann, zum Beispiel `int?`.
 
-**Details:** Der Generator entfernt die Nullable-Hülle und erzeugt den Basistyp. In der TypeScript-Ausgabe entsteht kein `| null`. In PHP entsteht `?T` und im PHPDoc `T|null`; `mixed` bleibt `mixed`. In Python entsteht `T | None`.
+**Details:** Der Generator entfernt die Nullable-Hülle und erzeugt den Basistyp. In der TypeScript-Ausgabe entsteht kein `| null`. In PHP entsteht `?T` und im PHPDoc `T|null`; `mixed` bleibt `mixed`. In Python entsteht `T | None`. In Rust entsteht `Option<T>`.
 
 **Abgrenzung:** Kein optionales Feld; optionale Felder entstehen nur bei Command-Eigenschaften.
 
@@ -153,7 +153,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein [[#Generierungsmodus]], bei dem alle Typen in einer Datei stehen.
 
-**Details:** Die Ausgabe enthält Warnhinweis, [[#Command-Interface]], alle [[#Enum|Enums]], alle [[#Command|Commands]] und alle übrigen Typen in dieser Reihenfolge. Es gibt keine Importe. In PHP und Python nutzen alle Typen den globalen Namensraum.
+**Details:** Die Ausgabe enthält Warnhinweis, [[#Command-Interface]], alle [[#Enum|Enums]], alle [[#Command|Commands]] und alle übrigen Typen in dieser Reihenfolge. Es gibt keine Importe. In PHP, Python und Rust nutzen alle Typen den globalen Namensraum.
 
 **Abgrenzung:** Kein [[#Folder-Export]].
 
@@ -183,7 +183,7 @@ stand: 2026-12-18
 
 **Kurz:** Ein [[#Generierungsmodus]], bei dem jeder Typ in einer eigenen Datei steht.
 
-**Details:** Die Dateien liegen in Ordnern, die dem C#-Namensraum entsprechen. Jeder Ordner erhält eine `api.ts` (TypeScript), `index.php` (PHP) oder `__init__.py` (Python), der [[#Zielordner]] eine `index.ts`, `autoload.php` oder `__init__.py`. Jede Datei beginnt mit einem Warnhinweis und enthält die nötigen Importe. In PHP wird der C#-Namensraum 1:1 mit Backslash übernommen, und die Dateien werden ohne BOM geschrieben. In Python wird der Namensraum in Kleinschreibung als Paketpfad abgebildet, zum Beispiel `atk/typeforge/sample/contracts`.
+**Details:** Die Dateien liegen in Ordnern, die dem C#-Namensraum entsprechen. Jeder Ordner erhält eine `api.ts` (TypeScript), `index.php` (PHP), `__init__.py` (Python) oder `mod.rs` (Rust), der [[#Zielordner]] eine `index.ts`, `autoload.php`, `__init__.py` oder `lib.rs`. Jede Datei beginnt mit einem Warnhinweis und enthält die nötigen Importe. In PHP wird der C#-Namensraum 1:1 mit Backslash übernommen, und die Dateien werden ohne BOM geschrieben. In Python wird der Namensraum in Kleinschreibung als Paketpfad abgebildet, zum Beispiel `atk/typeforge/sample/contracts`. In Rust wird der Namensraum in snake_case als Modulpfad abgebildet, zum Beispiel `atk/typeforge/sample/contracts`.
 
 **Abgrenzung:** Kein [[#OneFile]].
 
@@ -193,7 +193,7 @@ stand: 2026-12-18
 
 **Kurz:** Eine Textvorlage, die den Code der Zielsprache erzeugt.
 
-**Details:** Die Vorlagen liegen je Sprache getrennt, zum Beispiel unter `Templates/TypeScript/SeparatedFiles/`, `Templates/Php/SeparatedFiles/` und `Templates/Python/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
+**Details:** Die Vorlagen liegen je Sprache getrennt, zum Beispiel unter `Templates/TypeScript/SeparatedFiles/`, `Templates/Php/SeparatedFiles/`, `Templates/Python/SeparatedFiles/` und `Templates/Rust/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
 
 **Abgrenzung:** Keine Laufzeit-Vorlage aus Dateien.
 

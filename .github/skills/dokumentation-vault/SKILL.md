@@ -70,6 +70,17 @@ workflow: "[[Workflow Convert to TypeScript]]"
 
 ## User Stories
 
+Die Stories liegen in zwei Ordnern unter `Stories/`:
+
+| Ordner | Inhalt | Tag im Frontmatter |
+|---|---|---|
+| `Stories/Offen/` | geplante, noch nicht umgesetzte Stories | `status/offen` |
+| `Stories/Geschlossen/` | umgesetzte Stories | `status/geschlossen` |
+
+- Der Tag `status/offen` oder `status/geschlossen` steht in jedem Dokument des Story-Ordners (Story, Workflow, Testfälle).
+- Nach der Umsetzung wird der Story-Ordner nach `Stories/Geschlossen/` verschoben und der Tag auf `status/geschlossen` umgestellt.
+- `Stories/User Stories.md` führt die beiden Gruppen als Abschnitte `### Offen` und `### Geschlossen`.
+
 Pro Thema ein Ordner mit mindestens:
 
 | Datei | Inhalt |
@@ -91,7 +102,7 @@ Pro Thema ein Ordner mit mindestens:
 - **Keine Querschnitts-Datei** für übergreifende AK — einem vorhandenen Teildokument zuordnen.
 - **Nicht-Ziele** ausdrücklich aufführen. **Offene Punkte** am Ende sammeln.
 - **Workflow** immer als eigenes Dokument mit Mermaid-Diagrammen.
-- Neue Story: Begriffe sammeln → Glossar prüfen/ergänzen → Story schreiben → Workflow und Testfälle anlegen → in `Stories/User Stories.md` eintragen.
+- Neue Story: Begriffe sammeln → Glossar prüfen/ergänzen → Story schreiben → Workflow und Testfälle anlegen → in `Stories/User Stories.md` eintragen → Ordner unter `Stories/Offen/` ablegen.
 
 ## ADRs
 
@@ -100,6 +111,7 @@ Pro Thema ein Ordner mit mindestens:
 - **Abschnitte:** Kontext, Entscheidung, Begründung, Konsequenzen, Alternativen, Verweise.
 - **Status im Frontmatter:** `vorgeschlagen`, `akzeptiert`, `abgelöst` oder `verworfen`.
 - **Ein ADR wird nicht geändert**, sondern durch ein neues ADR abgelöst; das alte erhält den Status `abgelöst durch [[ADR-XXXX - Titel]]`.
+- **ADRs sind inkrementell:** Neue Entscheidungen kommen als neues ADR mit der nächsten Nummer dazu. Bestehende ADRs werden nicht nachträglich erweitert oder umgeschrieben, damit sichtbar bleibt, wann welche Entscheidung dazugekommen ist.
 - **Glossar-Verweisbox** nach dem Frontmatter, wie in den Story-Dokumenten.
 - **Keine H1-Überschrift**, Abschnitte mit `## 1. Kontext` beginnen.
 - Neues ADR: Nummer fortschreiben, in `ADRs/ADRs.md` eintragen, im Glossar unter `ADR` verlinken.
@@ -183,6 +195,7 @@ Vorschlag zur Behebung — kein Zwang, die Umsetzung darf abweichen.
 - [ ] Callout-Kopfzeilen stehen allein
 - [ ] Keine H1-Überschrift
 - [ ] Frontmatter gepflegt (`tags`, `stand`, `bereich`)
+- [ ] Story-Ordner liegt unter `Stories/Offen/` oder `Stories/Geschlossen/` und trägt den passenden Tag `status/offen` oder `status/geschlossen`
 - [ ] Glossar-Verweisbox in Story, Workflow, Testfällen und Schritt-Dokumenten
 - [ ] Begriffe beim ersten Auftritt verlinkt, Linktext = Überschrift
 - [ ] AK fortlaufend nummeriert, zwei Spalten, keine Spalte „Erfüllt"
@@ -195,3 +208,4 @@ Vorschlag zur Behebung — kein Zwang, die Umsetzung darf abweichen.
 - [ ] Jira-Ticket ohne Wiki-Links und ohne Vault-Verweis
 - [ ] Bug-Vorlage `_Vorlage - Bug.md` vorhanden — fehlt sie, wurde sie zuerst angelegt
 - [ ] ADR fortlaufend nummeriert, in `ADRs/ADRs.md` eingetragen, Status im Frontmatter
+- [ ] Bestehende ADRs nicht geändert; neue Entscheidung als neues ADR mit nächster Nummer

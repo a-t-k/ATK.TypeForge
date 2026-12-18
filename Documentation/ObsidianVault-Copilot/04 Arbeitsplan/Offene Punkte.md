@@ -64,3 +64,16 @@ stand: 2026-12-18
 - [x] Generierte Dateien mit `python -m py_compile` und Import prüfen — erledigt 2026-12-18
 - [x] README.md und README.de.md um Python ergänzen — erledigt 2026-12-18
 - [x] Fortschritt in `03 Aktueller Stand/Python-Umsetzung.md` festhalten — erledigt 2026-12-18
+
+### P8 — Rust-Umsetzung
+
+- [x] User Story `Rust-Generierung` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
+- [x] Glossar um Rust-Bezüge ergänzt — erledigt 2026-12-18
+- [ ] `RustTypeNameResolver` anlegen (`i8` bis `u64`, `f32`/`f64`, `String`, `bool`, `serde_json::Value`, `Vec<T>`, `HashMap<K, V>`, `Option<T>`)
+- [ ] Rust-T4-Templates unter `Templates/Rust/SeparatedFiles/**` anlegen und mit `t4` umwandeln
+- [ ] `RustRenderer` implementieren (`.rs`, `mod.rs` je Ordner, `lib.rs` im Zielordner, `use crate::...`, `///`-Kommentare)
+- [ ] `RustGenerator` implementieren und `Generator.Rust` ergänzen
+- [ ] Tests (`RustTypeNameResolverTests`, `RustGeneratorTests`, `RustGenerationTests`)
+- [ ] Generierte Dateien mit `cargo check` prüfen (Rust-Toolchain lokal nicht installiert)
+- [ ] README.md und README.de.md um Rust ergänzen
+- [ ] Fortschritt in `03 Aktueller Stand/Rust-Umsetzung.md` festhalten

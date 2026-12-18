@@ -2,6 +2,7 @@
 tags:
   - convert/to/Python
   - testfall
+  - status/geschlossen
   - stand/2026-12-18
 stand: 2026-12-18
 gehoert-zu: "[[Python-Generierung - User Story]]"

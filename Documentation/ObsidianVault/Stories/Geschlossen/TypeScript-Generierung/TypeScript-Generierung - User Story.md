@@ -2,8 +2,9 @@
 tags:
   - convert/to/TypeScript
   - user-story
-  - stand/2026-12-17
-stand: 2026-12-17
+  - status/geschlossen
+  - stand/2026-12-18
+stand: 2026-12-18
 gehoert-zu: "[[User Stories]]"
 workflow: "[[Workflow TypeScript-Generierung]]"
 ---

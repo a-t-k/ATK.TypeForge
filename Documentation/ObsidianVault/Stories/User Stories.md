@@ -7,6 +7,16 @@ stand: 2026-12-18
 
 ## Übersicht
 
+Die User Stories liegen in zwei Ordnern: `Offen/` für geplante und `Geschlossen/` für umgesetzte Stories. Jede Story trägt im Frontmatter den Tag `status/offen` oder `status/geschlossen`.
+
+### Offen
+
+| Thema | Beschreibung |
+|---|---|
+| [[Rust-Generierung - User Story]] | Rust-Typen aus C#-Typen erzeugen, als Einzeldatei oder als Dateien je Typ |
+
+### Geschlossen
+
 | Thema | Beschreibung |
 |---|---|
 | [[TypeScript-Generierung - User Story]] | TypeScript-Typen aus C#-Typen erzeugen, als Einzeldatei oder als Dateien je Typ |

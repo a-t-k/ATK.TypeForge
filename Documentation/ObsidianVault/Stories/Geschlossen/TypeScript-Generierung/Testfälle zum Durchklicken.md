@@ -2,6 +2,7 @@
 tags:
   - convert/to/TypeScript
   - testfall
+  - status/geschlossen
   - stand/2026-12-17
 stand: 2026-12-17
 gehoert-zu: "[[TypeScript-Generierung - User Story]]"

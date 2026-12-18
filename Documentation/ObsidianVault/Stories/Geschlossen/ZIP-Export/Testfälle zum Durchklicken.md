@@ -2,6 +2,7 @@
 tags:
   - convert/to/ZIP
   - testfall
+  - status/geschlossen
   - stand/2026-12-18
 stand: 2026-12-18
 gehoert-zu: "[[ZIP-Export - User Story]]"
