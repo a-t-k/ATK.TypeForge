@@ -4,6 +4,7 @@ namespace ATK.TypeForge.Models
     {
         Angular,
         Php,
-        Python
+        Python,
+        Rust
     }
 }

@@ -1,4 +1,5 @@
 using ATK.TypeForge.Generators;
+using ATK.TypeForge.Models;
 using ATK.TypeForge.Sample.Contracts;
 
 namespace ATK.TypeForge.Sample;
@@ -144,6 +145,46 @@ public class RustGenerationTests
         Assert.Contains("/// Changes the role of a user.", generated);
         Assert.Contains("/// Returns a paged list of users.", generated);
         Assert.Contains("/// Postal address as value type.", generated);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithRustCommandProcessor_GeneratesFileInRoot()
+    {
+        var result = new Generator()
+            .Rust
+            .SeparatedFiles()
+            .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+            .SetInterfaceFilter(typeof(IRequestCommand))
+            .SetReturnTypeOfCommands(typeof(ICommand<>))
+            .AddRangeOfCommandTypesToGenerate(typeof(IRequestCommand).Assembly.ExportedTypes)
+            .AddCommandProcessor()
+            .Rust()
+            .GenerateMetadata()
+            .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+            .Build("test");
+
+        var commandProcessor = result.BuildFiles
+            .Single(f => f.Path.EndsWith("web_command_processor.rs"));
+        Assert.Equal(BuildFiLeType.CommandProcessor, commandProcessor.BuildFiLeType);
+        Assert.Contains("pub struct WebCommandProcessor {", commandProcessor.Content);
+        Assert.Contains("pub enum WebCommandException {", commandProcessor.Content);
+        Assert.Contains("pub fn execute<T, C>(&self, command: &C) -> Result<T, WebCommandException>", commandProcessor.Content);
+        Assert.Contains("pub async fn execute_async<T, C>(&self, command: &C) -> Result<T, WebCommandException>", commandProcessor.Content);
+        Assert.Contains("reqwest::blocking::Client::new()", commandProcessor.Content);
+        Assert.Contains("use crate::i_command::ICommand;", commandProcessor.Content);
+
+        var index = result.BuildFiles.Single(f => f.BuildFiLeType == BuildFiLeType.IndexFile);
+        Assert.Contains("pub mod web_command_processor;", index.Content);
+        Assert.Contains("pub use web_command_processor::WebCommandProcessor;", index.Content);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithoutCommandProcessor_GeneratesNoCommandProcessorFiles()
+    {
+        var result = GenerateSeparatedFiles("test");
+
+        Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("web_command_processor.rs"));
+        Assert.DoesNotContain(result.BuildFiles, f => f.BuildFiLeType == BuildFiLeType.CommandProcessor);
     }
 
     [Fact]

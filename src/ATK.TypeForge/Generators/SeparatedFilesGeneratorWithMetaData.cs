@@ -88,7 +88,9 @@ namespace ATK.TypeForge.Generators
                         FileMetadataType = FileMetadataType.CommandProcessor,
                         FilePath = Path.Combine(""),
                         FileName = commandProcessorFile.FileName,
-                        Name = Path.GetFileNameWithoutExtension(commandProcessorFile.FileName),
+                        Name = string.IsNullOrWhiteSpace(commandProcessorFile.TypeName)
+                            ? Path.GetFileNameWithoutExtension(commandProcessorFile.FileName)
+                            : commandProcessorFile.TypeName,
                         TransformedText = commandProcessorFile.Content,
                         Type = null
                     });

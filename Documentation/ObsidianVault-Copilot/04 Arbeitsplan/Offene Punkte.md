@@ -96,6 +96,9 @@ stand: 2026-12-18
 - [x] Command Processor für Python (`AddCommandProcessor().Python()`, `WebCommandProcessor.py`, urllib und optionaler Client, `execute_async`) — erledigt 2026-12-18
 - [x] User Story `Command-Processor-Python` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
 - [x] ADR-0011 `Command Processor für Python` angelegt — erledigt 2026-12-18
+- [x] Command Processor für Rust (`AddCommandProcessor().Rust()`, `web_command_processor.rs`, `WebCommandProcessor`, `WebCommandException`, reqwest blocking und async) — erledigt 2026-12-18
+- [x] User Story `Command-Processor-Rust` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
+- [x] ADR-0012 `Command Processor für Rust` angelegt — erledigt 2026-12-18
 - [ ] Weitere Frameworks (React, Vue, Svelte)
 - [ ] Command Processor im Modus OneFile
 - [ ] Prüfung der erzeugten Dateien mit `tsc --strict` in einem Angular-Projekt

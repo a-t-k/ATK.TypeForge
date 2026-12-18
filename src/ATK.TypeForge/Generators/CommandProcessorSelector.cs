@@ -21,5 +21,11 @@ namespace ATK.TypeForge.Generators
             {
                 Framework = CommandProcessorFramework.Python
             });
+
+        public ISeparatedFilesGenerator Rust() =>
+            generator.SetCommandProcessorOptions(new CommandProcessorOptions
+            {
+                Framework = CommandProcessorFramework.Rust
+            });
     }
 }

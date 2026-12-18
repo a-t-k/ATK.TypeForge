@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ATK.TypeForge.Models;
+using ATK.TypeForge.Templates.Rust.CommandProcessor.Rust;
 using ATK.TypeForge.Templates.Rust.SeparatedFiles.CodeGenerationWarning;
 using ATK.TypeForge.Templates.Rust.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Templates.Rust.SeparatedFiles.Commands;
@@ -118,6 +119,28 @@ namespace ATK.TypeForge.Rendering
             }
 
             return this.RenderFolderExportWarning() + "\n" + string.Join("\n", lines) + "\n";
+        }
+
+        public bool SupportsCommandProcessor => true;
+
+        public IEnumerable<CommandProcessorFile> RenderCommandProcessor(CommandProcessorOptions options,
+            string requestCommandInterfaceName)
+        {
+            if (options.Framework != CommandProcessorFramework.Rust)
+            {
+                return [];
+            }
+
+            return
+            [
+                new CommandProcessorFile
+                {
+                    FileName = "web_command_processor.rs",
+                    TypeName = "WebCommandProcessor",
+                    Content = new WebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                        .TransformText()
+                }
+            ];
         }
 
         private string RenderFolderExportWarning() =>

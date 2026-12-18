@@ -10,7 +10,7 @@ namespace ATK.TypeForge.Generators
         ISeparatedFilesGenerator Angular();
 
         /// <summary>
-        /// Delivers the PHP command processor files (WebCommandProcessor.php, CommandException.php)
+        /// Delivers the PHP command processor files (WebCommandProcessor.php, WebCommandException.php)
         /// in the root folder next to the generated types. The command URL is passed to the constructor.
         /// </summary>
         ISeparatedFilesGenerator Php();
@@ -20,5 +20,11 @@ namespace ATK.TypeForge.Generators
         /// to the generated types. The command URL is passed to the constructor.
         /// </summary>
         ISeparatedFilesGenerator Python();
+
+        /// <summary>
+        /// Delivers the Rust command processor file (web_command_processor.rs) in the root folder next
+        /// to the generated types. The command URL is passed to the constructor.
+        /// </summary>
+        ISeparatedFilesGenerator Rust();
     }
 }

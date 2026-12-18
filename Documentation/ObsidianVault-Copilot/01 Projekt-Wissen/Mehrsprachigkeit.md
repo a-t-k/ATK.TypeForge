@@ -35,13 +35,14 @@ Die Pipeline ist sprachneutral, die Ausgabe steuert ein Renderer:
 - `Templates/TypeScript/CommandProcessor/Angular/**` — T4-Templates für `webCommandProcessor.ts`, `base.http.ts` und `config.ts`
 - `Templates/Php/CommandProcessor/Php/**` — T4-Templates für `WebCommandProcessor.php` und `WebCommandException.php`
 - `Templates/Python/CommandProcessor/Python/**` — T4-Template für `WebCommandProcessor.py`
+- `Templates/Rust/CommandProcessor/Rust/**` — T4-Template für `web_command_processor.rs`
 - `Tools/TypeNameResolver` — Mapping C# → TS (`number`, `string`, `boolean`, `any`, `T[]`, `{ [key: K]: V }`)
 - `Rendering/TypeScriptRenderer`, `Rendering/TypeScriptTypeNameResolver`
 - `Rendering/PhpRenderer`, `Rendering/PhpTypeNameResolver`
 - `Rendering/PythonRenderer`, `Rendering/PythonTypeNameResolver`
 - `Rendering/RustRenderer`, `Rendering/RustTypeNameResolver`, `Rendering/RustNaming`, `Rendering/RustMemberResolver`
 - `Generators/TypeScript/TypeScriptGenerator`, `Generators/Php/PhpGenerator`, `Generators/Python/PythonGenerator`, `Generators/Rust/RustGenerator`
-- `Generators/CommandProcessorSelector` — `AddCommandProcessor().Angular()` für TypeScript, `AddCommandProcessor().Php()` für PHP und `AddCommandProcessor().Python()` für Python; Command-URL zur Laufzeit aus der Konfiguration des Konsumenten bzw. als Konstruktor-Parameter
+- `Generators/CommandProcessorSelector` — `AddCommandProcessor().Angular()` für TypeScript, `AddCommandProcessor().Php()` für PHP und `AddCommandProcessor().Python()` für Python und `AddCommandProcessor().Rust()` für Rust; Command-URL zur Laufzeit aus der Konfiguration des Konsumenten bzw. als Konstruktor-Parameter
 
 ## Was sprachneutral ist
 

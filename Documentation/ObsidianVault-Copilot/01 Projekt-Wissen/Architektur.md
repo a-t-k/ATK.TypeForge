@@ -19,7 +19,7 @@ stand: 2026-12-18
 - `BuildedSeparatedFiles.Save()`: schreibt Dateien mit der Kodierung des Renderers, optional Ordner leeren; `ToZip()` liefert ein `BuildedZipFile`
 - `BuildedZipFile`: ZIP-Export im Speicher (`EntryNames`, `ToArray()`, `Save(pfad)`, `Save(stream)`); Einträge mit relativen Pfaden und `/` als Trennzeichen
 - `Rendering/ILanguageRenderer`, `Rendering/TypeScriptRenderer`, `Rendering/PhpRenderer`, `Rendering/PythonRenderer`, `Rendering/RustRenderer`: sprachspezifische Ausgabe
-- `Generators/CommandProcessorSelector`: `AddCommandProcessor().Angular()` auf dem TypeScript-Generator liefert `webCommandProcessor.ts`, `base.http.ts` und `config.ts` im Wurzelordner als `BuildFiLeType.CommandProcessor`; die Command-URL liest `AppConfig` zur Laufzeit aus einer Konfiguration des Konsumenten (`provideAppConfig(url)`, Standard `assets/config.json`). `AddCommandProcessor().Php()` auf dem PHP-Generator liefert `WebCommandProcessor.php` und `WebCommandException.php`; der Konstruktor nimmt die Command-URL und optional einen PSR-18-Client mit PSR-17-Factories, ohne Client nutzt `execute` `ext-curl`. `AddCommandProcessor().Python()` auf dem Python-Generator liefert `WebCommandProcessor.py`; der Konstruktor nimmt die Command-URL und optional einen HTTP-Client, ohne Client nutzt `execute` `urllib.request`, `execute_async` braucht einen asynchronen Client
+- `Generators/CommandProcessorSelector`: `AddCommandProcessor().Angular()` auf dem TypeScript-Generator liefert `webCommandProcessor.ts`, `base.http.ts` und `config.ts` im Wurzelordner als `BuildFiLeType.CommandProcessor`; die Command-URL liest `AppConfig` zur Laufzeit aus einer Konfiguration des Konsumenten (`provideAppConfig(url)`, Standard `assets/config.json`). `AddCommandProcessor().Php()` auf dem PHP-Generator liefert `WebCommandProcessor.php` und `WebCommandException.php`; der Konstruktor nimmt die Command-URL und optional einen PSR-18-Client mit PSR-17-Factories, ohne Client nutzt `execute` `ext-curl`. `AddCommandProcessor().Python()` auf dem Python-Generator liefert `WebCommandProcessor.py`; der Konstruktor nimmt die Command-URL und optional einen HTTP-Client, ohne Client nutzt `execute` `urllib.request`, `execute_async` braucht einen asynchronen Client. `AddCommandProcessor().Rust()` auf dem Rust-Generator liefert `web_command_processor.rs` mit `WebCommandProcessor` und `WebCommandException`; `execute` und `execute_async` nutzen `reqwest` und geben `Result<T, WebCommandException>` zurück
 - `Rendering/ITypeNameResolver`, `Rendering/TypeScriptTypeNameResolver`, `Rendering/PhpTypeNameResolver`, `Rendering/PythonTypeNameResolver`, `Rendering/RustTypeNameResolver`: Typ-Mapping-Strategie
 - `Tools/TypeDependencyResolver`: rekursive Abhängigkeitsauflösung (Properties, Basisklasse, Interfaces; Methoden/Fields standardmäßig aus)
 - `Tools/TypeNameResolver`: C#-Typ → TypeScript-Name (von `TypeScriptTypeNameResolver` genutzt)
@@ -29,7 +29,7 @@ stand: 2026-12-18
 ## Wichtige Fakten
 
 - Ziel-Framework `net10.0`, Version `01.01.09`, `GeneratePackageOnBuild=True`
-- Tests: xUnit, 99 Tests in `ATK.TypeForge.Tests`, 30 Tests in `ATK.TypeForge.Sample`, alle grün (Stand 2026-12-18)
+- Tests: xUnit, 102 Tests in `ATK.TypeForge.Tests`, 32 Tests in `ATK.TypeForge.Sample`, alle grün (Stand 2026-12-18)
 - `CommandInterface.RequestCommandInterfaceName` ist Instanzzustand; Generatoren halten ihren eigenen Namen
 - `TypeDependencyResolver` ignoriert Werttypen, `Guid`, `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset`, `Nullable`, Sammlungen und `System.*`-Typen; Structs werden wie Klassen behandelt
 - `GeneratorTypeKind`: `Interface`, `Enum`, `Class`, `CommandClass`
@@ -51,6 +51,6 @@ stand: 2026-12-18
 - `RustRenderer.GetFileName` und `RenderNamespacePath` nutzen `RustNaming.ToSnakeCase`; `RustMemberResolver` sammelt Eigenschaften inklusive Basisklassen für das Übernehmen der Vererbung
 - `SeparatedFilesGeneratorWithRenderedTypes` erzeugt `mod.rs` auch für Zwischenordner ohne eigene Typen und `pub mod` für Unterordner; `BuildedSeparatedFiles.Save` legt die Ordner je Build-Datei an
 - `BuildFiLeType.CommandProcessor` und `FileMetadataType.CommandProcessor` kennzeichnen die Dateien des Command Processors; `TypeScriptRenderer.RenderIndex` exportiert sie, `RenderFolderExport` lässt sie aus
-- `ILanguageRenderer.SupportsCommandProcessor` und `RenderCommandProcessor` liefern die Dateien; `AddCommandProcessor()` wirft `NotSupportedException` bei Rust
+- `ILanguageRenderer.SupportsCommandProcessor` und `RenderCommandProcessor` liefern die Dateien; `CommandProcessorFile.TypeName` setzt den exportierten Typnamen bei snake_case-Dateinamen (`web_command_processor.rs` → `WebCommandProcessor`)
 - `OneFileGeneratorWithMetaData` überspringt das generische Command-Interface-Duplikat
 - `IOneFileGeneratorWithMetaData.ToZip(dateiname)` und `BuildedSeparatedFiles.ToZip()` liefern ein `BuildedZipFile`

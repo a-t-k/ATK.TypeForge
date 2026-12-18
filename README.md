@@ -130,7 +130,7 @@ var builtFiles = generator
 - The command URL is read at runtime from a configuration the consumer provides in Angular; the generator does not decide an environment. `provideAppConfig(url)` loads the JSON file during app initialization (`provideAppInitializer`), the default URL is `assets/config.json`.
 - The configuration file contains `{ "commandUrl": "..." }`; the consumer can also set the value directly with `AppConfig.set({ commandUrl: '...' })`.
 - The consumer provides `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` and `{ provide: Window, useValue: window }` in `app.config.ts`.
-- `AddCommandProcessor()` throws `NotSupportedException` for renderers without command processor support (PHP, Python, Rust).
+- `AddCommandProcessor()` throws `NotSupportedException` for renderers without command processor support.
 
 #### Angular setup
 
@@ -584,6 +584,66 @@ impl ChangeUserRoleRequestCommand {
 }
 ```
 
+#### Command Processor for Rust
+
+In `SeparatedFiles` mode the Rust generator can deliver a command processor in the root folder next to `i_command.rs` and `lib.rs`. The file is generated as `BuildFile` with `BuildFiLeType.CommandProcessor` and is exported by the root `lib.rs`.
+
+```csharp
+var builtFiles = generator
+    .Rust
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddCommandProcessor()
+    .Rust()
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+```
+
+`AddCommandProcessor().Rust()` delivers one file:
+
+| File | Content |
+|---|---|
+| `web_command_processor.rs` | `WebCommandProcessor` with `new`, `command_url`, `execute` and `execute_async`, `WebCommandException` |
+
+- The command interface name in `web_command_processor.rs` follows `SetRequestCommandInterfaceNameForGeneratedCommands`.
+- The constructor `new(command_url)` takes the command URL.
+- `execute` uses `reqwest::blocking::Client`, `execute_async` uses `reqwest::Client` with tokio; both return `Result<T, WebCommandException>`.
+- `WebCommandException` is an enum with `Http(String)`, `Status(u16, String)` and `Json(String)` and implements `Display` and `std::error::Error`.
+- The commands stay unchanged: `execute` requires `C: ICommand<T> + Serialize` and `T: DeserializeOwned`; `serde_json::to_string(command)` contains `$type` as the first field.
+- The consumer needs the crates `reqwest` (features `blocking` and `json`), `serde` (feature `derive`), `serde_json` and, for `execute_async`, `tokio`.
+- `execute` must not be called inside a tokio runtime; use `execute_async` there.
+
+```rust
+use atk_type_forge_sample::contracts::change_user_role_request_command::ChangeUserRoleRequestCommand;
+use atk_type_forge_sample::contracts::user_role::UserRole;
+use atk_type_forge_sample::web_command_processor::{WebCommandException, WebCommandProcessor};
+
+fn main() -> Result<(), WebCommandException> {
+    let command = ChangeUserRoleRequestCommand {
+        type_name: "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample".to_string(),
+        user_id: Some("u1".to_string()),
+        new_role: Some(UserRole::Admin),
+    };
+
+    let processor = WebCommandProcessor::new("http://localhost:5100/commands/");
+    let result: bool = processor.execute(&command)?;
+    println!("{result}");
+
+    Ok(())
+}
+```
+
+Asynchronously:
+
+```rust
+let processor = WebCommandProcessor::new("http://localhost:5100/commands/");
+let result: bool = processor.execute_async(&command).await?;
+```
+
 ## Template Engine
 
 T4 Text Templates in `Templates/`:
@@ -596,6 +656,7 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/CommandProcessor/Angular/` - Angular command processor (`webCommandProcessor.ts`, `base.http.ts`, `config.ts`)
 - `Php/CommandProcessor/Php/` - PHP command processor (`WebCommandProcessor.php`, `WebCommandException.php`)
 - `Python/CommandProcessor/Python/` - Python command processor (`WebCommandProcessor.py`)
+- `Rust/CommandProcessor/Rust/` - Rust command processor (`web_command_processor.rs`)
 - `Php/SeparatedFiles/ComplexTypes/` - Class/Interface generation
 - `Php/SeparatedFiles/Commands/` - Command generation
 - `Php/SeparatedFiles/CommandInterface/` - Command interface

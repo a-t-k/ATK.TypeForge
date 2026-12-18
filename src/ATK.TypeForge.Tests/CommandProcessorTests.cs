@@ -257,13 +257,94 @@ namespace ATK.TypeForge.Tests
         }
 
         [Fact]
-        public void AddCommandProcessor_OnRust_ThrowsNotSupportedException()
+        public void AddCommandProcessor_Rust_AddsFileToRootFolder()
         {
-            var generator = new Generator()
+            var result = new Generator()
                 .Rust
-                .SeparatedFiles();
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Rust()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
 
-            Assert.Throws<NotSupportedException>(() => generator.AddCommandProcessor());
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("web_command_processor.rs"));
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Rust_UsesConfiguredInterfaceName()
+        {
+            var result = new Generator()
+                .Rust
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("IMyCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Rust()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("web_command_processor.rs")).Content;
+            Assert.Contains("use crate::i_my_command::IMyCommand;", commandProcessor);
+            Assert.Contains("C: IMyCommand<T> + Serialize,", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Rust_UsesReqwestAndResult()
+        {
+            var result = new Generator()
+                .Rust
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Rust()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("web_command_processor.rs")).Content;
+            Assert.Contains("pub enum WebCommandException {", commandProcessor);
+            Assert.Contains("impl std::error::Error for WebCommandException {}", commandProcessor);
+            Assert.Contains("pub fn execute<T, C>(&self, command: &C) -> Result<T, WebCommandException>", commandProcessor);
+            Assert.Contains("pub async fn execute_async<T, C>(&self, command: &C) -> Result<T, WebCommandException>", commandProcessor);
+            Assert.Contains("reqwest::blocking::Client::new()", commandProcessor);
+            Assert.Contains("reqwest::Client::new()", commandProcessor);
+            Assert.Contains("serde_json::to_string(command)", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_Rust_IndexExportsCommandProcessorType()
+        {
+            var result = new Generator()
+                .Rust
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .Rust()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string index = result.BuildFiles
+                .Single(f => f.BuildFiLeType == BuildFiLeType.IndexFile).Content;
+            Assert.Contains("pub mod web_command_processor;", index);
+            Assert.Contains("pub use web_command_processor::WebCommandProcessor;", index);
         }
     }
 }

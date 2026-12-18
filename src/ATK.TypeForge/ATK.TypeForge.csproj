@@ -128,6 +128,10 @@
             <LastGenOutput>PythonImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
+        <None Update="Templates\Rust\CommandProcessor\Rust\WebCommandProcessor.tt">
+            <LastGenOutput>WebCommandProcessor.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
         <None Update="Templates\Rust\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
             <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
@@ -277,6 +281,11 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>PythonImports.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\CommandProcessor\Rust\WebCommandProcessor.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>WebCommandProcessor.tt</DependentUpon>
         </Compile>
         <Compile Update="Templates\Rust\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
             <DesignTime>True</DesignTime>
