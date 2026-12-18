@@ -2,8 +2,8 @@
 tags:
   - convert/to/PHP
   - testfall
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 gehoert-zu: "[[PHP-Generierung - User Story]]"
 ---
 

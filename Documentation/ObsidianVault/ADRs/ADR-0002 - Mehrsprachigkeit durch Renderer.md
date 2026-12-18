@@ -2,8 +2,8 @@
 tags:
   - adr
   - adr/0002
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 status: akzeptiert
 ---
 
@@ -12,16 +12,16 @@ status: akzeptiert
 
 ## 1. Kontext
 
-Das Ziel der Bibliothek ist, aus C#-Typen in mehrere Zielsprachen zu generieren. Zum Start ist nur TypeScript umgesetzt. Die Pipeline aus Typauswahl, [[Glossar - Ubiquitous Language#Typ-Abhängigkeit|Typ-Abhängigkeit]], [[Glossar - Ubiquitous Language#Typ-Metadaten|Typ-Metadaten]] und Dateierzeugung ist sprachneutral; sprachspezifisch sind Syntax, Dateinamen und Typ-Mapping.
+Das Ziel der Bibliothek ist, aus C#-Typen in mehrere Zielsprachen zu generieren. Umgesetzt sind TypeScript und PHP. Die Pipeline aus Typauswahl, [[Glossar - Ubiquitous Language#Typ-Abhängigkeit|Typ-Abhängigkeit]], [[Glossar - Ubiquitous Language#Typ-Metadaten|Typ-Metadaten]] und Dateierzeugung ist sprachneutral; sprachspezifisch sind Syntax, Dateinamen und Typ-Mapping.
 
 ## 2. Entscheidung
 
 Die Pipeline bleibt sprachneutral. Alles Sprachspezifische steckt hinter zwei Schnittstellen:
 
-- `ILanguageRenderer` kapselt Dateiendung, Dateinamen für [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]] und Index, das Typ-Mapping und das Rendern von Warnung, [[Glossar - Ubiquitous Language#Command-Interface|Command-Interface]], [[Glossar - Ubiquitous Language#Enum|Enum]], [[Glossar - Ubiquitous Language#Command|Command]], Klasse, [[Glossar - Ubiquitous Language#Interface|Interface]], Importen, Folder-Export und Index.
-- `ITypeNameResolver` ist die Strategie für das Typ-Mapping.
+- `ILanguageRenderer` kapselt Dateiendung, Dateikodierung, Dateinamen für [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]] und Index, das Typ-Mapping und das Rendern von Dateikopf, Warnung, Namensraum, [[Glossar - Ubiquitous Language#Command-Interface|Command-Interface]], [[Glossar - Ubiquitous Language#Enum|Enum]], [[Glossar - Ubiquitous Language#Command|Command]], Klasse, [[Glossar - Ubiquitous Language#Interface|Interface]], Importen, Folder-Export und Index.
+- `ITypeNameResolver` ist die Strategie für das Typ-Mapping mit `Resolve` und `ResolveDocType`.
 
-Der Einstieg ist `Generator.TypeScript` und liefert einen `IGenerator` mit `OneFile()` und `SeparatedFiles()`. Die Templates liegen je Sprache getrennt unter `Templates/<Sprache>/`.
+Der Einstieg ist `Generator.TypeScript` oder `Generator.Php` und liefert einen `IGenerator` mit `OneFile()` und `SeparatedFiles()`. Die Templates liegen je Sprache getrennt unter `Templates/<Sprache>/`.
 
 ## 3. Begründung
 
@@ -35,7 +35,8 @@ Der Einstieg ist `Generator.TypeScript` und liefert einen `IGenerator` mit `OneF
 - `MetadataHelper` und die Generator-Typen erhalten den `ITypeNameResolver` als Parameter und sind damit sprachneutral.
 - `ImportDependency` und `BuildFiLeType` sind sprachneutral benannt.
 - Ein neuer Sprachgenerator implementiert `IGenerator` und `ILanguageRenderer` und wird in `Generator` als Property ergänzt.
-- Die TypeScript-Templates liegen unter `Templates/TypeScript/SeparatedFiles/`.
+- Die TypeScript-Templates liegen unter `Templates/TypeScript/SeparatedFiles/`, die PHP-Templates unter `Templates/Php/SeparatedFiles/`.
+- PHP ist als zweite Sprache umgesetzt; der Renderer schreibt Dateien ohne BOM und nutzt `<?php` mit `declare(strict_types=1);` als Dateikopf.
 
 ## 5. Alternativen
 

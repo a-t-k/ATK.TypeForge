@@ -43,4 +43,5 @@ Die Bibliothek wird in C# geschrieben und läuft auf .NET 10. Die Typinformation
 ## 6. Verweise
 
 - [[TypeScript-Generierung - User Story]]
+- [[PHP-Generierung - User Story]]
 - [[ADR-0002 - Mehrsprachigkeit durch Renderer]]

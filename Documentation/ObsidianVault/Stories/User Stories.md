@@ -1,8 +1,8 @@
 ---
 tags:
   - stories
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 ---
 
 ## Übersicht

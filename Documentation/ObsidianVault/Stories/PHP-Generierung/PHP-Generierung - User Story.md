@@ -2,8 +2,8 @@
 tags:
   - convert/to/PHP
   - user-story
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 gehoert-zu: "[[User Stories]]"
 workflow: "[[Workflow PHP-Generierung]]"
 ---

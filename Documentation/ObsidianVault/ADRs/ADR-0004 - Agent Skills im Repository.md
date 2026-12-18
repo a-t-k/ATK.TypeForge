@@ -2,8 +2,8 @@
 tags:
   - adr
   - adr/0004
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 status: akzeptiert
 ---
 
@@ -12,7 +12,7 @@ status: akzeptiert
 
 ## 1. Kontext
 
-Die Arbeit am Projekt wird von einer KI unterstützt. Die KI braucht Regeln für Git, .NET, TypeScript und die Dokumentation. Diese Regeln sollen versioniert, im Repository sichtbar und für die KI automatisch auffindbar sein.
+Die Arbeit am Projekt wird von einer KI unterstützt. Die KI braucht Regeln für Git, .NET, TypeScript, PHP und die Dokumentation. Diese Regeln sollen versioniert, im Repository sichtbar und für die KI automatisch auffindbar sein.
 
 ## 2. Entscheidung
 
@@ -25,6 +25,7 @@ Vorhandene Skills:
 | `git` | Commit-Betreff, kein `Co-authored-by`-Trailer, Commit und Push getrennt, `git fetch` vor dem Push, Zeilenenden |
 | `dotnet` | .NET/C#-Arbeit, dateibasierte Apps, P/Invoke, NuGet Trusted Publishing |
 | `typescript` | TypeScript-Projekt, `strict`, Project References, Deklarationen |
+| `php` | Composer, PSR-12/PSR-4, `strict_types`, PHPStan/Psalm, PHPUnit, Enums, readonly, Veröffentlichung |
 | `dokumentation-vault` | Vaults, Glossar, User Stories, Akzeptanzkriterien, Workflows, Testfälle, Bugs, ADRs, Frontmatter |
 
 ## 3. Begründung
@@ -53,3 +54,4 @@ Vorhandene Skills:
 
 - [[ADR-0003 - Dokumentation im Obsidian-Vault]]
 - [[TypeScript-Generierung - User Story]]
+- [[PHP-Generierung - User Story]]

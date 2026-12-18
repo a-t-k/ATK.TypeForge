@@ -1,8 +1,8 @@
 ---
 tags:
   - glossar
-  - stand/2026-12-17
-stand: 2026-12-17
+  - stand/2026-12-18
+stand: 2026-12-18
 ---
 
 ## Begriffsindex
@@ -42,65 +42,65 @@ stand: 2026-12-17
 
 **Kurz:** Eine Datei, die alle Typen eines Ordners weiterreicht.
 
-**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in PHP heißt sie `index.php` mit `require_once`, in Python entspricht `__init__.py` mit Re-Exports demselben Zweck.
+**Details:** Im Modus [[#SeparatedFiles]] legt der [[#Generator]] je Ordner eine Exportdatei an, die alle Typen dieses Ordners exportiert. Die Datei `index.ts` im [[#Zielordner]] exportiert alle Exportdateien der Ordner. Der Konsument importiert nur aus dem Index. In TypeScript heißt diese Datei `api.ts` und das Muster Barrel-Export; in PHP heißt sie `index.php` mit `require_once` (Basisklassen und Interfaces zuerst) und der Index `autoload.php`, in Python entspricht `__init__.py` mit Re-Exports demselben Zweck.
 
 **Abgrenzung:** Kein eigener Typ, nur eine Exportdatei.
 
-**Im Code:** `ILanguageRenderer.RenderFolderExport`, `ILanguageRenderer.RenderIndex`, `TypeScriptRenderer.RenderFolderExport`, `TypeScriptRenderer.RenderIndex`.
+**Im Code:** `ILanguageRenderer.RenderFolderExport`, `ILanguageRenderer.RenderIndex`, `TypeScriptRenderer.RenderFolderExport`, `TypeScriptRenderer.RenderIndex`, `PhpRenderer.RenderFolderExport`, `PhpRenderer.RenderIndex`.
 
 ## Command
 
 **Kurz:** Ein C#-Typ, der eine auszuführende Aktion beschreibt.
 
-**Details:** Ein Command ist eine Klasse, die das [[#Command-Interface]] implementiert und nicht abstrakt ist. Der Generator erzeugt daraus eine TypeScript-Klasse mit optionalen Eigenschaften und einem Rückgabetyp.
+**Details:** Ein Command ist eine Klasse, die das [[#Command-Interface]] implementiert und nicht abstrakt ist. Der Generator erzeugt daraus eine TypeScript-Klasse mit optionalen Eigenschaften und einem Rückgabetyp oder eine PHP-Klasse mit nullable Eigenschaften (`= null`) und dem Rückgabetyp im PHPDoc `@implements ICommand<…>`.
 
 **Abgrenzung:** Kein [[#DTO]]; ein Command trägt eine Aktion, ein DTO nur Daten.
 
-**Im Code:** `GeneratorTypeKind.CommandClass`, `CommandTypeScriptGenerator`.
+**Im Code:** `GeneratorTypeKind.CommandClass`, `CommandTypeScriptGenerator`, `CommandPhpGenerator`.
 
 ## Command-Interface
 
-**Kurz:** Die TypeScript-Schnittstelle, die jeder generierte Command implementiert.
+**Kurz:** Die Schnittstelle der Zielsprache, die jeder generierte Command implementiert.
 
-**Details:** Der Name ist konfigurierbar, Standard ist `ICommand`. Die Schnittstelle ist generisch über den Rückgabetyp: `export interface ICommand<T>{ _?: T}`. Sie wird in beiden [[#Generierungsmodus|Generierungsmodi]] genau einmal erzeugt.
+**Details:** Der Name ist konfigurierbar, Standard ist `ICommand`. In TypeScript ist die Schnittstelle generisch über den Rückgabetyp: `export interface ICommand<T>{ _?: T}`. In PHP ist sie nicht generisch: `interface ICommand` mit dem PHPDoc `@template T`; der Rückgabetyp steht am Command im PHPDoc `@implements ICommand<bool>`. Sie wird in beiden [[#Generierungsmodus|Generierungsmodi]] genau einmal erzeugt.
 
 **Abgrenzung:** Nicht zu verwechseln mit dem C#-Interface, das als Filter dient (siehe [[#Request Command]]).
 
-**Im Code:** `CommandInterface.Settings.RequestCommandInterfaceName`, `CommandInterface.tt`.
+**Im Code:** `CommandInterface.RequestCommandInterfaceName`, `CommandInterface.tt`.
 
 ## DTO
 
 **Kurz:** Ein reiner Datenträger ohne Verhalten.
 
-**Details:** DTOs werden über `AddRangeOfExtraTypesToGenerate` übergeben und als TypeScript-Interface erzeugt. Abhängige Typen werden automatisch ergänzt.
+**Details:** DTOs werden über `AddRangeOfExtraTypesToGenerate` übergeben und als TypeScript-Interface oder PHP-Klasse erzeugt. Abhängige Typen werden automatisch ergänzt.
 
 **Abgrenzung:** Kein [[#Command]].
 
-**Im Code:** `AddRangeOfExtraTypesToGenerate`, `ComplexTypeScriptGenerator`.
+**Im Code:** `AddRangeOfExtraTypesToGenerate`, `ComplexTypeScriptGenerator`, `ComplexTypePhpGenerator`.
 
 ## Enum
 
-**Kurz:** Eine C#-Enumeration, die als TypeScript-Enum erzeugt wird.
+**Kurz:** Eine C#-Enumeration, die als Enum der Zielsprache erzeugt wird.
 
-**Details:** Der Generator übernimmt die Namen und die numerischen Werte. Unterstützt werden Enums mit `int` und `byte` als zugrunde liegendem Typ.
+**Details:** Der Generator übernimmt die Namen und die numerischen Werte. In TypeScript entsteht `export enum`, in PHP `enum X: int` mit `case`-Einträgen. Unterstützt werden Enums mit `int` und `byte` als zugrunde liegendem Typ.
 
 **Abgrenzung:** Kein [[#Interface]].
 
-**Im Code:** `GeneratorTypeKind.Enum`, `EnumTypeScriptGenerator`.
+**Im Code:** `GeneratorTypeKind.Enum`, `EnumTypeScriptGenerator`, `EnumPhpGenerator`.
 
 ## Generischer Typ
 
 **Kurz:** Ein Typ mit Typparametern, zum Beispiel `PaginationResponse<T>`.
 
-**Details:** Der Generator erhält die Typparameter in der TypeScript-Ausgabe. Bei einer generischen Typdefinition werden die Parameternamen übernommen, zum Beispiel `PaginationResponse<T>`. Bei einer geschlossenen generischen Verwendung werden die konkreten Argumente eingesetzt, zum Beispiel `PaginationResponse<User>`.
+**Details:** Der Generator erhält die Typparameter in der Ausgabe. Bei einer generischen Typdefinition werden die Parameternamen übernommen, zum Beispiel `PaginationResponse<T>`. Bei einer geschlossenen generischen Verwendung werden die konkreten Argumente eingesetzt, zum Beispiel `PaginationResponse<User>`. In PHP stehen die Typparameter nur im PHPDoc (`@template T`, `@var T[]`), weil PHP keine generischen Typen kennt.
 
 **Abgrenzung:** Kein [[#Nullable]].
 
-**Im Code:** `TypeNameResolver.Resolve`, `TypeFileGenerator.GetFileNameFromType`.
+**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.ResolveDocType`, `TypeFileGenerator.GetFileNameFromType`.
 
 ## Generator
 
-**Kurz:** Die Bibliothek `ATK.TypeForge`, die aus C#-Typen TypeScript-Code erzeugt.
+**Kurz:** Die Bibliothek `ATK.TypeForge`, die aus C#-Typen TypeScript- oder PHP-Code erzeugt.
 
 **Details:** Einstiegspunkt ist `Generator.TypeScript` oder `Generator.Php`. Von dort führt der Weg über einen [[#Generierungsmodus]] zu den Typ-Metadaten, dem gerenderten Text und schließlich zu den Dateien. Der Name ist sprachneutral gewählt, damit später weitere Ziel- und Quellsprachen ergänzt werden können.
 
@@ -120,19 +120,19 @@ stand: 2026-12-17
 
 ## Interface
 
-**Kurz:** Eine C#-Schnittstelle, die als TypeScript-Interface erzeugt wird.
+**Kurz:** Eine C#-Schnittstelle, die als Interface der Zielsprache erzeugt wird.
 
-**Details:** Interfaces werden wie Klassen behandelt, aber als `export interface` ausgegeben. Sie können von anderen Interfaces erben.
+**Details:** Interfaces werden wie Klassen behandelt, aber als `export interface` (TypeScript) oder `interface` (PHP) ausgegeben. Sie können von anderen Interfaces erben. In PHP deklarieren Interfaces ihre typisierten Eigenschaften über Property Hooks (`public int $id { get; set; }`, PHP 8.4).
 
 **Abgrenzung:** Nicht zu verwechseln mit dem [[#Command-Interface]].
 
-**Im Code:** `GeneratorTypeKind.Interface`, `InterfaceGeneratorType`.
+**Im Code:** `GeneratorTypeKind.Interface`, `InterfaceGeneratorType`, `ComplexTypePhpGenerator`.
 
 ## Namenskollision
 
 **Kurz:** Zwei Typen mit gleichem Namen aus verschiedenen Namensräumen.
 
-**Details:** Im Modus [[#SeparatedFiles]] erhalten Kollisionen einen Zähler als Suffix, zum Beispiel `UserRoles_1`. Der Export in der `api.ts` verwendet dann einen Alias, damit der ursprüngliche Name erhalten bleibt.
+**Details:** Im Modus [[#SeparatedFiles]] erhalten Kollisionen einen Zähler als Suffix, zum Beispiel `UserRoles_1`. Der Export in der `api.ts` verwendet dann einen Alias, damit der ursprüngliche Name erhalten bleibt. In PHP wird nur die Datei umbenannt; der Klassenname bleibt, weil die Namensräume die Typen trennen.
 
 **Abgrenzung:** Keine Umbenennung der C#-Typen.
 
@@ -142,17 +142,17 @@ stand: 2026-12-17
 
 **Kurz:** Ein C#-Typ, der `null` annehmen kann, zum Beispiel `int?`.
 
-**Details:** Der Generator entfernt die Nullable-Hülle und erzeugt den Basistyp. In der TypeScript-Ausgabe entsteht kein `| null`.
+**Details:** Der Generator entfernt die Nullable-Hülle und erzeugt den Basistyp. In der TypeScript-Ausgabe entsteht kein `| null`. In PHP entsteht `?T` und im PHPDoc `T|null`; `mixed` bleibt `mixed`.
 
 **Abgrenzung:** Kein optionales Feld; optionale Felder entstehen nur bei Command-Eigenschaften.
 
-**Im Code:** `TypeNameResolver.Resolve`, `TypeDependencyResolver.GetDependencies`.
+**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.Resolve`, `TypeDependencyResolver.GetDependencies`.
 
 ## OneFile
 
 **Kurz:** Ein [[#Generierungsmodus]], bei dem alle Typen in einer Datei stehen.
 
-**Details:** Die Ausgabe enthält Warnhinweis, [[#Command-Interface]], alle [[#Enum|Enums]], alle [[#Command|Commands]] und alle übrigen Typen in dieser Reihenfolge. Es gibt keine Importe.
+**Details:** Die Ausgabe enthält Warnhinweis, [[#Command-Interface]], alle [[#Enum|Enums]], alle [[#Command|Commands]] und alle übrigen Typen in dieser Reihenfolge. Es gibt keine Importe. In PHP nutzen alle Typen den globalen Namensraum.
 
 **Abgrenzung:** Kein [[#Folder-Export]].
 
@@ -174,7 +174,7 @@ stand: 2026-12-17
 
 **Details:** Der Name des Interfaces ist frei wählbar und wird über `SetInterfaceFilter` gesetzt. Nur Klassen, die dieses Interface implementieren, werden als Commands erkannt.
 
-**Abgrenzung:** Kein [[#Command-Interface]] in TypeScript.
+**Abgrenzung:** Kein [[#Command-Interface]] in der Zielsprache.
 
 **Im Code:** `SetInterfaceFilter`, `AddRangeOfCommandTypesToGenerate`.
 
@@ -182,7 +182,7 @@ stand: 2026-12-17
 
 **Kurz:** Ein [[#Generierungsmodus]], bei dem jeder Typ in einer eigenen Datei steht.
 
-**Details:** Die Dateien liegen in Ordnern, die dem C#-Namensraum entsprechen. Jeder Ordner erhält eine `api.ts`, der [[#Zielordner]] eine `index.ts`. Jede Datei beginnt mit einem Warnhinweis und enthält die nötigen Importe.
+**Details:** Die Dateien liegen in Ordnern, die dem C#-Namensraum entsprechen. Jeder Ordner erhält eine `api.ts` (TypeScript) oder `index.php` (PHP), der [[#Zielordner]] eine `index.ts` oder `autoload.php`. Jede Datei beginnt mit einem Warnhinweis und enthält die nötigen Importe. In PHP wird der C#-Namensraum 1:1 mit Backslash übernommen, und die Dateien werden ohne BOM geschrieben.
 
 **Abgrenzung:** Kein [[#OneFile]].
 
@@ -190,7 +190,7 @@ stand: 2026-12-17
 
 ## T4-Template
 
-**Kurz:** Eine Textvorlage, die den TypeScript-Code erzeugt.
+**Kurz:** Eine Textvorlage, die den Code der Zielsprache erzeugt.
 
 **Details:** Die Vorlagen liegen je Sprache getrennt, zum Beispiel unter `Templates/TypeScript/SeparatedFiles/` und `Templates/Php/SeparatedFiles/`. Sie werden zur Entwicklungszeit in C#-Klassen umgewandelt und zur Laufzeit mit den [[#Typ-Metadaten]] gefüllt.
 
@@ -214,7 +214,7 @@ stand: 2026-12-17
 
 **Details:** Die Metadaten enthalten Name, Art, Mitglieder, Basisklasse, Interfaces, Dokumentation und den Namen für die JSON-Deserialisierung. Sie werden einmal je Typ erzeugt und dedupliziert.
 
-**Abgrenzung:** Kein fertiger TypeScript-Code.
+**Abgrenzung:** Kein fertiger Code der Zielsprache.
 
 **Im Code:** `GeneratorType`, `GeneratorMember`, `MetadataHelper`.
 
