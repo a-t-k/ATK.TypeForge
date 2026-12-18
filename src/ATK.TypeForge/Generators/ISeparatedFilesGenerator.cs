@@ -15,6 +15,11 @@ namespace ATK.TypeForge.Generators
 
         ISeparatedFilesGenerator AddRangeOfExtraTypesToGenerate(IEnumerable<Type> extraTypesToGenerateParameter);
 
+        /// <summary>
+        /// Adds a framework specific command processor to the root folder of the generated types.
+        /// </summary>
+        ICommandProcessorSelector AddCommandProcessor();
+
         ISeparatedFilesGeneratorWithMetaData GenerateMetadata();
     }
 

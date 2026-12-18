@@ -36,6 +36,18 @@
             <LastGenOutput>TypeScriptImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
+        <None Update="Templates\TypeScript\CommandProcessor\Angular\CommandProcessor.tt">
+            <LastGenOutput>CommandProcessor.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\TypeScript\CommandProcessor\Angular\BaseHttp.tt">
+            <LastGenOutput>BaseHttp.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\TypeScript\CommandProcessor\Angular\AppConfig.tt">
+            <LastGenOutput>AppConfig.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
         <None Update="Templates\TypeScript\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
             <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
@@ -163,6 +175,21 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>TypeScriptImports.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\TypeScript\CommandProcessor\Angular\CommandProcessor.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandProcessor.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\TypeScript\CommandProcessor\Angular\BaseHttp.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>BaseHttp.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\TypeScript\CommandProcessor\Angular\AppConfig.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>AppConfig.tt</DependentUpon>
         </Compile>
         <Compile Update="Templates\Php\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
             <DesignTime>True</DesignTime>

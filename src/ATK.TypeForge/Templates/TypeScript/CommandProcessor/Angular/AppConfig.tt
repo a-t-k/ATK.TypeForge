@@ -1,0 +1,35 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+// Delivered by ATK.TypeForge. Changes are overwritten when the types are regenerated.
+import { Injectable, inject, provideAppInitializer } from '@angular/core';
+
+export interface AppSettings {
+  commandUrl: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AppConfig {
+  private config: AppSettings = { commandUrl: '' };
+
+  get setting(): AppSettings {
+    return this.config;
+  }
+
+  set(settings: Partial<AppSettings>): void {
+    this.config = { ...this.config, ...settings };
+  }
+
+  async load(url: string): Promise<void> {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`Could not load configuration from ${url}: ${response.status}`);
+    }
+    this.set(await response.json());
+  }
+}
+
+export function provideAppConfig(url = 'assets/config.json') {
+  return provideAppInitializer(() => inject(AppConfig).load(url));
+}

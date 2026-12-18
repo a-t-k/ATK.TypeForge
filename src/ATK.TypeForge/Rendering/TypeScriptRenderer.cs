@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ATK.TypeForge.Models;
+using ATK.TypeForge.Templates.TypeScript.CommandProcessor.Angular;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CodeGenerationWarning;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.Commands;
@@ -55,7 +56,7 @@ namespace ATK.TypeForge.Rendering
         {
             var exports = new List<string>();
 
-            foreach (var file in files)
+            foreach (var file in files.Where(f => f.FileMetadataType != FileMetadataType.CommandProcessor))
             {
                 string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(file.FileName);
                 string exportType = file.Name == fileNameWithoutExtension
@@ -84,7 +85,46 @@ namespace ATK.TypeForge.Rendering
                              """);
             }
 
+            foreach (var file in rootFiles.Where(f => f.FileMetadataType == FileMetadataType.CommandProcessor))
+            {
+                string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(file.FileName);
+                exports.Add($"""
+                             export * from "./{fileNameWithoutExtension}";
+                             """);
+            }
+
             return string.Join("\n", exports);
+        }
+
+        public bool SupportsCommandProcessor => true;
+
+        public IEnumerable<CommandProcessorFile> RenderCommandProcessor(CommandProcessorOptions options,
+            string requestCommandInterfaceName)
+        {
+            if (options.Framework != CommandProcessorFramework.Angular)
+            {
+                return [];
+            }
+
+            return
+            [
+                new CommandProcessorFile
+                {
+                    FileName = "commandProcessor.ts",
+                    Content = new CommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                        .TransformText()
+                },
+                new CommandProcessorFile
+                {
+                    FileName = "base.http.ts",
+                    Content = new BaseHttp().TransformText()
+                },
+                new CommandProcessorFile
+                {
+                    FileName = "config.ts",
+                    Content = new AppConfig().TransformText()
+                }
+            ];
         }
     }
 }

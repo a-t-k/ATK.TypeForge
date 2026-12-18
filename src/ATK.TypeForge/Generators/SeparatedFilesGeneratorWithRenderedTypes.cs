@@ -68,7 +68,9 @@ namespace ATK.TypeForge.Generators
                 {
                     buildFiles.Add(new BuildFile
                     {
-                        BuildFiLeType = BuildFiLeType.GeneratedSource,
+                        BuildFiLeType = fileMetadataFromGroup.FileMetadataType == FileMetadataType.CommandProcessor
+                            ? BuildFiLeType.CommandProcessor
+                            : BuildFiLeType.GeneratedSource,
                         Path = Path.Combine(directoryPath, fileMetadataFromGroup.FileName),
                         Content = fileMetadataFromGroup.TransformedText
                     });

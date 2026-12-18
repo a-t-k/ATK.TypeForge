@@ -10,6 +10,7 @@ stand: 2026-12-18
 - [[#ADR]]
 - [[#Command]]
 - [[#Command-Interface]]
+- [[#Command Processor]]
 - [[#DTO]]
 - [[#Enum]]
 - [[#Folder-Export]]
@@ -68,6 +69,16 @@ stand: 2026-12-18
 **Abgrenzung:** Nicht zu verwechseln mit dem C#-Interface, das als Filter dient (siehe [[#Request Command]]).
 
 **Im Code:** `CommandInterface.RequestCommandInterfaceName`, `CommandInterface.tt`, `Templates/Python/SeparatedFiles/CommandInterface/CommandInterface.tt`, `Templates/Rust/SeparatedFiles/CommandInterface/CommandInterface.tt`.
+
+## Command Processor
+
+**Kurz:** Ein frameworkspezifischer Dienst, der die generierten [[#Command|Commands]] ausführt.
+
+**Details:** Der Command Processor wird im Modus [[#SeparatedFiles]] auf Wunsch über `AddCommandProcessor()` mitgeliefert und liegt im [[#Zielordner]] neben dem [[#Command-Interface]] und der `api.ts`. Für Angular liefert `AddCommandProcessor().Angular()` die Dateien `commandProcessor.ts` mit `execute`, `executeAsync`, `executeAsyncBackend`, `init`, `doDownload`, `b64toBlob` und `fileToBase64`, `base.http.ts` mit `header()`, `handleError()` und `extractData()` sowie `config.ts` mit `AppConfig`, das die Command-URL zur Laufzeit aus einer Konfiguration des Konsumenten liest (`provideAppConfig(url)`, Standard `assets/config.json`). Der Name des Command-Interface in `commandProcessor.ts` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`. Die Wurzel-`index.ts` exportiert die Dateien mit. Der Konsument providet `provideAppConfig(url)`, `BaseHttp`, `CommandProcessor` und `{ provide: Window, useValue: window }` in `app.config.ts`.
+
+**Abgrenzung:** Kein [[#Command]] und kein [[#Command-Interface]]; der Command Processor führt Commands aus, er beschreibt sie nicht.
+
+**Im Code:** `ISeparatedFilesGenerator.AddCommandProcessor`, `ICommandProcessorSelector.Angular`, `CommandProcessorOptions`, `CommandProcessorFramework`, `BuildFiLeType.CommandProcessor`, `Templates/TypeScript/CommandProcessor/Angular/`.
 
 ## DTO
 

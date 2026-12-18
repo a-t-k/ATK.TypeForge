@@ -19,6 +19,7 @@ stand: 2026-12-18
 - `BuildedSeparatedFiles.Save()`: schreibt Dateien mit der Kodierung des Renderers, optional Ordner leeren; `ToZip()` liefert ein `BuildedZipFile`
 - `BuildedZipFile`: ZIP-Export im Speicher (`EntryNames`, `ToArray()`, `Save(pfad)`, `Save(stream)`); Einträge mit relativen Pfaden und `/` als Trennzeichen
 - `Rendering/ILanguageRenderer`, `Rendering/TypeScriptRenderer`, `Rendering/PhpRenderer`, `Rendering/PythonRenderer`, `Rendering/RustRenderer`: sprachspezifische Ausgabe
+- `Generators/CommandProcessorSelector`: `AddCommandProcessor().Angular()` auf dem TypeScript-Generator; liefert `commandProcessor.ts`, `base.http.ts` und `config.ts` im Wurzelordner als `BuildFiLeType.CommandProcessor`; die Command-URL liest `AppConfig` zur Laufzeit aus einer Konfiguration des Konsumenten (`provideAppConfig(url)`, Standard `assets/config.json`)
 - `Rendering/ITypeNameResolver`, `Rendering/TypeScriptTypeNameResolver`, `Rendering/PhpTypeNameResolver`, `Rendering/PythonTypeNameResolver`, `Rendering/RustTypeNameResolver`: Typ-Mapping-Strategie
 - `Tools/TypeDependencyResolver`: rekursive Abhängigkeitsauflösung (Properties, Basisklasse, Interfaces; Methoden/Fields standardmäßig aus)
 - `Tools/TypeNameResolver`: C#-Typ → TypeScript-Name (von `TypeScriptTypeNameResolver` genutzt)
@@ -28,7 +29,7 @@ stand: 2026-12-18
 ## Wichtige Fakten
 
 - Ziel-Framework `net10.0`, Version `01.01.09`, `GeneratePackageOnBuild=True`
-- Tests: xUnit, 87 Tests in `ATK.TypeForge.Tests`, 24 Tests in `ATK.TypeForge.Sample`, alle grün (Stand 2026-12-18)
+- Tests: xUnit, 93 Tests in `ATK.TypeForge.Tests`, 26 Tests in `ATK.TypeForge.Sample`, alle grün (Stand 2026-12-18)
 - `CommandInterface.RequestCommandInterfaceName` ist Instanzzustand; Generatoren halten ihren eigenen Namen
 - `TypeDependencyResolver` ignoriert Werttypen, `Guid`, `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset`, `Nullable`, Sammlungen und `System.*`-Typen; Structs werden wie Klassen behandelt
 - `GeneratorTypeKind`: `Interface`, `Enum`, `Class`, `CommandClass`
@@ -49,5 +50,7 @@ stand: 2026-12-18
 - `RustRenderer` setzt `GeneratesFolderExportForRootFolder = false` und `RequiresFolderExportForIntermediateFolders = true`; `ILanguageRenderer` hat dafür Default-Member, damit TypeScript, PHP und Python unverändert bleiben
 - `RustRenderer.GetFileName` und `RenderNamespacePath` nutzen `RustNaming.ToSnakeCase`; `RustMemberResolver` sammelt Eigenschaften inklusive Basisklassen für das Übernehmen der Vererbung
 - `SeparatedFilesGeneratorWithRenderedTypes` erzeugt `mod.rs` auch für Zwischenordner ohne eigene Typen und `pub mod` für Unterordner; `BuildedSeparatedFiles.Save` legt die Ordner je Build-Datei an
+- `BuildFiLeType.CommandProcessor` und `FileMetadataType.CommandProcessor` kennzeichnen die Dateien des Command Processors; `TypeScriptRenderer.RenderIndex` exportiert sie, `RenderFolderExport` lässt sie aus
+- `ILanguageRenderer.SupportsCommandProcessor` und `RenderCommandProcessor` liefern die Dateien; `AddCommandProcessor()` wirft `NotSupportedException` bei PHP, Python und Rust
 - `OneFileGeneratorWithMetaData` überspringt das generische Command-Interface-Duplikat
 - `IOneFileGeneratorWithMetaData.ToZip(dateiname)` und `BuildedSeparatedFiles.ToZip()` liefern ein `BuildedZipFile`

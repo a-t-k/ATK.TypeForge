@@ -17,6 +17,7 @@ namespace ATK.TypeForge.Generators
         private Type interfaceFilterType;
         private Type returnTypeOfCommands;
         private string requestCommandInterfaceName = "ICommand";
+        private CommandProcessorOptions commandProcessorOptions;
 
         public SeparatedFilesGenerator(ILanguageRenderer renderer)
         {
@@ -58,6 +59,23 @@ namespace ATK.TypeForge.Generators
             return this;
         }
 
+        public ICommandProcessorSelector AddCommandProcessor()
+        {
+            if (!this.renderer.SupportsCommandProcessor)
+            {
+                throw new NotSupportedException(
+                    $"The renderer {this.renderer.GetType().Name} does not support a command processor.");
+            }
+
+            return new CommandProcessorSelector(this);
+        }
+
+        internal ISeparatedFilesGenerator SetCommandProcessorOptions(CommandProcessorOptions options)
+        {
+            this.commandProcessorOptions = options;
+            return this;
+        }
+
         public ISeparatedFilesGeneratorWithMetaData GenerateMetadata()
         {
             var typesMetadata = new List<GeneratorType>();
@@ -82,7 +100,7 @@ namespace ATK.TypeForge.Generators
 
             var distinctMetadata = typesMetadata.GroupBy(x => x.Type.FullName).Select(x => x.First()).ToArray();
             return new SeparatedFilesGeneratorWithMetaData(distinctMetadata, this.typeFileGenerator,
-                this.requestCommandInterfaceName, this.renderer);
+                this.requestCommandInterfaceName, this.renderer, this.commandProcessorOptions);
         }
     }
 }

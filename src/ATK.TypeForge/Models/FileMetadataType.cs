@@ -5,6 +5,7 @@ namespace ATK.TypeForge.Models
         CommandInterface,
         Enumeration,
         Command,
-        UsedType
+        UsedType,
+        CommandProcessor
     }
 }

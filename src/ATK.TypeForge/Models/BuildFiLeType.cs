@@ -4,6 +4,7 @@ namespace ATK.TypeForge.Models
     {
         GeneratedSource,
         FolderExportFile,
-        IndexFile
+        IndexFile,
+        CommandProcessor
     }
 }

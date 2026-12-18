@@ -1,4 +1,5 @@
 using ATK.TypeForge.Generators;
+using ATK.TypeForge.Models;
 using ATK.TypeForge.Sample.Contracts;
 
 namespace ATK.TypeForge.Sample;
@@ -133,6 +134,60 @@ public class TypeScriptGenerationTests
         Assert.Contains("Changes the role of a user.", generated);
         Assert.Contains("Returns a paged list of users.", generated);
         Assert.Contains("Postal address as value type.", generated);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithAngularCommandProcessor_GeneratesFilesInRoot()
+    {
+        var result = new Generator()
+            .TypeScript
+            .SeparatedFiles()
+            .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+            .SetInterfaceFilter(typeof(IRequestCommand))
+            .SetReturnTypeOfCommands(typeof(ICommand<>))
+            .AddRangeOfCommandTypesToGenerate(typeof(IRequestCommand).Assembly.ExportedTypes)
+            .AddCommandProcessor()
+            .Angular()
+            .GenerateMetadata()
+            .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+            .Build("test");
+
+        var commandProcessor = result.BuildFiles
+            .Single(f => f.Path.EndsWith("commandProcessor.ts"));
+        Assert.Equal(BuildFiLeType.CommandProcessor, commandProcessor.BuildFiLeType);
+        Assert.Contains("export class CommandProcessor extends BaseHttp", commandProcessor.Content);
+        Assert.Contains("import { ICommand } from './ICommand';", commandProcessor.Content);
+        Assert.Contains("import { AppConfig } from './config';", commandProcessor.Content);
+        Assert.Contains("import { BaseHttp } from './base.http';", commandProcessor.Content);
+        Assert.Contains("async executeAsync<T>(command: ICommand<T>): Promise<T>", commandProcessor.Content);
+        Assert.Contains("execute<TResult>(command: ICommand<TResult>): Observable<TResult>", commandProcessor.Content);
+
+        var baseHttp = result.BuildFiles.Single(f => f.Path.EndsWith("base.http.ts"));
+        Assert.Contains("export class BaseHttp", baseHttp.Content);
+
+        var config = result.BuildFiles.Single(f => f.Path.EndsWith("config.ts"));
+        Assert.Contains("export interface AppSettings {", config.Content);
+        Assert.Contains("commandUrl: string;", config.Content);
+        Assert.Contains("export class AppConfig", config.Content);
+        Assert.Contains("provideAppConfig", config.Content);
+        Assert.DoesNotContain("environment", config.Content);
+
+        var index = result.BuildFiles.Single(f => f.BuildFiLeType == BuildFiLeType.IndexFile);
+        Assert.Contains("export * from \"./commandProcessor\";", index.Content);
+        Assert.Contains("export * from \"./base.http\";", index.Content);
+        Assert.Contains("export * from \"./config\";", index.Content);
+
+        var api = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "api.ts"));
+        Assert.DoesNotContain("commandProcessor", api.Content);
+    }
+
+    [Fact]
+    public void SeparatedFiles_WithoutCommandProcessor_GeneratesNoCommandProcessorFiles()
+    {
+        var result = GenerateSeparatedFiles("test");
+
+        Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("commandProcessor.ts"));
+        Assert.DoesNotContain(result.BuildFiles, f => f.BuildFiLeType == BuildFiLeType.CommandProcessor);
     }
 
     [Fact]

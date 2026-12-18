@@ -58,5 +58,16 @@ namespace ATK.TypeForge.Rendering
             this.RenderFolderExport(files);
 
         string RenderIndex(IEnumerable<string> folderPaths, IEnumerable<FileMetadata> rootFiles);
+
+        /// <summary>
+        /// When true, the renderer can deliver a framework specific command processor.
+        /// </summary>
+        bool SupportsCommandProcessor => false;
+
+        /// <summary>
+        /// Renders the files of the framework specific command processor for the root folder.
+        /// </summary>
+        IEnumerable<CommandProcessorFile> RenderCommandProcessor(CommandProcessorOptions options,
+            string requestCommandInterfaceName) => [];
     }
 }

@@ -77,3 +77,19 @@ stand: 2026-12-18
 - [ ] Generierte Dateien mit `cargo check` prüfen (Rust-Toolchain lokal nicht installiert)
 - [x] README.md und README.de.md um Rust ergänzen — erledigt 2026-12-18
 - [x] Fortschritt in `03 Aktueller Stand/Rust-Umsetzung.md` festhalten — erledigt 2026-12-18
+
+### P9 — Command Processor
+
+- [x] User Story `Command-Processor` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
+- [x] `AddCommandProcessor().Angular()` auf dem TypeScript-Generator — erledigt 2026-12-18
+- [x] T4-Templates unter `Templates/TypeScript/CommandProcessor/Angular/` — erledigt 2026-12-18
+- [x] Tests (`CommandProcessorTests`, `TypeScriptGenerationTests`) — erledigt 2026-12-18
+- [x] ADR-0007 und Glossar-Eintrag `Command Processor` — erledigt 2026-12-18
+- [x] README.md und README.de.md um den Abschnitt `Command Processor` ergänzt — erledigt 2026-12-18
+- [x] User Story `Command-Konfiguration` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
+- [x] Skill `angular` unter `.github/skills/angular/SKILL.md` angelegt — erledigt 2026-12-18
+- [x] ADR-0008 `Skill Angular` angelegt — erledigt 2026-12-18
+- [x] README.md und README.de.md um Angular-Einrichtung und Komponenten-Beispiel ergänzt — erledigt 2026-12-18
+- [ ] Weitere Frameworks (React, Vue, Svelte)
+- [ ] Command Processor im Modus OneFile
+- [ ] Prüfung der erzeugten Dateien mit `tsc --strict` in einem Angular-Projekt

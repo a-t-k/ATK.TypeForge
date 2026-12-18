@@ -12,7 +12,8 @@ namespace ATK.TypeForge.Generators
         GeneratorType[] metadata,
         TypeFileGenerator typeFileGenerator,
         string requestCommandInterfaceName,
-        ILanguageRenderer renderer) : ISeparatedFilesGeneratorWithMetaData
+        ILanguageRenderer renderer,
+        CommandProcessorOptions commandProcessorOptions = null) : ISeparatedFilesGeneratorWithMetaData
     {
         public ISeparatedFilesGeneratorWithRenderedTypes Generate(List<Type> ignoredCustomerTypes = null)
         {
@@ -76,6 +77,23 @@ namespace ATK.TypeForge.Generators
             allGeneratedFiles.AddRange(generatedEnumerations);
             allGeneratedFiles.AddRange(generatedCommands);
             allGeneratedFiles.AddRange(generatedUsedTypes);
+
+            if (commandProcessorOptions != null)
+            {
+                foreach (var commandProcessorFile in renderer.RenderCommandProcessor(commandProcessorOptions,
+                             requestCommandInterfaceName))
+                {
+                    allGeneratedFiles.Add(new FileMetadata
+                    {
+                        FileMetadataType = FileMetadataType.CommandProcessor,
+                        FilePath = Path.Combine(""),
+                        FileName = commandProcessorFile.FileName,
+                        Name = Path.GetFileNameWithoutExtension(commandProcessorFile.FileName),
+                        TransformedText = commandProcessorFile.Content,
+                        Type = null
+                    });
+                }
+            }
 
             SeparatedFilesGeneratorWithRenderedTypes.PreventNameCollision(allGeneratedFiles, renderer);
 

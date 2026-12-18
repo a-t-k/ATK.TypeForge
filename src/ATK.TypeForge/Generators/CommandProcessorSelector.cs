@@ -1,0 +1,13 @@
+using ATK.TypeForge.Models;
+
+namespace ATK.TypeForge.Generators
+{
+    public class CommandProcessorSelector(SeparatedFilesGenerator generator) : ICommandProcessorSelector
+    {
+        public ISeparatedFilesGenerator Angular() =>
+            generator.SetCommandProcessorOptions(new CommandProcessorOptions
+            {
+                Framework = CommandProcessorFramework.Angular
+            });
+    }
+}
