@@ -153,9 +153,9 @@ public class TypeScriptGenerationTests
             .Build("test");
 
         var commandProcessor = result.BuildFiles
-            .Single(f => f.Path.EndsWith("commandProcessor.ts"));
+            .Single(f => f.Path.EndsWith("webCommandProcessor.ts"));
         Assert.Equal(BuildFiLeType.CommandProcessor, commandProcessor.BuildFiLeType);
-        Assert.Contains("export class CommandProcessor extends BaseHttp", commandProcessor.Content);
+        Assert.Contains("export class WebCommandProcessor extends BaseHttp", commandProcessor.Content);
         Assert.Contains("import { ICommand } from './ICommand';", commandProcessor.Content);
         Assert.Contains("import { AppConfig } from './config';", commandProcessor.Content);
         Assert.Contains("import { BaseHttp } from './base.http';", commandProcessor.Content);
@@ -173,12 +173,12 @@ public class TypeScriptGenerationTests
         Assert.DoesNotContain("environment", config.Content);
 
         var index = result.BuildFiles.Single(f => f.BuildFiLeType == BuildFiLeType.IndexFile);
-        Assert.Contains("export * from \"./commandProcessor\";", index.Content);
+        Assert.Contains("export * from \"./webCommandProcessor\";", index.Content);
         Assert.Contains("export * from \"./base.http\";", index.Content);
         Assert.Contains("export * from \"./config\";", index.Content);
 
         var api = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "api.ts"));
-        Assert.DoesNotContain("commandProcessor", api.Content);
+        Assert.DoesNotContain("webCommandProcessor", api.Content);
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class TypeScriptGenerationTests
     {
         var result = GenerateSeparatedFiles("test");
 
-        Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("commandProcessor.ts"));
+        Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("webCommandProcessor.ts"));
         Assert.DoesNotContain(result.BuildFiles, f => f.BuildFiLeType == BuildFiLeType.CommandProcessor);
     }
 

@@ -18,6 +18,7 @@ stand: 2026-12-18
 | [[ADR-0006 - Stories nach Status getrennt]] | Stories nach Status getrennt | akzeptiert |
 | [[ADR-0007 - Command Processor als Teil der Generierung]] | Command Processor als Teil der Generierung | akzeptiert |
 | [[ADR-0008 - Skill Angular]] | Skill Angular | akzeptiert |
+| [[ADR-0009 - WebCommandProcessor statt CommandProcessor]] | WebCommandProcessor statt CommandProcessor | akzeptiert |
 
 ## Regeln
 

@@ -19,7 +19,7 @@ stand: 2026-12-18
 - `BuildedSeparatedFiles.Save()`: schreibt Dateien mit der Kodierung des Renderers, optional Ordner leeren; `ToZip()` liefert ein `BuildedZipFile`
 - `BuildedZipFile`: ZIP-Export im Speicher (`EntryNames`, `ToArray()`, `Save(pfad)`, `Save(stream)`); Einträge mit relativen Pfaden und `/` als Trennzeichen
 - `Rendering/ILanguageRenderer`, `Rendering/TypeScriptRenderer`, `Rendering/PhpRenderer`, `Rendering/PythonRenderer`, `Rendering/RustRenderer`: sprachspezifische Ausgabe
-- `Generators/CommandProcessorSelector`: `AddCommandProcessor().Angular()` auf dem TypeScript-Generator; liefert `commandProcessor.ts`, `base.http.ts` und `config.ts` im Wurzelordner als `BuildFiLeType.CommandProcessor`; die Command-URL liest `AppConfig` zur Laufzeit aus einer Konfiguration des Konsumenten (`provideAppConfig(url)`, Standard `assets/config.json`)
+- `Generators/CommandProcessorSelector`: `AddCommandProcessor().Angular()` auf dem TypeScript-Generator; liefert `webCommandProcessor.ts`, `base.http.ts` und `config.ts` im Wurzelordner als `BuildFiLeType.CommandProcessor`; die Command-URL liest `AppConfig` zur Laufzeit aus einer Konfiguration des Konsumenten (`provideAppConfig(url)`, Standard `assets/config.json`)
 - `Rendering/ITypeNameResolver`, `Rendering/TypeScriptTypeNameResolver`, `Rendering/PhpTypeNameResolver`, `Rendering/PythonTypeNameResolver`, `Rendering/RustTypeNameResolver`: Typ-Mapping-Strategie
 - `Tools/TypeDependencyResolver`: rekursive Abhängigkeitsauflösung (Properties, Basisklasse, Interfaces; Methoden/Fields standardmäßig aus)
 - `Tools/TypeNameResolver`: C#-Typ → TypeScript-Name (von `TypeScriptTypeNameResolver` genutzt)

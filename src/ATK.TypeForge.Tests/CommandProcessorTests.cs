@@ -21,7 +21,7 @@ namespace ATK.TypeForge.Tests
                 .Build("test");
 
             Assert.Contains(result.BuildFiles, f =>
-                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("commandProcessor.ts"));
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("webCommandProcessor.ts"));
             Assert.Contains(result.BuildFiles, f =>
                 f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("base.http.ts"));
             Assert.Contains(result.BuildFiles, f =>
@@ -45,7 +45,7 @@ namespace ATK.TypeForge.Tests
                 .Build("test");
 
             string commandProcessor = result.BuildFiles
-                .Single(f => f.Path.EndsWith("commandProcessor.ts")).Content;
+                .Single(f => f.Path.EndsWith("webCommandProcessor.ts")).Content;
             Assert.Contains("import { IMyCommand } from './IMyCommand';", commandProcessor);
             Assert.Contains("async executeAsync<T>(command: IMyCommand<T>): Promise<T>", commandProcessor);
         }

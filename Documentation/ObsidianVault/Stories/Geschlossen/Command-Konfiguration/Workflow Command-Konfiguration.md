@@ -29,7 +29,7 @@ flowchart TD
     D --> E[JSON-Datei laden]
     E --> F[AppConfig.set]
     F --> G[AppConfig.setting.commandUrl]
-    G --> H[CommandProcessor.servicePath]
+    G --> H[WebCommandProcessor.servicePath]
     H --> I[HTTP-POST mit Command]
 ```
 
@@ -38,6 +38,6 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[AppConfig.set] --> B[commandUrl überschreiben]
-    B --> C[CommandProcessor liest neuen Wert]
+    B --> C[WebCommandProcessor liest neuen Wert]
     C --> D[HTTP-POST an neue URL]
 ```

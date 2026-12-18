@@ -122,14 +122,14 @@ var builtFiles = generator
 
 | Datei | Inhalt |
 |---|---|
-| `commandProcessor.ts` | `CommandProcessor` mit `execute`, `executeAsync`, `executeAsyncBackend`, `init`, `doDownload`, `b64toBlob` und `fileToBase64` |
+| `webCommandProcessor.ts` | `WebCommandProcessor` mit `execute`, `executeAsync`, `executeAsyncBackend`, `init`, `doDownload`, `b64toBlob` und `fileToBase64` |
 | `base.http.ts` | `BaseHttp` mit `header()`, `handleError()` und `extractData()` |
 | `config.ts` | `AppConfig` mit `AppSettings`, `set()`, `load(url)` und `provideAppConfig(url)` |
 
-- Der Name des Command-Interface in `commandProcessor.ts` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
+- Der Name des Command-Interface in `webCommandProcessor.ts` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`.
 - Die Command-URL wird zur Laufzeit aus einer Konfiguration gelesen, die der Konsument in Angular festlegt; der Generator entscheidet kein Environment. `provideAppConfig(url)` lädt die JSON-Datei beim App-Start (`provideAppInitializer`), Standard-URL ist `assets/config.json`.
 - Die Konfigurationsdatei enthält `{ "commandUrl": "..." }`; der Konsument kann den Wert auch direkt mit `AppConfig.set({ commandUrl: '...' })` setzen.
-- Der Konsument providet `provideAppConfig('assets/config.json')`, `BaseHttp`, `CommandProcessor` und `{ provide: Window, useValue: window }` in `app.config.ts`.
+- Der Konsument providet `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` und `{ provide: Window, useValue: window }` in `app.config.ts`.
 - `AddCommandProcessor()` wirft `NotSupportedException` bei Renderern ohne Command-Processor-Unterstützung (PHP, Python, Rust).
 
 #### Einrichtung in Angular
@@ -153,7 +153,7 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import {
   BaseHttp,
-  CommandProcessor,
+  WebCommandProcessor,
   provideAppConfig,
 } from './modules/shared/services/commands/ui';
 
@@ -165,7 +165,7 @@ export const appConfig: ApplicationConfig = {
     provideAppConfig('assets/config.json'),
     { provide: Window, useValue: window },
     BaseHttp,
-    CommandProcessor,
+    WebCommandProcessor,
   ],
 };
 ```
@@ -186,7 +186,7 @@ config.set({ commandUrl: 'https://api.example.com/commands/' });
 import { Component, inject, signal } from '@angular/core';
 import {
   ChangeUserRoleRequestCommand,
-  CommandProcessor,
+  WebCommandProcessor,
   UserRole,
 } from './modules/shared/services/commands/ui';
 
@@ -200,7 +200,7 @@ import {
   `,
 })
 export class UserRoleComponent {
-  private readonly commandProcessor = inject(CommandProcessor);
+  private readonly commandProcessor = inject(WebCommandProcessor);
 
   readonly error = signal<string | null>(null);
 
@@ -464,7 +464,7 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/Enumerations/` - Enum-Generierung
 - `TypeScript/SeparatedFiles/TypeScriptImports/` - Import-Statements
 - `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
-- `TypeScript/CommandProcessor/Angular/` - Angular Command Processor (`commandProcessor.ts`, `base.http.ts`, `config.ts`)
+- `TypeScript/CommandProcessor/Angular/` - Angular Command Processor (`webCommandProcessor.ts`, `base.http.ts`, `config.ts`)
 - `Php/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
 - `Php/SeparatedFiles/Commands/` - Command-Generierung
 - `Php/SeparatedFiles/CommandInterface/` - Command-Interface

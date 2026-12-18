@@ -36,8 +36,8 @@
             <LastGenOutput>TypeScriptImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
-        <None Update="Templates\TypeScript\CommandProcessor\Angular\CommandProcessor.tt">
-            <LastGenOutput>CommandProcessor.cs</LastGenOutput>
+        <None Update="Templates\TypeScript\CommandProcessor\Angular\WebCommandProcessor.tt">
+            <LastGenOutput>WebCommandProcessor.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
         <None Update="Templates\TypeScript\CommandProcessor\Angular\BaseHttp.tt">
@@ -176,10 +176,10 @@
             <AutoGen>True</AutoGen>
             <DependentUpon>TypeScriptImports.tt</DependentUpon>
         </Compile>
-        <Compile Update="Templates\TypeScript\CommandProcessor\Angular\CommandProcessor.cs">
+        <Compile Update="Templates\TypeScript\CommandProcessor\Angular\WebCommandProcessor.cs">
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
-            <DependentUpon>CommandProcessor.tt</DependentUpon>
+            <DependentUpon>WebCommandProcessor.tt</DependentUpon>
         </Compile>
         <Compile Update="Templates\TypeScript\CommandProcessor\Angular\BaseHttp.cs">
             <DesignTime>True</DesignTime>

@@ -12,7 +12,7 @@ import { AppConfig } from './config';
 import { <#= this.RequestCommandInterfaceName #> } from './<#= this.RequestCommandInterfaceName #>';
 
 @Injectable()
-export class CommandProcessor extends BaseHttp {
+export class WebCommandProcessor extends BaseHttp {
   private http = inject(HttpClient);
   private config = inject(AppConfig);
   private window = inject(Window);

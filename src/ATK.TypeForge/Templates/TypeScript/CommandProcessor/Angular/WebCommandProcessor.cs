@@ -13,12 +13,12 @@ namespace ATK.TypeForge.Templates.TypeScript.CommandProcessor.Angular {
     using System;
     
     
-    public partial class CommandProcessor : CommandProcessorBase {
+    public partial class WebCommandProcessor : WebCommandProcessorBase {
         
         public virtual string TransformText() {
             this.GenerationEnvironment = null;
             
-            #line 5 "CommandProcessor.tt"
+            #line 5 "WebCommandProcessor.tt"
             this.Write(@"// Delivered by ATK.TypeForge. Changes are overwritten when the types are regenerated.
 import { Injectable, inject } from '@angular/core';
 import { HttpBackend, HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
@@ -31,29 +31,29 @@ import { ");
             #line default
             #line hidden
             
-            #line 12 "CommandProcessor.tt"
+            #line 12 "WebCommandProcessor.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( this.RequestCommandInterfaceName ));
             
             #line default
             #line hidden
             
-            #line 12 "CommandProcessor.tt"
+            #line 12 "WebCommandProcessor.tt"
             this.Write(" } from \'./");
             
             #line default
             #line hidden
             
-            #line 12 "CommandProcessor.tt"
+            #line 12 "WebCommandProcessor.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( this.RequestCommandInterfaceName ));
             
             #line default
             #line hidden
             
-            #line 12 "CommandProcessor.tt"
+            #line 12 "WebCommandProcessor.tt"
             this.Write(@"';
 
 @Injectable()
-export class CommandProcessor extends BaseHttp {
+export class WebCommandProcessor extends BaseHttp {
   private http = inject(HttpClient);
   private config = inject(AppConfig);
   private window = inject(Window);
@@ -72,13 +72,13 @@ export class CommandProcessor extends BaseHttp {
             #line default
             #line hidden
             
-            #line 29 "CommandProcessor.tt"
+            #line 29 "WebCommandProcessor.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( this.RequestCommandInterfaceName ));
             
             #line default
             #line hidden
             
-            #line 29 "CommandProcessor.tt"
+            #line 29 "WebCommandProcessor.tt"
             this.Write(@"<T>): Promise<T> {
     const observable: Observable<T> = this.http
       .post<T>(this.servicePath, JSON.stringify(command), super.header())
@@ -93,13 +93,13 @@ export class CommandProcessor extends BaseHttp {
             #line default
             #line hidden
             
-            #line 38 "CommandProcessor.tt"
+            #line 38 "WebCommandProcessor.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( this.RequestCommandInterfaceName ));
             
             #line default
             #line hidden
             
-            #line 38 "CommandProcessor.tt"
+            #line 38 "WebCommandProcessor.tt"
             this.Write(@"<TResult>): Observable<TResult> {
     return this.http
       .post<TResult>(this.servicePath, JSON.stringify(command), super.header())
@@ -121,13 +121,13 @@ export class CommandProcessor extends BaseHttp {
             #line default
             #line hidden
             
-            #line 54 "CommandProcessor.tt"
+            #line 54 "WebCommandProcessor.tt"
             this.Write(this.ToStringHelper.ToStringWithCulture( this.RequestCommandInterfaceName ));
             
             #line default
             #line hidden
             
-            #line 54 "CommandProcessor.tt"
+            #line 54 "WebCommandProcessor.tt"
             this.Write("<T>, token: any): Promise<T> {\r\n    let httpClient = new HttpClient(this.handler)" +
                     ";\r\n    let myHeaders = super.header();\r\n    myHeaders.headers = myHeaders.header" +
                     "s.append(token.authHeader, token.refreshToken);\r\n    const observable: Observabl" +
@@ -177,7 +177,7 @@ export class CommandProcessor extends BaseHttp {
         }
     }
     
-    public class CommandProcessorBase {
+    public class WebCommandProcessorBase {
         
         private global::System.Text.StringBuilder builder;
         

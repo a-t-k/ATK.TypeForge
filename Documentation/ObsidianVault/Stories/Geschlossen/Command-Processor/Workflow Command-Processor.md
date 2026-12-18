@@ -40,7 +40,7 @@ flowchart TD
 flowchart TD
     A[app.config.ts] --> B[AppConfig providen]
     A --> C[BaseHttp providen]
-    A --> D[CommandProcessor providen]
+    A --> D[WebCommandProcessor providen]
     A --> E[Window providen]
     B --> F[Laufzeit-Konfiguration mit commandUrl]
     D --> G[execute oder executeAsync]
@@ -56,8 +56,8 @@ flowchart TD
     A[Zielordner] --> B[ICommand.ts]
     A --> C[api.ts]
     A --> D[index.ts]
-    A --> E[commandProcessor.ts]
+    A --> E[webCommandProcessor.ts]
     A --> F[base.http.ts]
     A --> G[config.ts]
-    D --> H[exportiert api, commandProcessor, base.http, config]
+    D --> H[exportiert api, webCommandProcessor, base.http, config]
 ```

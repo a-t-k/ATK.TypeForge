@@ -32,7 +32,7 @@ Die Pipeline ist sprachneutral, die Ausgabe steuert ein Renderer:
 - `Templates/Php/**` — T4-Templates mit `interface`, `enum X: int`, `class`, `use`, `extends`, `implements`, PHPDoc
 - `Templates/Python/**` — T4-Templates mit `class X(Protocol)`, `class X(IntEnum)`, `@dataclass(slots=True, kw_only=True)`, `from .X import X`, Docstring
 - `Templates/Rust/**` — T4-Templates mit `pub trait X<T>`, `pub enum X`, `pub struct X`, `#[derive(Debug, Clone, Serialize, Deserialize)]`, `#[serde(rename_all = "camelCase")]`, `use crate::...`, `///`-Kommentar
-- `Templates/TypeScript/CommandProcessor/Angular/**` — T4-Templates für `commandProcessor.ts`, `base.http.ts` und `config.ts`
+- `Templates/TypeScript/CommandProcessor/Angular/**` — T4-Templates für `webCommandProcessor.ts`, `base.http.ts` und `config.ts`
 - `Tools/TypeNameResolver` — Mapping C# → TS (`number`, `string`, `boolean`, `any`, `T[]`, `{ [key: K]: V }`)
 - `Rendering/TypeScriptRenderer`, `Rendering/TypeScriptTypeNameResolver`
 - `Rendering/PhpRenderer`, `Rendering/PhpTypeNameResolver`

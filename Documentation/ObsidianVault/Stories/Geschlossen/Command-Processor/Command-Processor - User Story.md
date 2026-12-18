@@ -32,7 +32,7 @@ Die Auslieferung ist optional. Ohne Aufruf von `AddCommandProcessor()` bleibt di
 4. Der Generator erzeugt die Typdateien wie gewohnt und ergänzt die Dateien des Command Processors im Wurzelordner.
 5. Die Wurzel-`index.ts` exportiert die Dateien des Command Processors mit.
 6. Der Aufrufer schreibt die Dateien in den Zielordner.
-7. Der Konsument providet `provideAppConfig(url)`, `BaseHttp`, `CommandProcessor` und `{ provide: Window, useValue: window }` in `app.config.ts` und legt die Command-URL in seiner Laufzeit-Konfiguration fest.
+7. Der Konsument providet `provideAppConfig(url)`, `BaseHttp`, `WebCommandProcessor` und `{ provide: Window, useValue: window }` in `app.config.ts` und legt die Command-URL in seiner Laufzeit-Konfiguration fest.
 
 ## 4. Akzeptanzkriterien
 
@@ -40,15 +40,15 @@ Die Auslieferung ist optional. Ohne Aufruf von `AddCommandProcessor()` bleibt di
 |---|---|
 | AK-1 | Der Aufruf erfolgt über `AddCommandProcessor()` auf dem Generator im Modus [[Glossar - Ubiquitous Language#SeparatedFiles|SeparatedFiles]]. |
 | AK-2 | Die Auswahl des Frameworks erfolgt über `AddCommandProcessor().Angular()`. |
-| AK-3 | `AddCommandProcessor().Angular()` liefert die Dateien `commandProcessor.ts`, `base.http.ts` und `config.ts` im [[Glossar - Ubiquitous Language#Zielordner|Zielordner]] auf der Wurzelebene. |
+| AK-3 | `AddCommandProcessor().Angular()` liefert die Dateien `webCommandProcessor.ts`, `base.http.ts` und `config.ts` im [[Glossar - Ubiquitous Language#Zielordner|Zielordner]] auf der Wurzelebene. |
 | AK-4 | Die Dateien des Command Processors entstehen als `BuildFile` mit `BuildFiLeType.CommandProcessor`. |
-| AK-5 | `commandProcessor.ts` enthält die Klasse `CommandProcessor` mit `execute`, `executeAsync`, `executeAsyncBackend`, `init`, `doDownload`, `b64toBlob` und `fileToBase64`. |
-| AK-6 | `commandProcessor.ts` importiert das [[Glossar - Ubiquitous Language#Command-Interface|Command-Interface]] aus `./<Name>`, `BaseHttp` aus `./base.http` und `AppConfig` aus `./config`. |
-| AK-7 | Der Name des Command-Interface in `commandProcessor.ts` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`. |
+| AK-5 | `webCommandProcessor.ts` enthält die Klasse `WebCommandProcessor` mit `execute`, `executeAsync`, `executeAsyncBackend`, `init`, `doDownload`, `b64toBlob` und `fileToBase64`. |
+| AK-6 | `webCommandProcessor.ts` importiert das [[Glossar - Ubiquitous Language#Command-Interface|Command-Interface]] aus `./<Name>`, `BaseHttp` aus `./base.http` und `AppConfig` aus `./config`. |
+| AK-7 | Der Name des Command-Interface in `webCommandProcessor.ts` folgt `SetRequestCommandInterfaceNameForGeneratedCommands`. |
 | AK-8 | `base.http.ts` enthält die Klasse `BaseHttp` mit `header()`, `handleError()` und `extractData()`. |
 | AK-9 | `config.ts` enthält die Klasse `AppConfig` mit `AppSettings`, `set()`, `load(url)` und `provideAppConfig(url)`; die Command-URL wird zur Laufzeit aus einer Konfiguration gelesen, die der Konsument in Angular festlegt. |
 | AK-10 | `provideAppConfig(url)` lädt die JSON-Datei beim App-Start über `provideAppInitializer`; ohne Angabe lautet die URL `assets/config.json`. Die Konfigurationsdatei enthält `{ "commandUrl": "..." }`. |
-| AK-11 | Die Wurzel-`index.ts` exportiert `commandProcessor`, `base.http` und `config` mit `export * from "./<name>";`. |
+| AK-11 | Die Wurzel-`index.ts` exportiert `webCommandProcessor`, `base.http` und `config` mit `export * from "./<name>";`. |
 | AK-12 | Die `api.ts` im Wurzelordner exportiert die Dateien des Command Processors nicht. |
 | AK-13 | Ohne Aufruf von `AddCommandProcessor()` entstehen keine Dateien des Command Processors. |
 | AK-14 | `AddCommandProcessor()` wirft `NotSupportedException` bei Renderern ohne Command-Processor-Unterstützung (PHP, Python, Rust). |

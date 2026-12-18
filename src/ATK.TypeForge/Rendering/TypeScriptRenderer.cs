@@ -110,8 +110,8 @@ namespace ATK.TypeForge.Rendering
             [
                 new CommandProcessorFile
                 {
-                    FileName = "commandProcessor.ts",
-                    Content = new CommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                    FileName = "webCommandProcessor.ts",
+                    Content = new WebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
                         .TransformText()
                 },
                 new CommandProcessorFile
