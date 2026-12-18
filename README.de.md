@@ -1,17 +1,17 @@
 # ATK.TypeForge - Technische Dokumentation
 
-Code-Generator zur automatischen Generierung von TypeScript- und PHP-Typen aus C#-Typen mittels .NET Reflection.
+Code-Generator zur automatischen Generierung von TypeScript-, PHP- und Python-Typen aus C#-Typen mittels .NET Reflection.
 
 ## Features
 
-- **Zwei Zielsprachen:** TypeScript und PHP aus denselben C#-Typen
+- **Drei Zielsprachen:** TypeScript, PHP und Python aus denselben C#-Typen
 - **Zwei Generierungsmodi:** eine Datei je Typ (`SeparatedFiles`) oder alles in einer Datei (`OneFile`)
 - **Reflection statt Quelltextanalyse:** die C#-Typen müssen nur geladen sein
 - **Automatische Abhängigkeitsauflösung:** Properties, Basisklassen und Interfaces werden rekursiv ergänzt
 - **Commands und DTOs:** Command-Erkennung über ein Filter-Interface, Rückgabetyp aus dem Command-Interface
 - **Typ-Mapping:** Generika, Sammlungen, `Dictionary`, `Nullable`, Datums- und Zeittypen, Enums, Structs und Records
-- **Dokumentation:** XML-Doku wird als Kommentar (TypeScript) oder PHPDoc (PHP) übernommen
-- **Folder-Export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP
+- **Dokumentation:** XML-Doku wird als Kommentar (TypeScript), PHPDoc (PHP) oder Docstring (Python) übernommen
+- **Folder-Export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP, `__init__.py` in Python
 - **ZIP-Export:** das Ergebnis als ZIP-Datei im Speicher, als Byte-Array, Stream oder Datei
 - **Namenskollisionen:** automatisch mit Suffix aufgelöst
 - **Erweiterbar:** neue Zielsprache über `ILanguageRenderer` und `ITypeNameResolver`
@@ -20,6 +20,8 @@ Code-Generator zur automatischen Generierung von TypeScript- und PHP-Typen aus C
 
 - **.NET 10.0**
 - **System.CodeDom 10.0.1**
+- Für PHP-Ausgabe: PHP 8.4 oder neuer
+- Für Python-Ausgabe: Python 3.10 oder neuer
 
 ## Einstiegspunkt
 
@@ -29,13 +31,15 @@ using ATK.TypeForge;
 var generator = new Generator();
 var tsGenerator = generator.TypeScript;
 var phpGenerator = generator.Php;
+var pythonGenerator = generator.Python;
 ```
 
 Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 - `Generator.TypeScript` → liefert einen `IGenerator` (`TypeScriptGenerator`)
 - `Generator.Php` → liefert einen `IGenerator` (`PhpGenerator`)
+- `Generator.Python` → liefert einen `IGenerator` (`PythonGenerator`)
 - `IGenerator` stellt `OneFile()` und `SeparatedFiles()` bereit
-- Die sprachspezifische Ausgabe steuert ein `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`)
+- Die sprachspezifische Ausgabe steuert ein `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`, `PythonRenderer`)
 
 ## Generierungsmodi
 
@@ -59,15 +63,18 @@ Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 | **IGenerator** | Sprachneutraler Einstieg mit `OneFile()` und `SeparatedFiles()` |
 | **TypeScriptGenerator** | Implementiert `IGenerator` für TypeScript |
 | **PhpGenerator** | Implementiert `IGenerator` für PHP |
+| **PythonGenerator** | Implementiert `IGenerator` für Python |
 | **ILanguageRenderer** | Sprachspezifische Ausgabe (Templates, Dateinamen, Typ-Mapping) |
 | **TypeScriptRenderer** | Implementiert `ILanguageRenderer` für TypeScript |
 | **PhpRenderer** | Implementiert `ILanguageRenderer` für PHP |
+| **PythonRenderer** | Implementiert `ILanguageRenderer` für Python |
 | **SeparatedFilesGenerator** | Generiert separate Dateien pro Typ |
 | **OneFileGenerator** | Generiert alle Typen in eine Datei |
 | **TypeDependencyResolver** | Löst Typ-Abhängigkeiten rekursiv auf |
 | **ITypeNameResolver** | Konvertiert C#-Namen in Namen der Zielsprache |
 | **TypeScriptTypeNameResolver** | Implementiert `ITypeNameResolver` für TypeScript |
 | **PhpTypeNameResolver** | Implementiert `ITypeNameResolver` für PHP |
+| **PythonTypeNameResolver** | Implementiert `ITypeNameResolver` für Python |
 | **GeneratorType** | Repräsentiert einen C#-Typ mit Metadaten |
 | **GeneratorMember** | Repräsentiert ein Property/Field eines Typs |
 
@@ -158,6 +165,77 @@ class ChangeUserRoleRequestCommand implements ICommand, \JsonSerializable
 }
 ```
 
+### Python
+
+Python 3.10 oder neuer wird vorausgesetzt, weil die Typen als `dataclass` mit `slots=True` und Union-Typen in der Schreibweise `T | None` erzeugt werden.
+
+| C# | Python |
+|---|---|
+| `int`, `long`, `short`, `byte` | `int` |
+| `decimal`, `float`, `double` | `float` |
+| `bool` | `bool` |
+| `string`, `char`, `Guid`, `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset` | `str` |
+| `object` | `Any` |
+| `Nullable<T>`, `T?` | `T \| None` |
+| `List<T>`, `IEnumerable<T>`, `T[]` | `list[T]` |
+| `Dictionary<K, V>` | `dict[K, V]` |
+| `Enum` | `class X(IntEnum)` |
+| Generischer Typ `X<T>` | `X[T]` mit `T = TypeVar("T")` |
+| Command-Interface | `class ICommand(Protocol[T])` |
+| Command | `@dataclass(slots=True, kw_only=True)` mit `class X(ICommand)` |
+
+- Der C#-Namensraum wird 1:1 in Kleinschreibung als Paketpfad übernommen: `ATK.TypeForge.Sample.Contracts` → `atk/typeforge/sample/contracts`.
+- Jede Datei beginnt mit dem Warnhinweis und `from __future__ import annotations`; die Dateien werden ohne BOM geschrieben.
+- Im Modus SeparatedFiles erhält jeder Ordner eine `__init__.py` mit Re-Exports und der Zielordner eine `__init__.py` als Index.
+- Im Modus OneFile nutzen alle Typen den globalen Namensraum.
+- Jeder Command enthält `type: str = "<Namensraum>.<Typ>, <Assembly>"` und `to_dict()`; `to_dict()` liefert `$type` als erstes Feld, damit das Command bei der Kommunikation wieder in C# deserialisiert werden kann.
+
+Beispiel eines generierten Commands:
+
+```python
+"""
+Auto-generated from C# code
+Generated by: ATK.TypeForge
+
+This file is automatically generated and should not be edited manually.
+Changes should be made to the C# source code and the Python re-generated.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from enum import IntEnum
+from typing import Any, Generic, Protocol, TypeVar
+
+from .UserRole import UserRole
+from .....ICommand import ICommand
+
+# implements ICommand[bool]
+@dataclass(slots=True, kw_only=True)
+class ChangeUserRoleRequestCommand(ICommand):
+    """
+    Changes the role of a user.
+    """
+    type: str = "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample"
+    user_id: str | None = None
+    new_role: UserRole | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data.pop("type", None)
+        return {"$type": self.type} | data
+```
+
+`json.dumps(command.to_dict())` liefert `$type` als erstes Feld:
+
+```json
+{
+    "$type": "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample",
+    "user_id": "u1",
+    "new_role": 1
+}
+```
+
 T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
 - `TypeScript/SeparatedFiles/Commands/` - Command-Generierung
@@ -171,6 +249,12 @@ T4 Text Templates in `Templates/`:
 - `Php/SeparatedFiles/Enumerations/` - Enum-Generierung
 - `Php/SeparatedFiles/PhpImports/` - `use`-Statements
 - `Php/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
+- `Python/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
+- `Python/SeparatedFiles/Commands/` - Command-Generierung
+- `Python/SeparatedFiles/CommandInterface/` - Command-Interface
+- `Python/SeparatedFiles/Enumerations/` - Enum-Generierung
+- `Python/SeparatedFiles/PythonImports/` - Import-Statements
+- `Python/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
 
 ## API
 
@@ -240,6 +324,30 @@ builtFiles.Save(clearDestinationFolder: true);
 ```
 
 Im Zielordner entstehen `autoload.php`, `ICommand.php` und je Namensraum ein Ordner mit den Typdateien und einer `index.php`.
+
+### Python
+
+```csharp
+using ATK.TypeForge;
+
+var generator = new Generator();
+
+var builtFiles = generator
+    .Python
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+
+builtFiles.Save(clearDestinationFolder: true);
+```
+
+Im Zielordner entstehen `__init__.py`, `ICommand.py` und je Namensraum ein Ordner mit den Typdateien und einer `__init__.py`.
 
 ### ZIP-Export
 
@@ -383,7 +491,7 @@ dotnet test
    ↓
 4. Metadata Generation: Erstelle Typ-Definitionen
    ↓
-5. Rendering: Generiere Code der Zielsprache (.ts oder .php)
+5. Rendering: Generiere Code der Zielsprache (.ts, .php oder .py)
    ↓
 6. File Building: Erstelle BuildFile Objekte
    ↓
@@ -398,6 +506,7 @@ dotnet test
 - .NET 10.0
 - C# 13.0
 - Für die PHP-Ausgabe: PHP 8.4 oder neuer
+- Für die Python-Ausgabe: Python 3.10 oder neuer
 
 ### NuGet Package
 ```bash
@@ -450,7 +559,7 @@ ATK.TypeForge/
 │  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer, PhpRenderer
 │  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/, Php/)
 │  │  └─ Tools/               # TypeFileGenerator, TypeResolver, etc.
-│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript und PHP aus C#
+│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript, PHP und Python aus C#
 │  └─ ATK.TypeForge.Tests/
 │     └─ ...                  # Unit & Integration Tests
 └─ README.md                  # Diese Datei
@@ -465,7 +574,7 @@ dotnet test TypeForge.sln
 ```
 
 Tests überprüfen:
-- ✓ Korrekte TypeScript- und PHP-Generierung
+- ✓ Korrekte TypeScript-, PHP- und Python-Generierung
 - ✓ Dependency Resolution
 - ✓ Datei-Strukturen (Separated vs OneFile)
 - ✓ Spezielle Typen (Enums, Interfaces, etc.)
@@ -493,7 +602,7 @@ Häufige Änderungen? Generator spart Stunden jede Woche.
 ### "Aber wir nutzen Swagger/OpenAPI?"
 **Unterschied:** 
 - Swagger dokumentiert HTTP-Schnittstellen (was du schicken kannst)
-- Dieser Generator generiert exakte TypeScript- und PHP-Typen (wie die Struktur aussieht)
+- Dieser Generator generiert exakte TypeScript-, PHP- und Python-Typen (wie die Struktur aussieht)
 
 Beide können zusammen verwendet werden!
 

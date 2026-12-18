@@ -40,6 +40,9 @@ namespace ATK.TypeForge.Rendering
             return $"namespace {ns.Replace('.', '\\')};\n\n";
         }
 
+        public string RenderNamespacePath(string namespaceName) =>
+            namespaceName?.Replace('.', '/') ?? string.Empty;
+
         public string RenderCommandInterface(string interfaceName) =>
             new CommandInterface { RequestCommandInterfaceName = interfaceName }.TransformText().Trim();
 
@@ -121,7 +124,7 @@ namespace ATK.TypeForge.Rendering
             return this.RenderFileHeader() + this.RenderWarning() + string.Join("\n", requires) + "\n";
         }
 
-        public string RenderIndex(IEnumerable<string> folderPaths)
+        public string RenderIndex(IEnumerable<string> folderPaths, IEnumerable<FileMetadata> rootFiles)
         {
             var requires = new List<string>();
             foreach (string folderPath in folderPaths)

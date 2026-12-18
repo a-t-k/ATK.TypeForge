@@ -30,6 +30,9 @@ namespace ATK.TypeForge.Rendering
 
         public string RenderNamespace(GeneratorType type) => string.Empty;
 
+        public string RenderNamespacePath(string namespaceName) =>
+            namespaceName?.Replace('.', '/') ?? string.Empty;
+
         public string RenderCommandInterface(string interfaceName) =>
             new CommandInterface { RequestCommandInterfaceName = interfaceName }.TransformText().Trim();
 
@@ -67,7 +70,7 @@ namespace ATK.TypeForge.Rendering
             return string.Join("\n", exports);
         }
 
-        public string RenderIndex(IEnumerable<string> folderPaths)
+        public string RenderIndex(IEnumerable<string> folderPaths, IEnumerable<FileMetadata> rootFiles)
         {
             var exports = new List<string>();
             foreach (string folderPath in folderPaths)

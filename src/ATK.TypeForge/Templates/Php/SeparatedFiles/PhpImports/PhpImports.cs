@@ -49,7 +49,7 @@ namespace ATK.TypeForge.Templates.Php.SeparatedFiles.PhpImports {
             #line hidden
             
             #line 9 "PhpImports.tt"
-            this.Write(this.ToStringHelper.ToStringWithCulture( string.IsNullOrWhiteSpace(dependency.Namespace) ? dependency.Name : dependency.Namespace + "\\" + dependency.Name ));
+            this.Write(this.ToStringHelper.ToStringWithCulture( string.IsNullOrWhiteSpace(dependency.Namespace) ? dependency.Name : dependency.Namespace.Replace(".", "\\") + "\\" + dependency.Name ));
             
             #line default
             #line hidden

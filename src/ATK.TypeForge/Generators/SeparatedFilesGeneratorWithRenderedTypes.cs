@@ -29,13 +29,19 @@ namespace ATK.TypeForge.Generators
             foreach (var group in groups)
             {
                 string directoryPath = group.Key;
-                string folderExportPath = Path.Combine(directoryPath,
-                    this.renderer.FolderExportFileName + this.renderer.FileExtension);
-                string folderExportContent = this.renderer.RenderFolderExport(group.ToList());
-                buildFiles.Add(new BuildFile
+                bool isRootGroup = string.IsNullOrWhiteSpace(group.First().FilePath);
+                bool folderExportIsIndex = this.renderer.FolderExportFileName == this.renderer.IndexFileName;
+                if (!(isRootGroup && folderExportIsIndex))
                 {
-                    BuildFiLeType = BuildFiLeType.FolderExportFile, Path = folderExportPath, Content = folderExportContent
-                });
+                    string folderExportPath = Path.Combine(directoryPath,
+                        this.renderer.FolderExportFileName + this.renderer.FileExtension);
+                    string folderExportContent = this.renderer.RenderFolderExport(group.ToList());
+                    buildFiles.Add(new BuildFile
+                    {
+                        BuildFiLeType = BuildFiLeType.FolderExportFile, Path = folderExportPath,
+                        Content = folderExportContent
+                    });
+                }
                 foreach (var fileMetadataFromGroup in group)
                 {
                     buildFiles.Add(new BuildFile
@@ -47,7 +53,10 @@ namespace ATK.TypeForge.Generators
                 }
             }
 
-            string indexContent = this.renderer.RenderIndex(groups.Select(g => g.First().FilePath));
+            var rootFiles = this.fileMetadata
+                .Where(f => string.IsNullOrWhiteSpace(f.FilePath))
+                .ToList();
+            string indexContent = this.renderer.RenderIndex(groups.Select(g => g.First().FilePath), rootFiles);
             buildFiles.Add(new BuildFile
             {
                 BuildFiLeType = BuildFiLeType.IndexFile,

@@ -56,11 +56,11 @@ stand: 2026-12-18
 
 - [x] User Story `Python-Generierung` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
 - [x] Glossar um Python-Bezüge ergänzt — erledigt 2026-12-18
-- [ ] `PythonTypeNameResolver` anlegen
-- [ ] Python-T4-Templates unter `Templates/Python/SeparatedFiles/**` anlegen und mit `t4` umwandeln
-- [ ] `PythonRenderer` implementieren
-- [ ] `PythonGenerator` implementieren und `Generator.Python` ergänzen
-- [ ] Tests (`PythonTypeNameResolverTests`, `PythonGeneratorTests`, `PythonGenerationTests`)
-- [ ] Generierte Dateien mit `python -m py_compile` und Import prüfen
-- [ ] README.md und README.de.md um Python ergänzen
-- [ ] Fortschritt in `03 Aktueller Stand/Python-Umsetzung.md` festhalten
+- [x] `PythonTypeNameResolver` anlegen — erledigt 2026-12-18
+- [x] Python-T4-Templates unter `Templates/Python/SeparatedFiles/**` anlegen und mit `t4` umwandeln — erledigt 2026-12-18
+- [x] `PythonRenderer` implementieren — erledigt 2026-12-18
+- [x] `PythonGenerator` implementieren und `Generator.Python` ergänzen — erledigt 2026-12-18
+- [x] Tests (`PythonTypeNameResolverTests`, `PythonGeneratorTests`, `PythonGenerationTests`) — erledigt 2026-12-18
+- [x] Generierte Dateien mit `python -m py_compile` und Import prüfen — erledigt 2026-12-18
+- [x] README.md und README.de.md um Python ergänzen — erledigt 2026-12-18
+- [x] Fortschritt in `03 Aktueller Stand/Python-Umsetzung.md` festhalten — erledigt 2026-12-18

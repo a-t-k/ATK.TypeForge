@@ -1,17 +1,17 @@
 # ATK.TypeForge - Technical Documentation
 
-Code generator for automatic generation of TypeScript and PHP types from C# types using .NET Reflection.
+Code generator for automatic generation of TypeScript, PHP and Python types from C# types using .NET Reflection.
 
 ## Features
 
-- **Two target languages:** TypeScript and PHP from the same C# types
+- **Three target languages:** TypeScript, PHP and Python from the same C# types
 - **Two generation modes:** one file per type (`SeparatedFiles`) or everything in one file (`OneFile`)
 - **Reflection instead of source analysis:** the C# types only need to be loaded
 - **Automatic dependency resolution:** properties, base classes and interfaces are added recursively
 - **Commands and DTOs:** command detection via a filter interface, return type from the command interface
 - **Type mapping:** generics, collections, `Dictionary`, `Nullable`, date and time types, enums, structs and records
-- **Documentation:** XML docs are carried over as comments (TypeScript) or PHPDoc (PHP)
-- **Folder export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP
+- **Documentation:** XML docs are carried over as comments (TypeScript), PHPDoc (PHP) or docstrings (Python)
+- **Folder export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP, `__init__.py` in Python
 - **ZIP export:** the result as a ZIP file in memory, as byte array, stream or file
 - **Name collisions:** resolved automatically with a suffix
 - **Extensible:** new target language via `ILanguageRenderer` and `ITypeNameResolver`
@@ -20,6 +20,8 @@ Code generator for automatic generation of TypeScript and PHP types from C# type
 
 - **.NET 10.0**
 - **System.CodeDom 10.0.1**
+- For PHP output: PHP 8.4 or newer
+- For Python output: Python 3.10 or newer
 
 ## Entry Point
 
@@ -29,13 +31,15 @@ using ATK.TypeForge;
 var generator = new Generator();
 var tsGenerator = generator.TypeScript;
 var phpGenerator = generator.Php;
+var pythonGenerator = generator.Python;
 ```
 
 The class **`Generator`** is the central entry point:
 - `Generator.TypeScript` → returns an `IGenerator` (`TypeScriptGenerator`)
 - `Generator.Php` → returns an `IGenerator` (`PhpGenerator`)
+- `Generator.Python` → returns an `IGenerator` (`PythonGenerator`)
 - `IGenerator` provides `OneFile()` and `SeparatedFiles()`
-- Language-specific output is controlled by an `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`)
+- Language-specific output is controlled by an `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`, `PythonRenderer`)
 
 ## Generation Modes
 
@@ -59,15 +63,18 @@ The class **`Generator`** is the central entry point:
 | **IGenerator** | Language-neutral entry with `OneFile()` and `SeparatedFiles()` |
 | **TypeScriptGenerator** | Implements `IGenerator` for TypeScript |
 | **PhpGenerator** | Implements `IGenerator` for PHP |
+| **PythonGenerator** | Implements `IGenerator` for Python |
 | **ILanguageRenderer** | Language-specific output (templates, file names, type mapping) |
 | **TypeScriptRenderer** | Implements `ILanguageRenderer` for TypeScript |
 | **PhpRenderer** | Implements `ILanguageRenderer` for PHP |
+| **PythonRenderer** | Implements `ILanguageRenderer` for Python |
 | **SeparatedFilesGenerator** | Generates separate files per type |
 | **OneFileGenerator** | Generates all types into one file |
 | **TypeDependencyResolver** | Recursively resolves type dependencies |
 | **ITypeNameResolver** | Converts C# names to target language names |
 | **TypeScriptTypeNameResolver** | Implements `ITypeNameResolver` for TypeScript |
 | **PhpTypeNameResolver** | Implements `ITypeNameResolver` for PHP |
+| **PythonTypeNameResolver** | Implements `ITypeNameResolver` for Python |
 | **GeneratorType** | Represents a C# type with metadata |
 | **GeneratorMember** | Represents a property/field of a type |
 
@@ -158,6 +165,77 @@ class ChangeUserRoleRequestCommand implements ICommand, \JsonSerializable
 }
 ```
 
+### Python
+
+Python 3.10 or newer is required because the types are generated as `dataclass` with `slots=True` and union types in the `T | None` notation.
+
+| C# | Python |
+|---|---|
+| `int`, `long`, `short`, `byte` | `int` |
+| `decimal`, `float`, `double` | `float` |
+| `bool` | `bool` |
+| `string`, `char`, `Guid`, `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset` | `str` |
+| `object` | `Any` |
+| `Nullable<T>`, `T?` | `T \| None` |
+| `List<T>`, `IEnumerable<T>`, `T[]` | `list[T]` |
+| `Dictionary<K, V>` | `dict[K, V]` |
+| `Enum` | `class X(IntEnum)` |
+| Generic type `X<T>` | `X[T]` with `T = TypeVar("T")` |
+| Command interface | `class ICommand(Protocol[T])` |
+| Command | `@dataclass(slots=True, kw_only=True)` with `class X(ICommand)` |
+
+- The C# namespace is mapped 1:1 in lowercase as package path: `ATK.TypeForge.Sample.Contracts` → `atk/typeforge/sample/contracts`.
+- Every file starts with the warning and `from __future__ import annotations`; files are written without BOM.
+- In SeparatedFiles mode each folder gets an `__init__.py` with re-exports and the target folder gets an `__init__.py` as index.
+- In OneFile mode all types use the global namespace.
+- Every command contains `type: str = "<namespace>.<type>, <assembly>"` and `to_dict()`; `to_dict()` returns `$type` as the first field so the command can be deserialized back into C# during communication.
+
+Example of a generated command:
+
+```python
+"""
+Auto-generated from C# code
+Generated by: ATK.TypeForge
+
+This file is automatically generated and should not be edited manually.
+Changes should be made to the C# source code and the Python re-generated.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from enum import IntEnum
+from typing import Any, Generic, Protocol, TypeVar
+
+from .UserRole import UserRole
+from .....ICommand import ICommand
+
+# implements ICommand[bool]
+@dataclass(slots=True, kw_only=True)
+class ChangeUserRoleRequestCommand(ICommand):
+    """
+    Changes the role of a user.
+    """
+    type: str = "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample"
+    user_id: str | None = None
+    new_role: UserRole | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data.pop("type", None)
+        return {"$type": self.type} | data
+```
+
+`json.dumps(command.to_dict())` returns `$type` as the first field:
+
+```json
+{
+    "$type": "ATK.TypeForge.Sample.Contracts.ChangeUserRoleRequestCommand, ATK.TypeForge.Sample",
+    "user_id": "u1",
+    "new_role": 1
+}
+```
+
 ## Template Engine
 
 T4 Text Templates in `Templates/`:
@@ -173,6 +251,12 @@ T4 Text Templates in `Templates/`:
 - `Php/SeparatedFiles/Enumerations/` - Enum generation
 - `Php/SeparatedFiles/PhpImports/` - `use` statements
 - `Php/SeparatedFiles/CodeGenerationWarning/` - Generation header
+- `Python/SeparatedFiles/ComplexTypes/` - Class/Interface generation
+- `Python/SeparatedFiles/Commands/` - Command generation
+- `Python/SeparatedFiles/CommandInterface/` - Command interface
+- `Python/SeparatedFiles/Enumerations/` - Enum generation
+- `Python/SeparatedFiles/PythonImports/` - Import statements
+- `Python/SeparatedFiles/CodeGenerationWarning/` - Generation header
 
 ## API
 
@@ -242,6 +326,30 @@ builtFiles.Save(clearDestinationFolder: true);
 ```
 
 The target folder contains `autoload.php`, `ICommand.php` and one folder per namespace with the type files and an `index.php`.
+
+### Python
+
+```csharp
+using ATK.TypeForge;
+
+var generator = new Generator();
+
+var builtFiles = generator
+    .Python
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+
+builtFiles.Save(clearDestinationFolder: true);
+```
+
+The target folder contains `__init__.py`, `ICommand.py` and one folder per namespace with the type files and an `__init__.py`.
 
 ### ZIP Export
 
@@ -331,6 +439,8 @@ Test projects in `src/ATK.TypeForge.Tests`:
 - `TypeNameResolverTests` - Name resolution (TypeScript)
 - `PhpTypeNameResolverTests` - Name resolution (PHP)
 - `PhpGeneratorTests` - PHP generation
+- `PythonTypeNameResolverTests` - Name resolution (Python)
+- `PythonGeneratorTests` - Python generation
 - `ZipExportTests` - ZIP export
 
 ## Build & NuGet
@@ -385,7 +495,7 @@ dotnet test
    ↓
 4. Metadata Generation: Create type definitions
    ↓
-5. Rendering: Generate target language code (.ts or .php)
+5. Rendering: Generate target language code (.ts, .php or .py)
    ↓
 6. File Building: Create BuildFile objects
    ↓
@@ -400,6 +510,7 @@ dotnet test
 - .NET 10.0
 - C# 13.0
 - For PHP output: PHP 8.4 or newer
+- For Python output: Python 3.10 or newer
 
 ### NuGet Package
 ```bash
@@ -449,10 +560,10 @@ ATK.TypeForge/
 │  ├─ ATK.TypeForge/
 │  │  ├─ Generators/          # Generator logic (SeparatedFiles, OneFile)
 │  │  ├─ Models/              # BuildFile, GeneratorType, etc.
-│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer, PhpRenderer
-│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/, Php/)
+│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer, PhpRenderer, PythonRenderer
+│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/, Php/, Python/)
 │  │  └─ Tools/               # TypeFileGenerator, TypeResolver, etc.
-│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript und PHP aus C#
+│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript, PHP und Python aus C#
 │  └─ ATK.TypeForge.Tests/
 │     └─ ...                  # Unit & Integration Tests
 └─ README.md                  # This file
@@ -467,7 +578,7 @@ dotnet test TypeForge.sln
 ```
 
 Tests verify:
-- ✓ Correct TypeScript and PHP generation
+- ✓ Correct TypeScript, PHP and Python generation
 - ✓ Dependency resolution
 - ✓ File structures (Separated vs OneFile)
 - ✓ Special types (Enums, Interfaces, etc.)
@@ -495,7 +606,7 @@ Frequent changes? The generator saves hours every week.
 ### "But we use Swagger/OpenAPI?"
 **Difference:**
 - Swagger documents HTTP interfaces (what you can send)
-- This generator generates exact TypeScript and PHP types (what the structure looks like)
+- This generator generates exact TypeScript, PHP and Python types (what the structure looks like)
 
 Both can be used together!
 

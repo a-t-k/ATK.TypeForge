@@ -6,5 +6,5 @@
 <# var dependencies = this.Dependencies; #>
 <# foreach (var dependency in dependencies) { #>
 <# if (dependency.IsSameNamespace) { continue; } #>
-use <#= string.IsNullOrWhiteSpace(dependency.Namespace) ? dependency.Name : dependency.Namespace + "\\" + dependency.Name #>;
+use <#= string.IsNullOrWhiteSpace(dependency.Namespace) ? dependency.Name : dependency.Namespace.Replace(".", "\\") + "\\" + dependency.Name #>;
 <# } #>

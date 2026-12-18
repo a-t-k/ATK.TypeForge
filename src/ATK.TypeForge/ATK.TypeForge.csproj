@@ -4,10 +4,10 @@
         <OutputType>library</OutputType>
         <TargetFramework>net10.0</TargetFramework>
         <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-        <Title>C# to TypeScript and PHP code generator</Title>
+        <Title>C# to TypeScript, PHP and Python code generator</Title>
         <Version>01.01.09</Version>
         <Description>
-            Code generator for automatic generation of TypeScript and PHP types from C# types using .NET Reflection.
+            Code generator for automatic generation of TypeScript, PHP and Python types from C# types using .NET Reflection.
             Support generics and collections.
             Result can be stored as one file for all types, or separated in files per type.
         </Description>
@@ -80,6 +80,30 @@
             <LastGenOutput>PhpImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
+        <None Update="Templates\Python\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
+            <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Python\SeparatedFiles\CommandInterface\CommandInterface.tt">
+            <LastGenOutput>CommandInterface.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Python\SeparatedFiles\Commands\CommandPythonGenerator.tt">
+            <LastGenOutput>CommandPythonGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Python\SeparatedFiles\ComplexTypes\ComplexTypePythonGenerator.tt">
+            <LastGenOutput>ComplexTypePythonGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Python\SeparatedFiles\Enumerations\EnumPythonGenerator.tt">
+            <LastGenOutput>EnumPythonGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Python\SeparatedFiles\PythonImports\PythonImports.tt">
+            <LastGenOutput>PythonImports.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
     </ItemGroup>
     <ItemGroup>
         <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
@@ -145,6 +169,36 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>PhpImports.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CodeGenerationWarning.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\SeparatedFiles\CommandInterface\CommandInterface.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandInterface.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\SeparatedFiles\Commands\CommandPythonGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandPythonGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\SeparatedFiles\ComplexTypes\ComplexTypePythonGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>ComplexTypePythonGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\SeparatedFiles\Enumerations\EnumPythonGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>EnumPythonGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Python\SeparatedFiles\PythonImports\PythonImports.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>PythonImports.tt</DependentUpon>
         </Compile>
     </ItemGroup>
 </Project>

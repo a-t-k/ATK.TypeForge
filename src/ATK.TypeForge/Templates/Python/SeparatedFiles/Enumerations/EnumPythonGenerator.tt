@@ -1,0 +1,36 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+
+<# var @enum = this.TypeToGenerate; #>
+class <#= @enum.Name #>(IntEnum):
+<# if (@enum.Documentation != null) { #>
+    """
+<# foreach (var line in @enum.Documentation) { #>
+    <#= line #>
+<# } #>
+    """
+<# } #>
+<# if (@enum.Members.Any()) { #>
+<# foreach (var member in @enum.Members) { #>
+    <#= member.Name.Trim() #> = <#= GetEnumValue(member) #>
+<# } #>
+<# } else { #>
+    pass
+<# } #>
+<#+
+private static string GetEnumValue(GeneratorMember member)
+{
+    var underlying = Enum.GetUnderlyingType(member.Type);
+    if (underlying == typeof(byte) || underlying == typeof(ushort) || underlying == typeof(uint) || underlying == typeof(ulong))
+    {
+        return Convert.ToUInt64(Enum.Parse(member.Type, member.Name)).ToString();
+    }
+
+    return Convert.ToInt64(Enum.Parse(member.Type, member.Name)).ToString();
+}
+#>

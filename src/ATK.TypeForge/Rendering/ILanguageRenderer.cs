@@ -22,6 +22,8 @@ namespace ATK.TypeForge.Rendering
 
         string RenderNamespace(GeneratorType type);
 
+        string RenderNamespacePath(string namespaceName);
+
         string RenderCommandInterface(string interfaceName);
 
         string RenderEnum(GeneratorType type);
@@ -36,6 +38,6 @@ namespace ATK.TypeForge.Rendering
 
         string RenderFolderExport(IEnumerable<FileMetadata> files);
 
-        string RenderIndex(IEnumerable<string> folderPaths);
+        string RenderIndex(IEnumerable<string> folderPaths, IEnumerable<FileMetadata> rootFiles);
     }
 }

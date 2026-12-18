@@ -1,0 +1,37 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+
+<# foreach (var dependency in this.Dependencies) { #>
+from <#= GetModulePath(dependency) #> import <#= dependency.Name #>
+<# } #>
+<#+
+private static string GetModulePath(ImportDependency dependency)
+{
+    string currentNamespace = dependency.CurrentNamespace ?? string.Empty;
+    string targetNamespace = dependency.Namespace ?? string.Empty;
+    string moduleName = string.IsNullOrWhiteSpace(dependency.ModuleName) ? dependency.Name : dependency.ModuleName;
+
+    string[] currentSegments = string.IsNullOrWhiteSpace(currentNamespace)
+        ? new string[0]
+        : currentNamespace.Split('.');
+    string[] targetSegments = string.IsNullOrWhiteSpace(targetNamespace)
+        ? new string[0]
+        : targetNamespace.Split('.');
+
+    int common = 0;
+    while (common < currentSegments.Length && common < targetSegments.Length &&
+           string.Equals(currentSegments[common], targetSegments[common], StringComparison.OrdinalIgnoreCase))
+    {
+        common++;
+    }
+
+    int dots = (currentSegments.Length - common) + 1;
+    var parts = targetSegments.Skip(common).Select(s => s.ToLowerInvariant()).Concat(new[] { moduleName });
+    return new string('.', dots) + string.Join(".", parts);
+}
+#>

@@ -38,7 +38,7 @@ namespace ATK.TypeForge.Generators
                 {
                     FileMetadataType = FileMetadataType.Enumeration,
                     TransformedText = fileHeader + renderer.RenderNamespace(e) + generatedWarning + enumGenerated,
-                    FilePath = Path.Combine(typeFileGenerator.NamespacePath(e.Type)),
+                    FilePath = Path.Combine(renderer.RenderNamespacePath(e.Type.Namespace)),
                     FileName = this.GetFileName(enumName),
                     Type = e.Type,
                     Name = enumName
@@ -51,7 +51,7 @@ namespace ATK.TypeForge.Generators
                 return new FileMetadata
                 {
                     FileMetadataType = FileMetadataType.Command,
-                    FilePath = Path.Combine(typeFileGenerator.NamespacePath(c.Type)),
+                    FilePath = Path.Combine(renderer.RenderNamespacePath(c.Type.Namespace)),
                     FileName = this.GetFileName(name),
                     Type = c.Type,
                     Name = name
@@ -66,7 +66,7 @@ namespace ATK.TypeForge.Generators
                     {
                         FileMetadataType = FileMetadataType.UsedType,
                         Name = name,
-                        FilePath = Path.Combine(typeFileGenerator.NamespacePath(c.Type)),
+                        FilePath = Path.Combine(renderer.RenderNamespacePath(c.Type.Namespace)),
                         FileName = this.GetFileName(name),
                         Type = c.Type
                     };
@@ -97,7 +97,9 @@ namespace ATK.TypeForge.Generators
                            + typeFileGenerator.NamespacePath(d.Type)
                            + "/"
                            + GetImportFileName(d.Type, filesByType),
-                    Namespace = d.Type.Namespace?.Replace('.', '\\'),
+                    Namespace = d.Type.Namespace,
+                    CurrentNamespace = command.Type.Namespace,
+                    ModuleName = GetImportFileName(d.Type, filesByType),
                     IsSameNamespace = d.Type.Namespace == command.Type.Namespace
                 }).ToList();
                 result.Add(new ImportDependency
@@ -106,6 +108,8 @@ namespace ATK.TypeForge.Generators
                     Path = typeFileGenerator.GenerateRelativePath(command.Type.Namespace)
                            + Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName),
                     Namespace = string.Empty,
+                    CurrentNamespace = command.Type.Namespace,
+                    ModuleName = Path.GetFileNameWithoutExtension(commandInterfaceFileToSave.FileName),
                     IsSameNamespace = string.IsNullOrEmpty(command.Type.Namespace)
                 });
 
@@ -129,7 +133,9 @@ namespace ATK.TypeForge.Generators
                            + typeFileGenerator.NamespacePath(d.Type)
                            + "/"
                            + GetImportFileName(d.Type, filesByType),
-                    Namespace = d.Type.Namespace?.Replace('.', '\\'),
+                    Namespace = d.Type.Namespace,
+                    CurrentNamespace = usedType.Type.Namespace,
+                    ModuleName = GetImportFileName(d.Type, filesByType),
                     IsSameNamespace = d.Type.Namespace == usedType.Type.Namespace
                 });
 

@@ -1,0 +1,147 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+
+<# var @type = this.TypeToGenerate; #>
+<# var isInterface = @type.Kind == GeneratorTypeKind.Interface; #>
+<# var genericParameters = @type.Type != null && @type.Type.IsGenericTypeDefinition ? @type.Type.GetGenericArguments() : new Type[0]; #>
+<# foreach (var gp in genericParameters) { #>
+<#= gp.Name #> = TypeVar("<#= gp.Name #>")
+
+<# } #>
+<# if (isInterface) { #>
+class <#= @type.Name #>(<#= GetInterfaceBases(@type, genericParameters) #>):
+<# if (@type.Documentation != null) { #>
+    """
+<# foreach (var line in @type.Documentation) { #>
+    <#= line #>
+<# } #>
+    """
+<# } #>
+<# if (@type.Members.Any()) { #>
+<# foreach (var member in @type.Members) { #>
+    <#= ToSnakeCase(member.Name) #>: <#= GetPythonType(member) #>
+<# } #>
+<# } else { #>
+    pass
+<# } #>
+<# } else { #>
+@dataclass(slots=True, kw_only=True)
+class <#= @type.Name #><#= GetClassBases(@type, genericParameters) #>:
+<# if (@type.Documentation != null) { #>
+    """
+<# foreach (var line in @type.Documentation) { #>
+    <#= line #>
+<# } #>
+    """
+<# } #>
+<# if (@type.Members.Any()) { #>
+<# foreach (var member in @type.Members) { #>
+    <#= ToSnakeCase(member.Name) #>: <#= GetPythonType(member) #><#= GetDefault(member) #>
+<# } #>
+<# } else { #>
+    pass
+<# } #>
+<# } #>
+<#+
+private static string GetInterfaceBases(GeneratorType type, Type[] genericParameters)
+{
+    var bases = new List<string>();
+    foreach (var iface in type.ImplementsInterfaceTypeNames)
+    {
+        bases.Add(iface);
+    }
+
+    bases.Add(genericParameters.Length > 0
+        ? "Protocol[" + string.Join(", ", genericParameters.Select(p => p.Name)) + "]"
+        : "Protocol");
+    return string.Join(", ", bases);
+}
+
+private static string GetClassBases(GeneratorType type, Type[] genericParameters)
+{
+    var bases = new List<string>();
+    if (!string.IsNullOrWhiteSpace(type.BaseTypeName))
+    {
+        bases.Add(type.BaseTypeName);
+    }
+
+    foreach (var iface in type.ImplementsInterfaceTypeNames)
+    {
+        bases.Add(iface);
+    }
+
+    if (genericParameters.Length > 0)
+    {
+        bases.Add("Generic[" + string.Join(", ", genericParameters.Select(p => p.Name)) + "]");
+    }
+
+    return bases.Count > 0 ? "(" + string.Join(", ", bases) + ")" : string.Empty;
+}
+
+private static string GetPythonType(GeneratorMember member)
+{
+    string typeName = member.PropertyTypeName;
+    if (member.IsNullable && !typeName.EndsWith("| None", StringComparison.Ordinal))
+    {
+        return typeName + " | None";
+    }
+
+    return typeName;
+}
+
+private static string GetDefault(GeneratorMember member)
+{
+    if (member.IsNullable)
+    {
+        return " = None";
+    }
+
+    if (member.PropertyTypeName.StartsWith("list[", StringComparison.Ordinal))
+    {
+        return " = field(default_factory=list)";
+    }
+
+    if (member.PropertyTypeName.StartsWith("dict[", StringComparison.Ordinal))
+    {
+        return " = field(default_factory=dict)";
+    }
+
+    return string.Empty;
+}
+
+private static string ToSnakeCase(string name)
+{
+    if (string.IsNullOrEmpty(name))
+    {
+        return name;
+    }
+
+    var builder = new StringBuilder();
+    for (int i = 0; i < name.Length; i++)
+    {
+        char current = name[i];
+        if (char.IsUpper(current))
+        {
+            bool previousIsLowerOrDigit = i > 0 && (char.IsLower(name[i - 1]) || char.IsDigit(name[i - 1]));
+            bool acronymEnds = i > 0 && i + 1 < name.Length && char.IsUpper(name[i - 1]) && char.IsLower(name[i + 1]);
+            if (previousIsLowerOrDigit || acronymEnds)
+            {
+                builder.Append('_');
+            }
+
+            builder.Append(char.ToLowerInvariant(current));
+        }
+        else
+        {
+            builder.Append(current);
+        }
+    }
+
+    return builder.ToString();
+}
+#>

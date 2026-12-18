@@ -63,11 +63,11 @@ stand: 2026-12-18
 
 **Kurz:** Die Schnittstelle der Zielsprache, die jeder generierte Command implementiert.
 
-**Details:** Der Name ist konfigurierbar, Standard ist `ICommand`. In TypeScript ist die Schnittstelle generisch über den Rückgabetyp: `export interface ICommand<T>{ _?: T}`. In PHP ist sie nicht generisch: `interface ICommand` mit dem PHPDoc `@template T`; der Rückgabetyp steht am Command im PHPDoc `@implements ICommand<bool>`. In Python ist sie ein `Protocol` mit dem Typparameter `T`: `class ICommand(Protocol)`; der Rückgabetyp steht am Command im Kommentar `# implements ICommand<bool>`. Sie wird in beiden [[#Generierungsmodus|Generierungsmodi]] genau einmal erzeugt.
+**Details:** Der Name ist konfigurierbar, Standard ist `ICommand`. In TypeScript ist die Schnittstelle generisch über den Rückgabetyp: `export interface ICommand<T>{ _?: T}`. In PHP ist sie nicht generisch: `interface ICommand` mit dem PHPDoc `@template T`; der Rückgabetyp steht am Command im PHPDoc `@implements ICommand<bool>`. In Python ist sie ein `Protocol` mit dem Typparameter `T`: `class ICommand(Protocol[T])`; der Rückgabetyp steht am Command im Kommentar `# implements ICommand<bool>`. Sie wird in beiden [[#Generierungsmodus|Generierungsmodi]] genau einmal erzeugt.
 
 **Abgrenzung:** Nicht zu verwechseln mit dem C#-Interface, das als Filter dient (siehe [[#Request Command]]).
 
-**Im Code:** `CommandInterface.RequestCommandInterfaceName`, `CommandInterface.tt`.
+**Im Code:** `CommandInterface.RequestCommandInterfaceName`, `CommandInterface.tt`, `Templates/Python/SeparatedFiles/CommandInterface/CommandInterface.tt`.
 
 ## DTO
 
@@ -77,17 +77,17 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein [[#Command]].
 
-**Im Code:** `AddRangeOfExtraTypesToGenerate`, `ComplexTypeScriptGenerator`, `ComplexTypePhpGenerator`.
+**Im Code:** `AddRangeOfExtraTypesToGenerate`, `ComplexTypeScriptGenerator`, `ComplexTypePhpGenerator`, `ComplexTypePythonGenerator`.
 
 ## Enum
 
 **Kurz:** Eine C#-Enumeration, die als Enum der Zielsprache erzeugt wird.
 
-**Details:** Der Generator übernimmt die Namen und die numerischen Werte. In TypeScript entsteht `export enum`, in PHP `enum X: int` mit `case`-Einträgen, in Python `class X(IntEnum)` mit `case`-Einträgen. Unterstützt werden Enums mit `int` und `byte` als zugrunde liegendem Typ.
+**Details:** Der Generator übernimmt die Namen und die numerischen Werte. In TypeScript entsteht `export enum`, in PHP `enum X: int` mit `case`-Einträgen, in Python `class X(IntEnum)` mit Einträgen in der Form `Name = Wert`. Unterstützt werden Enums mit `int` und `byte` als zugrunde liegendem Typ.
 
 **Abgrenzung:** Kein [[#Interface]].
 
-**Im Code:** `GeneratorTypeKind.Enum`, `EnumTypeScriptGenerator`, `EnumPhpGenerator`.
+**Im Code:** `GeneratorTypeKind.Enum`, `EnumTypeScriptGenerator`, `EnumPhpGenerator`, `EnumPythonGenerator`.
 
 ## Generischer Typ
 
@@ -97,7 +97,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein [[#Nullable]].
 
-**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.ResolveDocType`, `TypeFileGenerator.GetFileNameFromType`.
+**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.ResolveDocType`, `PythonTypeNameResolver.ResolveDocType`, `TypeFileGenerator.GetFileNameFromType`.
 
 ## Generator
 
@@ -127,7 +127,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Nicht zu verwechseln mit dem [[#Command-Interface]].
 
-**Im Code:** `GeneratorTypeKind.Interface`, `InterfaceGeneratorType`, `ComplexTypePhpGenerator`.
+**Im Code:** `GeneratorTypeKind.Interface`, `InterfaceGeneratorType`, `ComplexTypePhpGenerator`, `ComplexTypePythonGenerator`.
 
 ## Namenskollision
 
@@ -147,7 +147,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein optionales Feld; optionale Felder entstehen nur bei Command-Eigenschaften.
 
-**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.Resolve`, `TypeDependencyResolver.GetDependencies`.
+**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.Resolve`, `PythonTypeNameResolver.Resolve`, `TypeDependencyResolver.GetDependencies`.
 
 ## OneFile
 
