@@ -4,10 +4,10 @@
         <OutputType>library</OutputType>
         <TargetFramework>net10.0</TargetFramework>
         <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-        <Title>C# to TypeScript, PHP and Python code generator</Title>
+        <Title>C# to TypeScript, PHP, Python and Rust code generator</Title>
         <Version>01.01.09</Version>
         <Description>
-            Code generator for automatic generation of TypeScript, PHP and Python types from C# types using .NET Reflection.
+            Code generator for automatic generation of TypeScript, PHP, Python and Rust types from C# types using .NET Reflection.
             Support generics and collections.
             Result can be stored as one file for all types, or separated in files per type.
         </Description>
@@ -102,6 +102,30 @@
         </None>
         <None Update="Templates\Python\SeparatedFiles\PythonImports\PythonImports.tt">
             <LastGenOutput>PythonImports.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Rust\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
+            <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Rust\SeparatedFiles\CommandInterface\CommandInterface.tt">
+            <LastGenOutput>CommandInterface.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Rust\SeparatedFiles\Commands\CommandRustGenerator.tt">
+            <LastGenOutput>CommandRustGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Rust\SeparatedFiles\ComplexTypes\ComplexTypeRustGenerator.tt">
+            <LastGenOutput>ComplexTypeRustGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Rust\SeparatedFiles\Enumerations\EnumRustGenerator.tt">
+            <LastGenOutput>EnumRustGenerator.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\Rust\SeparatedFiles\RustImports\RustImports.tt">
+            <LastGenOutput>RustImports.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
     </ItemGroup>
@@ -199,6 +223,36 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>PythonImports.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CodeGenerationWarning.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\SeparatedFiles\CommandInterface\CommandInterface.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandInterface.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\SeparatedFiles\Commands\CommandRustGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>CommandRustGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\SeparatedFiles\ComplexTypes\ComplexTypeRustGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>ComplexTypeRustGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\SeparatedFiles\Enumerations\EnumRustGenerator.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>EnumRustGenerator.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\Rust\SeparatedFiles\RustImports\RustImports.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>RustImports.tt</DependentUpon>
         </Compile>
     </ItemGroup>
 </Project>

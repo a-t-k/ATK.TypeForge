@@ -47,7 +47,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein eigener Typ, nur eine Exportdatei.
 
-**Im Code:** `ILanguageRenderer.RenderFolderExport`, `ILanguageRenderer.RenderIndex`, `TypeScriptRenderer.RenderFolderExport`, `TypeScriptRenderer.RenderIndex`, `PhpRenderer.RenderFolderExport`, `PhpRenderer.RenderIndex`, `PythonRenderer.RenderFolderExport`, `PythonRenderer.RenderIndex`.
+**Im Code:** `ILanguageRenderer.RenderFolderExport`, `ILanguageRenderer.RenderIndex`, `TypeScriptRenderer.RenderFolderExport`, `TypeScriptRenderer.RenderIndex`, `PhpRenderer.RenderFolderExport`, `PhpRenderer.RenderIndex`, `PythonRenderer.RenderFolderExport`, `PythonRenderer.RenderIndex`, `RustRenderer.RenderFolderExport`, `RustRenderer.RenderIndex`.
 
 ## Command
 
@@ -57,7 +57,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein [[#DTO]]; ein Command trägt eine Aktion, ein DTO nur Daten.
 
-**Im Code:** `GeneratorTypeKind.CommandClass`, `CommandTypeScriptGenerator`, `CommandPhpGenerator`, `CommandPythonGenerator`.
+**Im Code:** `GeneratorTypeKind.CommandClass`, `CommandTypeScriptGenerator`, `CommandPhpGenerator`, `CommandPythonGenerator`, `CommandRustGenerator`.
 
 ## Command-Interface
 
@@ -67,7 +67,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Nicht zu verwechseln mit dem C#-Interface, das als Filter dient (siehe [[#Request Command]]).
 
-**Im Code:** `CommandInterface.RequestCommandInterfaceName`, `CommandInterface.tt`, `Templates/Python/SeparatedFiles/CommandInterface/CommandInterface.tt`.
+**Im Code:** `CommandInterface.RequestCommandInterfaceName`, `CommandInterface.tt`, `Templates/Python/SeparatedFiles/CommandInterface/CommandInterface.tt`, `Templates/Rust/SeparatedFiles/CommandInterface/CommandInterface.tt`.
 
 ## DTO
 
@@ -77,7 +77,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein [[#Command]].
 
-**Im Code:** `AddRangeOfExtraTypesToGenerate`, `ComplexTypeScriptGenerator`, `ComplexTypePhpGenerator`, `ComplexTypePythonGenerator`.
+**Im Code:** `AddRangeOfExtraTypesToGenerate`, `ComplexTypeScriptGenerator`, `ComplexTypePhpGenerator`, `ComplexTypePythonGenerator`, `ComplexTypeRustGenerator`.
 
 ## Enum
 
@@ -87,7 +87,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein [[#Interface]].
 
-**Im Code:** `GeneratorTypeKind.Enum`, `EnumTypeScriptGenerator`, `EnumPhpGenerator`, `EnumPythonGenerator`.
+**Im Code:** `GeneratorTypeKind.Enum`, `EnumTypeScriptGenerator`, `EnumPhpGenerator`, `EnumPythonGenerator`, `EnumRustGenerator`.
 
 ## Generischer Typ
 
@@ -97,7 +97,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein [[#Nullable]].
 
-**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.ResolveDocType`, `PythonTypeNameResolver.ResolveDocType`, `TypeFileGenerator.GetFileNameFromType`.
+**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.ResolveDocType`, `PythonTypeNameResolver.ResolveDocType`, `RustTypeNameResolver.ResolveDocType`, `TypeFileGenerator.GetFileNameFromType`.
 
 ## Generator
 
@@ -107,7 +107,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein Werkzeug für Laufzeit-Konvertierung von Daten.
 
-**Im Code:** `Generator`, `IGenerator`, `TypeScriptGenerator`, `PhpGenerator`, `PythonGenerator`, `ILanguageRenderer`, `TypeScriptRenderer`, `PhpRenderer`, `PythonRenderer`.
+**Im Code:** `Generator`, `IGenerator`, `TypeScriptGenerator`, `PhpGenerator`, `PythonGenerator`, `RustGenerator`, `ILanguageRenderer`, `TypeScriptRenderer`, `PhpRenderer`, `PythonRenderer`, `RustRenderer`.
 
 ## Generierungsmodus
 
@@ -127,7 +127,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Nicht zu verwechseln mit dem [[#Command-Interface]].
 
-**Im Code:** `GeneratorTypeKind.Interface`, `InterfaceGeneratorType`, `ComplexTypePhpGenerator`, `ComplexTypePythonGenerator`.
+**Im Code:** `GeneratorTypeKind.Interface`, `InterfaceGeneratorType`, `ComplexTypePhpGenerator`, `ComplexTypePythonGenerator`, `ComplexTypeRustGenerator`.
 
 ## Namenskollision
 
@@ -147,7 +147,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Kein optionales Feld; optionale Felder entstehen nur bei Command-Eigenschaften.
 
-**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.Resolve`, `PythonTypeNameResolver.Resolve`, `TypeDependencyResolver.GetDependencies`.
+**Im Code:** `TypeNameResolver.Resolve`, `PhpTypeNameResolver.Resolve`, `PythonTypeNameResolver.Resolve`, `RustTypeNameResolver.Resolve`, `TypeDependencyResolver.GetDependencies`.
 
 ## OneFile
 
@@ -197,7 +197,7 @@ stand: 2026-12-18
 
 **Abgrenzung:** Keine Laufzeit-Vorlage aus Dateien.
 
-**Im Code:** `Templates/TypeScript/SeparatedFiles/**/*.tt`, `Templates/Php/SeparatedFiles/**/*.tt`, `Templates/Python/SeparatedFiles/**/*.tt`.
+**Im Code:** `Templates/TypeScript/SeparatedFiles/**/*.tt`, `Templates/Php/SeparatedFiles/**/*.tt`, `Templates/Python/SeparatedFiles/**/*.tt`, `Templates/Rust/SeparatedFiles/**/*.tt`.
 
 ## Typ-Abhängigkeit
 

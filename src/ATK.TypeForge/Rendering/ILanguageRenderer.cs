@@ -14,7 +14,23 @@ namespace ATK.TypeForge.Rendering
 
         string IndexFileName { get; }
 
+        /// <summary>
+        /// When false, the root folder gets no folder export file, only the index file.
+        /// </summary>
+        bool GeneratesFolderExportForRootFolder => true;
+
+        /// <summary>
+        /// When true, folders without own types get a folder export file too, so that nested
+        /// module trees can be declared.
+        /// </summary>
+        bool RequiresFolderExportForIntermediateFolders => false;
+
         ITypeNameResolver TypeNameResolver { get; }
+
+        /// <summary>
+        /// Maps a type name to the file name without extension.
+        /// </summary>
+        string GetFileName(string typeName) => typeName;
 
         string RenderFileHeader();
 
@@ -37,6 +53,9 @@ namespace ATK.TypeForge.Rendering
         string RenderImports(IEnumerable<ImportDependency> dependencies);
 
         string RenderFolderExport(IEnumerable<FileMetadata> files);
+
+        string RenderFolderExport(IEnumerable<FileMetadata> files, IEnumerable<string> subFolderPaths) =>
+            this.RenderFolderExport(files);
 
         string RenderIndex(IEnumerable<string> folderPaths, IEnumerable<FileMetadata> rootFiles);
     }

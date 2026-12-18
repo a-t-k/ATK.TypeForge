@@ -1,17 +1,17 @@
 # ATK.TypeForge - Technische Dokumentation
 
-Code-Generator zur automatischen Generierung von TypeScript-, PHP- und Python-Typen aus C#-Typen mittels .NET Reflection.
+Code-Generator zur automatischen Generierung von TypeScript-, PHP-, Python- und Rust-Typen aus C#-Typen mittels .NET Reflection.
 
 ## Features
 
-- **Drei Zielsprachen:** TypeScript, PHP und Python aus denselben C#-Typen
+- **Vier Zielsprachen:** TypeScript, PHP, Python und Rust aus denselben C#-Typen
 - **Zwei Generierungsmodi:** eine Datei je Typ (`SeparatedFiles`) oder alles in einer Datei (`OneFile`)
 - **Reflection statt Quelltextanalyse:** die C#-Typen müssen nur geladen sein
 - **Automatische Abhängigkeitsauflösung:** Properties, Basisklassen und Interfaces werden rekursiv ergänzt
 - **Commands und DTOs:** Command-Erkennung über ein Filter-Interface, Rückgabetyp aus dem Command-Interface
 - **Typ-Mapping:** Generika, Sammlungen, `Dictionary`, `Nullable`, Datums- und Zeittypen, Enums, Structs und Records
-- **Dokumentation:** XML-Doku wird als Kommentar (TypeScript), PHPDoc (PHP) oder Docstring (Python) übernommen
-- **Folder-Export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP, `__init__.py` in Python
+- **Dokumentation:** XML-Doku wird als Kommentar (TypeScript), PHPDoc (PHP), Docstring (Python) oder `///`-Kommentar (Rust) übernommen
+- **Folder-Export:** `api.ts`/`index.ts` in TypeScript, `index.php`/`autoload.php` in PHP, `__init__.py` in Python, `mod.rs`/`lib.rs` in Rust
 - **ZIP-Export:** das Ergebnis als ZIP-Datei im Speicher, als Byte-Array, Stream oder Datei
 - **Namenskollisionen:** automatisch mit Suffix aufgelöst
 - **Erweiterbar:** neue Zielsprache über `ILanguageRenderer` und `ITypeNameResolver`
@@ -22,6 +22,7 @@ Code-Generator zur automatischen Generierung von TypeScript-, PHP- und Python-Ty
 - **System.CodeDom 10.0.1**
 - Für PHP-Ausgabe: PHP 8.4 oder neuer
 - Für Python-Ausgabe: Python 3.10 oder neuer
+- Für Rust-Ausgabe: Rust mit Edition 2021 oder neuer, Crates `serde` (Feature `derive`), `serde_json` und `serde_repr`
 
 ## Einstiegspunkt
 
@@ -32,14 +33,16 @@ var generator = new Generator();
 var tsGenerator = generator.TypeScript;
 var phpGenerator = generator.Php;
 var pythonGenerator = generator.Python;
+var rustGenerator = generator.Rust;
 ```
 
 Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 - `Generator.TypeScript` → liefert einen `IGenerator` (`TypeScriptGenerator`)
 - `Generator.Php` → liefert einen `IGenerator` (`PhpGenerator`)
 - `Generator.Python` → liefert einen `IGenerator` (`PythonGenerator`)
+- `Generator.Rust` → liefert einen `IGenerator` (`RustGenerator`)
 - `IGenerator` stellt `OneFile()` und `SeparatedFiles()` bereit
-- Die sprachspezifische Ausgabe steuert ein `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`, `PythonRenderer`)
+- Die sprachspezifische Ausgabe steuert ein `ILanguageRenderer` (`TypeScriptRenderer`, `PhpRenderer`, `PythonRenderer`, `RustRenderer`)
 
 ## Generierungsmodi
 
@@ -64,10 +67,12 @@ Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 | **TypeScriptGenerator** | Implementiert `IGenerator` für TypeScript |
 | **PhpGenerator** | Implementiert `IGenerator` für PHP |
 | **PythonGenerator** | Implementiert `IGenerator` für Python |
+| **RustGenerator** | Implementiert `IGenerator` für Rust |
 | **ILanguageRenderer** | Sprachspezifische Ausgabe (Templates, Dateinamen, Typ-Mapping) |
 | **TypeScriptRenderer** | Implementiert `ILanguageRenderer` für TypeScript |
 | **PhpRenderer** | Implementiert `ILanguageRenderer` für PHP |
 | **PythonRenderer** | Implementiert `ILanguageRenderer` für Python |
+| **RustRenderer** | Implementiert `ILanguageRenderer` für Rust |
 | **SeparatedFilesGenerator** | Generiert separate Dateien pro Typ |
 | **OneFileGenerator** | Generiert alle Typen in eine Datei |
 | **TypeDependencyResolver** | Löst Typ-Abhängigkeiten rekursiv auf |
@@ -75,6 +80,7 @@ Die Klasse **`Generator`** ist der zentrale Einstiegspunkt:
 | **TypeScriptTypeNameResolver** | Implementiert `ITypeNameResolver` für TypeScript |
 | **PhpTypeNameResolver** | Implementiert `ITypeNameResolver` für PHP |
 | **PythonTypeNameResolver** | Implementiert `ITypeNameResolver` für Python |
+| **RustTypeNameResolver** | Implementiert `ITypeNameResolver` für Rust |
 | **GeneratorType** | Repräsentiert einen C#-Typ mit Metadaten |
 | **GeneratorMember** | Repräsentiert ein Property/Field eines Typs |
 
@@ -236,6 +242,80 @@ class ChangeUserRoleRequestCommand(ICommand):
 }
 ```
 
+### Rust
+
+Rust mit Edition 2021 oder neuer wird vorausgesetzt. Der erzeugte Code nutzt die Crates `serde` (Feature `derive`), `serde_json` und `serde_repr`; der Generator erzeugt keine `Cargo.toml`.
+
+| C# | Rust |
+|---|---|
+| `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong` | `i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64` |
+| `float`, `double`, `decimal` | `f32`, `f64`, `f64` |
+| `bool` | `bool` |
+| `string`, `char`, `Guid`, `DateTime`, `DateOnly`, `TimeSpan`, `DateTimeOffset` | `String` |
+| `object` | `serde_json::Value` |
+| `Nullable<T>`, `T?` | `Option<T>` |
+| `List<T>`, `IEnumerable<T>`, `T[]` | `Vec<T>` |
+| `Dictionary<K, V>` | `HashMap<K, V>` |
+| `Enum` | `#[repr(i32)] pub enum X` mit `Serialize_repr`/`Deserialize_repr` |
+| Generischer Typ `X<T>` | `X<T>` |
+| Command-Interface | `pub trait ICommand<T> {}` |
+| Command | `pub struct X` mit `impl ICommand<bool> for X {}` |
+| Interface | `pub trait X` mit Getter-Methoden |
+| Klasse, Struct, Record | `pub struct X` mit `#[serde(rename_all = "camelCase")]` |
+
+- Der C#-Namensraum wird in snake_case als Modulpfad abgebildet: `ATK.TypeForge.Sample.Contracts` → `atk::type_forge::sample::contracts` und Ordner `atk/type_forge/sample/contracts`.
+- Jede Datei beginnt mit dem Warnhinweis und den `use`-Anweisungen für `std::collections::HashMap`, `serde` und `serde_repr`; Dateien werden ohne BOM geschrieben.
+- Im Modus SeparatedFiles erhält jeder Ordner eine `mod.rs` mit `pub use` für seine Typen und `pub mod` für Unterordner; der Zielordner erhält eine `lib.rs` als Index.
+- Rust kennt keine Vererbung von Strukturen: Basisklasseneigenschaften werden in die abgeleitete Struktur übernommen, Interfaces als `impl`-Blöcke ergänzt.
+- Jeder Command enthält `#[serde(rename = "$type")] pub type_name: String` als erstes Feld und `to_json()`; `to_json()` liefert `$type` als erstes Feld, damit das Command bei der Kommunikation wieder in C# deserialisiert werden kann.
+
+Beispiel eines erzeugten Commands:
+
+```rust
+// Auto-generated from C# code
+// Generated by: ATK.TypeForge
+//
+// This file is automatically generated and should not be edited manually.
+// Changes should be made to the C# source code and the Rust re-generated.
+
+#![allow(unused_imports)]
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+use serde_repr::{Deserialize_repr, Serialize_repr};
+use crate::atk::type_forge::sample::contracts::user_role::UserRole;
+use crate::i_command::ICommand;
+
+// implements ICommand<bool>
+/// Changes the role of a user.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChangeUserRoleRequestCommand {
+    #[serde(rename = "$type")]
+    pub type_name: String,
+    pub user_id: Option<String>,
+    pub new_role: Option<UserRole>,
+}
+
+impl ICommand<bool> for ChangeUserRoleRequestCommand {}
+
+impl ChangeUserRoleRequestCommand {
+    pub fn to_json(&self) -> String {
+        let mut fields: Vec<String> = Vec::new();
+        fields.push(format!("\"$type\":{}", serde_json::to_string(&self.type_name).unwrap_or_else(|_| "\"\"".to_string())));
+        if let serde_json::Value::Object(map) = serde_json::to_value(self).unwrap_or(serde_json::Value::Null) {
+            for (key, value) in map {
+                if key != "$type" {
+                    fields.push(format!("{}:{}", serde_json::to_string(&key).unwrap_or_else(|_| "\"\"".to_string()), value));
+                }
+            }
+        }
+        format!("{{{}}}", fields.join(","))
+    }
+}
+```
+
 T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
 - `TypeScript/SeparatedFiles/Commands/` - Command-Generierung
@@ -255,6 +335,12 @@ T4 Text Templates in `Templates/`:
 - `Python/SeparatedFiles/Enumerations/` - Enum-Generierung
 - `Python/SeparatedFiles/PythonImports/` - Import-Statements
 - `Python/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
+- `Rust/SeparatedFiles/ComplexTypes/` - Class/Interface Generierung
+- `Rust/SeparatedFiles/Commands/` - Command-Generierung
+- `Rust/SeparatedFiles/CommandInterface/` - Command-Interface
+- `Rust/SeparatedFiles/Enumerations/` - Enum-Generierung
+- `Rust/SeparatedFiles/RustImports/` - `use`-Statements
+- `Rust/SeparatedFiles/CodeGenerationWarning/` - Generierungs-Header
 
 ## API
 
@@ -349,6 +435,30 @@ builtFiles.Save(clearDestinationFolder: true);
 
 Im Zielordner entstehen `__init__.py`, `ICommand.py` und je Namensraum ein Ordner mit den Typdateien und einer `__init__.py`.
 
+### Rust
+
+```csharp
+using ATK.TypeForge;
+
+var generator = new Generator();
+
+var builtFiles = generator
+    .Rust
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddRangeOfExtraTypesToGenerate(dtoTypes)
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+
+builtFiles.Save(clearDestinationFolder: true);
+```
+
+Im Zielordner entstehen `lib.rs`, `i_command.rs` und je Namensraum ein Ordner mit den Typdateien und einer `mod.rs`.
+
 ### ZIP-Export
 
 ```csharp
@@ -437,6 +547,10 @@ Test-Projekte in `src/ATK.TypeForge.Tests`:
 - `TypeNameResolverTests` - Namen-Auflösung (TypeScript)
 - `PhpTypeNameResolverTests` - Namen-Auflösung (PHP)
 - `PhpGeneratorTests` - PHP-Generierung
+- `PythonTypeNameResolverTests` - Namen-Auflösung (Python)
+- `PythonGeneratorTests` - Python-Generierung
+- `RustTypeNameResolverTests` - Namen-Auflösung (Rust)
+- `RustGeneratorTests` - Rust-Generierung
 - `ZipExportTests` - ZIP-Export
 
 ## Build & NuGet
@@ -491,7 +605,7 @@ dotnet test
    ↓
 4. Metadata Generation: Erstelle Typ-Definitionen
    ↓
-5. Rendering: Generiere Code der Zielsprache (.ts, .php oder .py)
+5. Rendering: Generiere Code der Zielsprache (.ts, .php, .py oder .rs)
    ↓
 6. File Building: Erstelle BuildFile Objekte
    ↓
@@ -507,6 +621,7 @@ dotnet test
 - C# 13.0
 - Für die PHP-Ausgabe: PHP 8.4 oder neuer
 - Für die Python-Ausgabe: Python 3.10 oder neuer
+- Für die Rust-Ausgabe: Rust mit Edition 2021 oder neuer
 
 ### NuGet Package
 ```bash
@@ -556,10 +671,10 @@ ATK.TypeForge/
 │  ├─ ATK.TypeForge/
 │  │  ├─ Generators/          # Generator-Logik (SeparatedFiles, OneFile)
 │  │  ├─ Models/              # BuildFile, GeneratorType, etc.
-│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer, PhpRenderer
-│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/, Php/)
+│  │  ├─ Rendering/           # ILanguageRenderer, TypeScriptRenderer, PhpRenderer, PythonRenderer, RustRenderer
+│  │  ├─ Templates/           # T4-Templates je Sprache (TypeScript/, Php/, Python/, Rust/)
 │  │  └─ Tools/               # TypeFileGenerator, TypeResolver, etc.
-│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript, PHP und Python aus C#
+│  ├─ ATK.TypeForge.Sample/   # Testprojekt: generiert TypeScript, PHP, Python und Rust aus C#
 │  └─ ATK.TypeForge.Tests/
 │     └─ ...                  # Unit & Integration Tests
 └─ README.md                  # Diese Datei
@@ -574,7 +689,7 @@ dotnet test TypeForge.sln
 ```
 
 Tests überprüfen:
-- ✓ Korrekte TypeScript-, PHP- und Python-Generierung
+- ✓ Korrekte TypeScript-, PHP-, Python- und Rust-Generierung
 - ✓ Dependency Resolution
 - ✓ Datei-Strukturen (Separated vs OneFile)
 - ✓ Spezielle Typen (Enums, Interfaces, etc.)
@@ -602,7 +717,7 @@ Häufige Änderungen? Generator spart Stunden jede Woche.
 ### "Aber wir nutzen Swagger/OpenAPI?"
 **Unterschied:** 
 - Swagger dokumentiert HTTP-Schnittstellen (was du schicken kannst)
-- Dieser Generator generiert exakte TypeScript-, PHP- und Python-Typen (wie die Struktur aussieht)
+- Dieser Generator generiert exakte TypeScript-, PHP-, Python- und Rust-Typen (wie die Struktur aussieht)
 
 Beide können zusammen verwendet werden!
 

@@ -1,0 +1,82 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="System.Reflection" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+<#@ import namespace="ATK.TypeForge.Rendering" #>
+
+<# var @type = this.TypeToGenerate; #>
+<# var isInterface = @type.Kind == GeneratorTypeKind.Interface; #>
+<# var genericParameters = @type.Type != null && @type.Type.IsGenericTypeDefinition ? @type.Type.GetGenericArguments() : new Type[0]; #>
+<# if (@type.Documentation != null) { #>
+<# foreach (var line in @type.Documentation) { #>
+/// <#= line #>
+<# } #>
+<# } #>
+<# if (isInterface) { #>
+pub trait <#= @type.Name #><#= GetGenericParameters(genericParameters) #> {
+<# foreach (var member in RustMemberResolver.GetAllMembers(@type.Type)) { #>
+    fn <#= RustNaming.ToSnakeCase(member.Name) #>(&self) -> <#= member.TypeName #>;
+<# } #>
+}
+<# } else { #>
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct <#= @type.Name #><#= GetGenericParameters(genericParameters) #> {
+<# foreach (var member in RustMemberResolver.GetAllMembers(@type.Type)) { #>
+    pub <#= RustNaming.ToSnakeCase(member.Name) #>: <#= member.TypeName #>,
+<# } #>
+}
+<# var impls = GetInterfaceImpls(@type, genericParameters); #>
+<# if (!string.IsNullOrEmpty(impls)) { #>
+
+<#= impls #>
+<# } #>
+<# } #>
+<#+
+private static string GetGenericParameters(Type[] genericParameters) =>
+    genericParameters.Length > 0
+        ? "<" + string.Join(", ", genericParameters.Select(p => p.Name)) + ">"
+        : string.Empty;
+
+private static string GetInterfaceImpls(GeneratorType type, Type[] genericParameters)
+{
+    if (type.Type == null)
+    {
+        return string.Empty;
+    }
+
+    var resolver = new RustTypeNameResolver();
+    var builder = new StringBuilder();
+    string implGenerics = genericParameters.Length > 0
+        ? "<" + string.Join(", ", genericParameters.Select(p => p.Name)) + ">"
+        : string.Empty;
+    string typeName = type.Name + implGenerics;
+
+    foreach (var iface in type.Type.GetInterfaces())
+    {
+        if (iface.Namespace?.StartsWith("System") == true)
+        {
+            continue;
+        }
+
+        string ifaceName = resolver.ResolveDocType(iface);
+        builder.AppendLine($"impl{implGenerics} {ifaceName} for {typeName} {{");
+        foreach (var property in iface.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            string propertyType = resolver.Resolve(property.PropertyType);
+            string propertyName = RustNaming.ToSnakeCase(property.Name);
+            builder.AppendLine($"    fn {propertyName}(&self) -> {propertyType} {{");
+            builder.AppendLine($"        self.{propertyName}");
+            builder.AppendLine("    }");
+        }
+
+        builder.AppendLine("}");
+    }
+
+    return builder.ToString().TrimEnd();
+}
+#>

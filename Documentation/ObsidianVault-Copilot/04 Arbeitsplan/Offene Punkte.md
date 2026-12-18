@@ -69,11 +69,11 @@ stand: 2026-12-18
 
 - [x] User Story `Rust-Generierung` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
 - [x] Glossar um Rust-Bezüge ergänzt — erledigt 2026-12-18
-- [ ] `RustTypeNameResolver` anlegen (`i8` bis `u64`, `f32`/`f64`, `String`, `bool`, `serde_json::Value`, `Vec<T>`, `HashMap<K, V>`, `Option<T>`)
-- [ ] Rust-T4-Templates unter `Templates/Rust/SeparatedFiles/**` anlegen und mit `t4` umwandeln
-- [ ] `RustRenderer` implementieren (`.rs`, `mod.rs` je Ordner, `lib.rs` im Zielordner, `use crate::...`, `///`-Kommentare)
-- [ ] `RustGenerator` implementieren und `Generator.Rust` ergänzen
-- [ ] Tests (`RustTypeNameResolverTests`, `RustGeneratorTests`, `RustGenerationTests`)
+- [x] `RustTypeNameResolver` anlegen (`i8` bis `u64`, `f32`/`f64`, `String`, `bool`, `serde_json::Value`, `Vec<T>`, `HashMap<K, V>`, `Option<T>`) — erledigt 2026-12-18
+- [x] Rust-T4-Templates unter `Templates/Rust/SeparatedFiles/**` anlegen und mit `t4` umwandeln — erledigt 2026-12-18
+- [x] `RustRenderer` implementieren (`.rs`, `mod.rs` je Ordner, `lib.rs` im Zielordner, `use crate::...`, `///`-Kommentare) — erledigt 2026-12-18
+- [x] `RustGenerator` implementieren und `Generator.Rust` ergänzen — erledigt 2026-12-18
+- [x] Tests (`RustTypeNameResolverTests`, `RustGeneratorTests`, `RustGenerationTests`) — erledigt 2026-12-18
 - [ ] Generierte Dateien mit `cargo check` prüfen (Rust-Toolchain lokal nicht installiert)
-- [ ] README.md und README.de.md um Rust ergänzen
-- [ ] Fortschritt in `03 Aktueller Stand/Rust-Umsetzung.md` festhalten
+- [x] README.md und README.de.md um Rust ergänzen — erledigt 2026-12-18
+- [x] Fortschritt in `03 Aktueller Stand/Rust-Umsetzung.md` festhalten — erledigt 2026-12-18

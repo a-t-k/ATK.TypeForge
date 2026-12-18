@@ -77,7 +77,7 @@ namespace ATK.TypeForge.Generators
             allGeneratedFiles.AddRange(generatedCommands);
             allGeneratedFiles.AddRange(generatedUsedTypes);
 
-            SeparatedFilesGeneratorWithRenderedTypes.PreventNameCollision(allGeneratedFiles, renderer.FileExtension);
+            SeparatedFilesGeneratorWithRenderedTypes.PreventNameCollision(allGeneratedFiles, renderer);
 
             var filesByType = allGeneratedFiles
                 .Where(f => f.Type != null)
@@ -155,6 +155,6 @@ namespace ATK.TypeForge.Generators
                 ? Path.GetFileNameWithoutExtension(file.FileName)
                 : new TypeFileGenerator().GetFileNameFromType(type);
 
-        private string GetFileName(string name) => $"{name}{renderer.FileExtension}";
+        private string GetFileName(string name) => $"{renderer.GetFileName(name)}{renderer.FileExtension}";
     }
 }

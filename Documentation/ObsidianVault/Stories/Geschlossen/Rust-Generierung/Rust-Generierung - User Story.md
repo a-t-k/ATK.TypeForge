@@ -2,7 +2,7 @@
 tags:
   - convert/to/Rust
   - user-story
-  - status/offen
+  - status/geschlossen
   - stand/2026-12-18
 stand: 2026-12-18
 gehoert-zu: "[[User Stories]]"
@@ -26,7 +26,7 @@ Der Aufrufer wählt einen [[Glossar - Ubiquitous Language#Generierungsmodus|Gene
 
 In Rust übernimmt der [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]] das Nachladen der Typen: `mod.rs` je Ordner mit `pub use` und `pub mod` für Unterordner, im Zielordner `lib.rs` als Index.
 
-Der C#-Namensraum wird in Kleinschreibung mit Unterstrichen als Modulpfad abgebildet: `ATK.TypeForge.Sample.Contracts` wird zu `atk::typeforge::sample::contracts` und zum Ordner `atk/typeforge/sample/contracts`. Die Ordnerstruktur entspricht der Schreibweise des Namensraums in snake_case.
+Der C#-Namensraum wird in Kleinschreibung mit Unterstrichen als Modulpfad abgebildet: `ATK.TypeForge.Sample.Contracts` wird zu `atk::type_forge::sample::contracts` und zum Ordner `atk/type_forge/sample/contracts`. Die Ordnerstruktur entspricht der Schreibweise des Namensraums in snake_case.
 
 Rust kennt keine Vererbung von Strukturen. Die Eigenschaften der Basisklasse werden deshalb in die abgeleitete Struktur übernommen. [[Glossar - Ubiquitous Language#Interface|Interface]] werden als Traits mit Getter-Methoden erzeugt; jede Struktur erhält einen `impl`-Block für die Traits, die sie implementiert.
 
@@ -66,11 +66,11 @@ Jeder Command enthält das Feld `type_name` mit dem Typnamen für die JSON-Deser
 | AK-17 | Klassen, Structs und Records werden als `pub struct` mit `#[derive(Debug, Clone, Serialize, Deserialize)]` und `#[serde(rename_all = "camelCase")]` erzeugt; [[Glossar - Ubiquitous Language#Interface|Interface]] werden als `pub trait` mit Getter-Methoden erzeugt. |
 | AK-18 | Vererbung wird durch Übernahme der Basisklasseneigenschaften in die Struktur abgebildet; Interfaces werden als `impl`-Blöcke ergänzt. |
 | AK-19 | XML-Dokumentation der C#-Typen wird als `///`-Kommentar über den Typ übernommen. |
-| AK-20 | Im Modus OneFile enthält eine Datei Warnhinweis, die nötigen `use`-Anweisungen für `serde` und `serde_repr`, Command-Interface, Enums, Commands und übrige Typen in dieser Reihenfolge; es gibt keine `use crate::...`-Importe. |
-| AK-21 | Im Modus SeparatedFiles erhält jeder Typ eine eigene Datei mit der Endung `.rs` im Ordner seines Namensraums in snake_case, zum Beispiel `atk/typeforge/sample/contracts/user.rs`. |
+| AK-20 | Im Modus OneFile enthält eine Datei Warnhinweis, die nötigen `use`-Anweisungen für `std::collections::HashMap`, `serde` und `serde_repr`, Command-Interface, Enums, Commands und übrige Typen in dieser Reihenfolge; es gibt keine `use crate::...`-Importe. |
+| AK-21 | Im Modus SeparatedFiles erhält jeder Typ eine eigene Datei mit der Endung `.rs` im Ordner seines Namensraums in snake_case, zum Beispiel `atk/type_forge/sample/contracts/user.rs`. |
 | AK-22 | Im Modus SeparatedFiles erhält jeder Ordner eine `mod.rs` mit `pub use` für die Typen des Ordners und `pub mod` für Unterordner; der Zielordner erhält eine `lib.rs` als [[Glossar - Ubiquitous Language#Folder-Export|Folder-Export]]. |
 | AK-23 | Im Modus SeparatedFiles enthält jede Datei die nötigen `use crate::...`-Importe für alle referenzierten Typen und den Warnhinweis. |
-| AK-24 | Bei [[Glossar - Ubiquitous Language#Namenskollision|Namenskollision]] erhält der zweite Typ einen Zähler als Suffix, zum Beispiel `UserRoles_1`, und die `mod.rs` exportiert ihn unter dem ursprünglichen Namen. |
+| AK-24 | Bei [[Glossar - Ubiquitous Language#Namenskollision|Namenskollision]] erhält der zweite Typ einen Zähler als Suffix im Dateinamen, zum Beispiel `user_roles_4.rs`, und die `mod.rs` exportiert ihn unter dem ursprünglichen Namen `UserRoles`. |
 | AK-25 | Im Modus SeparatedFiles kann der Zielordner vor dem Schreiben geleert werden. |
 | AK-26 | Jede generierte Datei enthält den Hinweis `Auto-generated from C# code`. |
 | AK-27 | Jeder Command enthält das Feld `#[serde(rename = "$type")] pub type_name: String` mit dem Typnamen, damit das Command bei der Kommunikation wieder in C# deserialisiert werden kann. |

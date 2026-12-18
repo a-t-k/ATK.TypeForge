@@ -32,9 +32,13 @@ namespace ATK.TypeForge.Generators
                 Directory.Delete(this.outputDirectory, true);
             }
 
-            foreach (var group in this.Groups)
+            foreach (var buildFile in this.BuildFiles)
             {
-                this.typeFileGenerator.CreateDirectoryIfNotExist(group.Key);
+                string directory = Path.GetDirectoryName(buildFile.Path);
+                if (!string.IsNullOrWhiteSpace(directory))
+                {
+                    this.typeFileGenerator.CreateDirectoryIfNotExist(directory);
+                }
             }
 
             foreach (var buildFile in this.BuildFiles)

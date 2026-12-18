@@ -14,16 +14,16 @@ Vierte Zielsprache Rust umsetzen (User Story `Rust-Generierung`). Fortschritt hi
 
 - [x] User Story `Rust-Generierung` angelegt (Story, Workflow, Testfälle) und in `Stories/User Stories.md` unter `### Offen` eingetragen
 - [x] Glossar um Rust-Bezüge ergänzt (`Folder-Export`, `Command`, `Command-Interface`, `DTO`, `Enum`, `Generischer Typ`, `Generator`, `Interface`, `Namenskollision`, `Nullable`, `OneFile`, `SeparatedFiles`, `T4-Template`)
-- [ ] `RustTypeNameResolver` anlegen (`Rendering/RustTypeNameResolver.cs`)
-- [ ] Rust-T4-Templates unter `Templates/Rust/SeparatedFiles/**` anlegen und mit `t4` in `.cs` umwandeln
-- [ ] `RustRenderer` implementieren (`Rendering/RustRenderer.cs`)
-- [ ] `RustGenerator` implementieren (`Generators/Rust/RustGenerator.cs`) und `Generator.Rust` ergänzen
-- [ ] `ATK.TypeForge.csproj`: Rust-Templates eintragen, Titel/Beschreibung auf TypeScript, PHP, Python und Rust erweitern
-- [ ] Tests: `RustTypeNameResolverTests`, `RustGeneratorTests` — grün
-- [ ] Testprojekt `ATK.TypeForge.Sample`: `RustGenerationTests` — grün
+- [x] `RustTypeNameResolver` anlegen (`Rendering/RustTypeNameResolver.cs`) — erledigt 2026-12-18
+- [x] Rust-T4-Templates unter `Templates/Rust/SeparatedFiles/**` anlegen und mit `t4` in `.cs` umwandeln — erledigt 2026-12-18
+- [x] `RustRenderer` implementieren (`Rendering/RustRenderer.cs`) — erledigt 2026-12-18
+- [x] `RustGenerator` implementieren (`Generators/Rust/RustGenerator.cs`) und `Generator.Rust` ergänzen — erledigt 2026-12-18
+- [x] `ATK.TypeForge.csproj`: Rust-Templates eintragen, Titel/Beschreibung auf TypeScript, PHP, Python und Rust erweitern — erledigt 2026-12-18
+- [x] Tests: `RustTypeNameResolverTests`, `RustGeneratorTests` — grün — erledigt 2026-12-18
+- [x] Testprojekt `ATK.TypeForge.Sample`: `RustGenerationTests` — grün — erledigt 2026-12-18
 - [ ] Generierte Rust-Dateien mit `cargo check` prüfen
-- [ ] Doku: README.md und README.de.md um Rust-Abschnitt, Komponenten, Voraussetzungen und Projektstruktur ergänzen
-- [ ] Copilot-Vault: Architektur, Mehrsprachigkeit, Arbeitsprotokoll, Offene Punkte aktualisieren
+- [x] Doku: README.md und README.de.md um Rust-Abschnitt, Komponenten, Voraussetzungen und Projektstruktur ergänzen — erledigt 2026-12-18
+- [x] Copilot-Vault: Architektur, Mehrsprachigkeit, Arbeitsprotokoll, Offene Punkte aktualisieren — erledigt 2026-12-18
 
 ## Offene Punkte
 
@@ -32,6 +32,18 @@ Vierte Zielsprache Rust umsetzen (User Story `Rust-Generierung`). Fortschritt hi
 - Interfaces als Traits mit Getter-Methoden erfordern einen `impl`-Block je Struktur; ob Marker-Traits genügen, steht aus.
 - Im Modus OneFile können Typen aus verschiedenen Namensräumen denselben Namen haben; eine Lösung (Suffix oder Import-Alias) steht aus.
 - Bei Namenskollision wird nur die Datei umbenannt, nicht der Strukturname; Import-Aliase sind noch nicht umgesetzt.
+- `cargo check` steht aus, weil lokal keine Rust-Toolchain installiert ist.
+
+## Umsetzung
+
+- `Rendering/RustNaming.cs` — `ToSnakeCase` für Dateinamen, Modulpfade und Feldnamen.
+- `Rendering/RustTypeNameResolver.cs` — Typ-Mapping inklusive `Option<T>`, `Vec<T>`, `HashMap<K, V>` und Generika.
+- `Rendering/RustMemberResolver.cs` — sammelt Eigenschaften inklusive Basisklassen für das Übernehmen der Vererbung.
+- `Rendering/RustRenderer.cs` — Dateiendung `.rs`, `mod.rs` je Ordner, `lib.rs` im Zielordner, `use crate::...`, `///`-Kommentare.
+- `Generators/Rust/RustGenerator.cs` — `OneFile()` und `SeparatedFiles()`.
+- `ILanguageRenderer` um Default-Member erweitert (`GeneratesFolderExportForRootFolder`, `RequiresFolderExportForIntermediateFolders`, `GetFileName`, `RenderFolderExport(files, subFolderPaths)`), damit TypeScript, PHP und Python unverändert bleiben.
+- `SeparatedFilesGeneratorWithRenderedTypes` erzeugt Zwischenordner-`mod.rs` und `pub mod` für Unterordner; `BuildedSeparatedFiles.Save` legt die Ordner je Build-Datei an.
+- Warnhinweis-Template enthält `use std::collections::HashMap;`, `use serde::{Deserialize, Serialize};` und `use serde_repr::{Deserialize_repr, Serialize_repr};`.
 
 ## Werkzeuge
 

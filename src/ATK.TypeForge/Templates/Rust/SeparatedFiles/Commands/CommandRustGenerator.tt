@@ -1,0 +1,58 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="ATK.TypeForge.Models" #>
+<#@ import namespace="ATK.TypeForge.Rendering" #>
+
+<# var @class = this.TypeToGenerate; #>
+<# foreach (var iface in @class.ImplementsInterfaceTypeNames) { #>
+// implements <#= iface #>
+<# } #>
+<# if (@class.Documentation != null) { #>
+<# foreach (var line in @class.Documentation) { #>
+/// <#= line #>
+<# } #>
+<# } #>
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct <#= @class.Name #> {
+    #[serde(rename = "$type")]
+    pub type_name: String,
+<# foreach (var member in @class.Members) { #>
+    pub <#= RustNaming.ToSnakeCase(member.Name) #>: <#= GetRustType(member) #>,
+<# } #>
+}
+
+<# foreach (var iface in @class.ImplementsInterfaceTypeNames) { #>
+impl <#= iface #> for <#= @class.Name #> {}
+<# } #>
+
+impl <#= @class.Name #> {
+    pub fn to_json(&self) -> String {
+        let mut fields: Vec<String> = Vec::new();
+        fields.push(format!("\"$type\":{}", serde_json::to_string(&self.type_name).unwrap_or_else(|_| "\"\"".to_string())));
+        if let serde_json::Value::Object(map) = serde_json::to_value(self).unwrap_or(serde_json::Value::Null) {
+            for (key, value) in map {
+                if key != "$type" {
+                    fields.push(format!("{}:{}", serde_json::to_string(&key).unwrap_or_else(|_| "\"\"".to_string()), value));
+                }
+            }
+        }
+        format!("{{{}}}", fields.join(","))
+    }
+}
+<#+
+private static string GetRustType(GeneratorMember member)
+{
+    string typeName = member.PropertyTypeName;
+    if (!typeName.StartsWith("Option<", StringComparison.Ordinal))
+    {
+        return "Option<" + typeName + ">";
+    }
+
+    return typeName;
+}
+#>

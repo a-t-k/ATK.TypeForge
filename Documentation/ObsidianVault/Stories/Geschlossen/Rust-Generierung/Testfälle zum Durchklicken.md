@@ -2,7 +2,7 @@
 tags:
   - convert/to/Rust
   - testfall
-  - status/offen
+  - status/geschlossen
   - stand/2026-12-18
 stand: 2026-12-18
 gehoert-zu: "[[Rust-Generierung - User Story]]"
@@ -26,7 +26,7 @@ Die Testfälle prüfen die Akzeptanzkriterien der [[Rust-Generierung - User Stor
 | TF-1 | `dotnet test` ausführen | Alle Tests sind grün. | AK-1 bis AK-29 |
 | TF-2 | `RustGeneratorTests.GenerateWithOneFileGeneratorWorks` ausführen | Der erzeugte Text enthält den Warnhinweis, `pub trait ICommand<T> {}`, `pub enum UserRole`, `pub struct ChangeUserRoleRequestCommand`, `// implements ICommand<bool>`, `#[serde(rename = "$type")]`, `to_json()` und den `///`-Kommentar des Commands. | AK-5, AK-6, AK-8, AK-16, AK-19, AK-20, AK-27, AK-28 |
 | TF-3 | `RustGeneratorTests.GenerateWithSeparatedFilesGeneratorWorks` ausführen | Es entstehen Dateien mit der Endung `.rs`, je Ordner eine `mod.rs` und im Zielordner eine `lib.rs`. | AK-21, AK-22 |
-| TF-4 | `RustGeneratorTests.GenerateWithSeparatedFilesGeneratorWorksAndGenerateCollisionFreeNames` ausführen | Bei Namenskollision entsteht `UserRoles_1.rs`, und die `mod.rs` exportiert den Typ unter dem ursprünglichen Namen. | AK-24 |
+| TF-4 | `RustGeneratorTests.GenerateWithSeparatedFilesGeneratorWorksAndGenerateCollisionFreeNames` ausführen | Bei Namenskollision entsteht `user_roles_4.rs`, und die `mod.rs` exportiert den Typ unter dem ursprünglichen Namen `UserRoles`. | AK-24 |
 | TF-5 | `RustTypeNameResolverTests` ausführen | Zahlen werden zu `i32`, `i64` oder `f64`, `bool` zu `bool`, `object` zu `serde_json::Value`, `List<T>` zu `Vec<T>`, `Dictionary<K,V>` zu `HashMap<K, V>`, `int?` zu `Option<i32>`. | AK-11, AK-12, AK-13, AK-14 |
 | TF-6 | `TypeDependencyResolverTests` ausführen | Abhängigkeiten werden rekursiv gefunden, Nullable und einfache Typen nicht. | AK-9, AK-10, AK-11 |
 | TF-7 | Generierte Datei öffnen | Die Datei beginnt mit dem Warnhinweis und den `use`-Anweisungen. | AK-8, AK-26 |

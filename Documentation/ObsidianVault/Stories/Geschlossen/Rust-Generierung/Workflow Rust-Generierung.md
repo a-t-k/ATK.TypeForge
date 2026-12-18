@@ -2,7 +2,7 @@
 tags:
   - convert/to/Rust
   - workflow
-  - status/offen
+  - status/geschlossen
   - stand/2026-12-18
 stand: 2026-12-18
 gehoert-zu: "[[Rust-Generierung - User Story]]"
