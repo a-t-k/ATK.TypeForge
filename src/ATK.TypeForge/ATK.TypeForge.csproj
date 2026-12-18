@@ -4,13 +4,17 @@
         <OutputType>library</OutputType>
         <TargetFramework>net10.0</TargetFramework>
         <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+        <PackageId>ATK.TypeForge</PackageId>
         <Title>C# to TypeScript, PHP, Python and Rust code generator</Title>
-        <Version>01.01.09</Version>
+        <Version>2.0.0</Version>
+        <Authors>Alexander Tkacuk</Authors>
         <Description>
             Code generator for automatic generation of TypeScript, PHP, Python and Rust types from C# types using .NET Reflection.
             Support generics and collections.
             Result can be stored as one file for all types, or separated in files per type.
         </Description>
+        <PackageTags>code-generator;typescript;php;python;rust;reflection;angular;react</PackageTags>
+        <PackageReleaseNotes>Neuer Paketname ATK.TypeForge (vorher ATK.Command.CsToTsGenerator), Namespace ATK.TypeForge, Command Processor für Angular, React, PHP, Python und Rust.</PackageReleaseNotes>
         <RepositoryUrl>https://github.com/a-t-k/ATK.TypeForge</RepositoryUrl>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageReadmeFile>README.md</PackageReadmeFile>
