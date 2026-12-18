@@ -76,6 +76,139 @@ namespace ATK.TypeForge.Tests
         }
 
         [Fact]
+        public void AddCommandProcessor_React_AddsFilesToRootFolder()
+        {
+            var result = new Generator()
+                .TypeScript
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .React()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("webCommandProcessor.ts"));
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("config.ts"));
+            Assert.Contains(result.BuildFiles, f =>
+                f.BuildFiLeType == BuildFiLeType.CommandProcessor && f.Path.EndsWith("useWebCommand.ts"));
+            Assert.DoesNotContain(result.BuildFiles, f => f.Path.EndsWith("base.http.ts"));
+        }
+
+        [Fact]
+        public void AddCommandProcessor_React_UsesConfiguredInterfaceName()
+        {
+            var result = new Generator()
+                .TypeScript
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("IMyCommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .React()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("webCommandProcessor.ts")).Content;
+            Assert.Contains("import { IMyCommand } from './IMyCommand';", commandProcessor);
+            Assert.Contains("async executeAsync<T>(command: IMyCommand<T>): Promise<T>", commandProcessor);
+
+            string hook = result.BuildFiles
+                .Single(f => f.Path.EndsWith("useWebCommand.ts")).Content;
+            Assert.Contains("import { IMyCommand } from './IMyCommand';", hook);
+            Assert.Contains("async function executeAsync<T>(command: IMyCommand<T>): Promise<T | undefined>", hook);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_React_ConfigSupportsModuleAndProvider()
+        {
+            var result = new Generator()
+                .TypeScript
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .React()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string config = result.BuildFiles.Single(f => f.Path.EndsWith("config.ts")).Content;
+            Assert.Contains("export interface CommandSettings {", config);
+            Assert.Contains("commandUrl: string;", config);
+            Assert.Contains("export function configureCommands(next: Partial<CommandSettings>): void", config);
+            Assert.Contains("export function getCommandUrl(): string", config);
+            Assert.Contains("export async function loadCommandConfig(url = 'assets/config.json'): Promise<void>", config);
+            Assert.DoesNotContain("environment", config);
+
+            string hook = result.BuildFiles.Single(f => f.Path.EndsWith("useWebCommand.ts")).Content;
+            Assert.Contains("export function CommandProvider(", hook);
+            Assert.Contains("export function useWebCommandProcessor(): WebCommandProcessor", hook);
+            Assert.Contains("export function useWebCommand()", hook);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_React_UsesFetchByDefaultAndOptionalClient()
+        {
+            var result = new Generator()
+                .TypeScript
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .React()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string commandProcessor = result.BuildFiles
+                .Single(f => f.Path.EndsWith("webCommandProcessor.ts")).Content;
+            Assert.Contains("export interface WebCommandHttpClient {", commandProcessor);
+            Assert.Contains("constructor(httpClient?: WebCommandHttpClient)", commandProcessor);
+            Assert.Contains("await fetch(url, { method: 'POST', headers, body })", commandProcessor);
+            Assert.Contains("this.httpClient.post(url, body, headers)", commandProcessor);
+            Assert.Contains("export interface WebCommandError extends Error {", commandProcessor);
+            Assert.Contains("error.status = status;", commandProcessor);
+            Assert.Contains("error.body = text;", commandProcessor);
+            Assert.DoesNotContain("WebCommandException", commandProcessor);
+        }
+
+        [Fact]
+        public void AddCommandProcessor_React_IndexExportsCommandProcessorFiles()
+        {
+            var result = new Generator()
+                .TypeScript
+                .SeparatedFiles()
+                .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+                .SetInterfaceFilter(typeof(IRequestCommand))
+                .SetReturnTypeOfCommands(typeof(ICommand<>))
+                .AddRangeOfCommandTypesToGenerate([typeof(ChangeUserRoleRequestCommand)])
+                .AddCommandProcessor()
+                .React()
+                .GenerateMetadata()
+                .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+                .Build("test");
+
+            string index = result.BuildFiles
+                .Single(f => f.Path == Path.Combine("test", "index.ts")).Content;
+            Assert.Contains("export * from \"./webCommandProcessor\";", index);
+            Assert.Contains("export * from \"./config\";", index);
+            Assert.Contains("export * from \"./useWebCommand\";", index);
+        }
+
+        [Fact]
         public void AddCommandProcessor_Php_AddsFilesToRootFolder()
         {
             var result = new Generator()

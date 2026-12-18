@@ -1,0 +1,142 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+// Delivered by ATK.TypeForge. Changes are overwritten when the types are regenerated.
+import { getCommandUrl } from './config';
+import { <#= this.RequestCommandInterfaceName #> } from './<#= this.RequestCommandInterfaceName #>';
+
+export interface WebCommandHttpClient {
+  post(url: string, body: string, headers: Record<string, string>): Promise<{ status: number; text: string }>;
+}
+
+export interface WebCommandError extends Error {
+  status?: number;
+  body?: string;
+}
+
+export class WebCommandProcessor {
+  private readonly httpClient?: WebCommandHttpClient;
+
+  constructor(httpClient?: WebCommandHttpClient) {
+    this.httpClient = httpClient;
+  }
+
+  // execute commands async
+  async executeAsync<T>(command: <#= this.RequestCommandInterfaceName #><T>): Promise<T> {
+    const url = getCommandUrl();
+    const body = JSON.stringify(command);
+    const headers = { 'Content-Type': 'application/json' };
+
+    let status: number;
+    let text: string;
+
+    if (this.httpClient) {
+      const response = await this.httpClient.post(url, body, headers);
+      status = response.status;
+      text = response.text;
+    } else {
+      const response = await fetch(url, { method: 'POST', headers, body });
+      status = response.status;
+      text = await response.text();
+    }
+
+    if (status < 200 || status > 299) {
+      const error = new Error(`Command failed with status ${status}`) as WebCommandError;
+      error.status = status;
+      error.body = text;
+      throw error;
+    }
+
+    return text ? (JSON.parse(text) as T) : (undefined as T);
+  }
+
+  // execute commands
+  execute<TResult>(command: <#= this.RequestCommandInterfaceName #><TResult>): Promise<TResult> {
+    return this.executeAsync<TResult>(command);
+  }
+
+  // instantiating of objects from classes and add intellisense
+  // init add createdTimeStamp property and initialize it with number of milliseconds since Unix epoch.
+  init<T extends object>(ctor: new () => T, props: Partial<Omit<T, 'createdTimeStamp' | '_'>>): T {
+    const obj = Object.assign(new ctor() as any, props);
+    obj.createdTimeStamp = Date.now();
+    return obj as T;
+  }
+
+  // Call http without interceptors.
+  // using for refresh token.
+  async executeAsyncBackend<T>(command: <#= this.RequestCommandInterfaceName #><T>, token: any): Promise<T> {
+    const url = getCommandUrl();
+    const body = JSON.stringify(command);
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token?.authHeader && token?.refreshToken) {
+      headers[token.authHeader] = token.refreshToken;
+    }
+
+    const response = await fetch(url, { method: 'POST', headers, body });
+    const text = await response.text();
+    if (response.status < 200 || response.status > 299) {
+      const error = new Error(`Command failed with status ${response.status}`) as WebCommandError;
+      error.status = response.status;
+      error.body = text;
+      throw error;
+    }
+
+    return text ? (JSON.parse(text) as T) : (undefined as T);
+  }
+
+  doDownload(fileModel: any) {
+    const blob = this.b64toBlob(fileModel.base64EncodedContent, fileModel.contentType, 512);
+    const blobUrl = window.URL.createObjectURL(blob);
+    const aElement = window.document.createElement('a');
+    aElement.href = blobUrl;
+    aElement.download = fileModel.name;
+    aElement.style.display = 'none';
+    window.document.body.appendChild(aElement);
+    aElement.click();
+    URL.revokeObjectURL(blobUrl);
+    aElement.remove();
+  }
+
+  b64toBlob(b64Data: string, contentType: string, sliceSize: number): Blob {
+    contentType = contentType || '';
+    sliceSize = sliceSize || 512;
+    const byteCharacters = atob(b64Data);
+    const byteArrays = [];
+
+    for (let offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+      const slice = byteCharacters.slice(offset, offset + sliceSize);
+
+      const byteNumbers = new Array(slice.length);
+      for (let i = 0; i < slice.length; i++) {
+        byteNumbers[i] = slice.charCodeAt(i);
+      }
+
+      const byteArray = new Uint8Array(byteNumbers);
+
+      byteArrays.push(byteArray);
+    }
+
+    return new Blob(byteArrays, { type: contentType });
+  }
+
+  async fileToBase64(file: File): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        if (reader.result) {
+          // removes the metadata at the beginning) and also ensures padding is done correctly.
+          // see: https://stackoverflow.com/questions/4080988/why-does-base64-encoding-require-padding-if-the-input-length-is-not-divisible-by
+          let encoded = reader.result.toString().replace(/^data:(.*,)?/, '');
+          if (encoded.length % 4 > 0) {
+            encoded += '='.repeat(4 - (encoded.length % 4));
+          }
+          resolve(encoded);
+        }
+      };
+      reader.onerror = error => reject(error);
+    });
+  }
+}

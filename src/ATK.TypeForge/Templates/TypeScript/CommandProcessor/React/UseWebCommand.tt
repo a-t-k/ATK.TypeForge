@@ -1,0 +1,54 @@
+<#@ template language="C#" visibility="public" #>
+<#@ assembly name="System.Core" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+// Delivered by ATK.TypeForge. Changes are overwritten when the types are regenerated.
+import { createContext, createElement, useContext, useMemo, useState, type ReactNode } from 'react';
+import { configureCommands, getCommandUrl } from './config';
+import { WebCommandProcessor, WebCommandError } from './webCommandProcessor';
+import { <#= this.RequestCommandInterfaceName #> } from './<#= this.RequestCommandInterfaceName #>';
+
+export interface CommandProviderProps {
+  commandUrl?: string;
+  processor?: WebCommandProcessor;
+  children?: ReactNode;
+}
+
+export const CommandContext = createContext<WebCommandProcessor | null>(null);
+
+export function CommandProvider({ commandUrl, processor, children }: CommandProviderProps) {
+  if (commandUrl) {
+    configureCommands({ commandUrl });
+  }
+
+  const value = useMemo(() => processor ?? new WebCommandProcessor(), [processor]);
+
+  return createElement(CommandContext.Provider, { value }, children);
+}
+
+export function useWebCommandProcessor(): WebCommandProcessor {
+  const fromContext = useContext(CommandContext);
+  return fromContext ?? new WebCommandProcessor();
+}
+
+export function useWebCommand() {
+  const processor = useWebCommandProcessor();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<WebCommandError | null>(null);
+
+  async function executeAsync<T>(command: <#= this.RequestCommandInterfaceName #><T>): Promise<T | undefined> {
+    setLoading(true);
+    setError(null);
+    try {
+      return await processor.executeAsync<T>(command);
+    } catch (e) {
+      const commandError = e instanceof Error ? (e as WebCommandError) : (new Error(String(e)) as WebCommandError);
+      setError(commandError);
+      return undefined;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return { processor, executeAsync, loading, error, commandUrl: getCommandUrl() };
+}

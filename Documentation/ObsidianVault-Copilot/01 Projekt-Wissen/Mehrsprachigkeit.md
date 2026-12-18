@@ -33,6 +33,7 @@ Die Pipeline ist sprachneutral, die Ausgabe steuert ein Renderer:
 - `Templates/Python/**` — T4-Templates mit `class X(Protocol)`, `class X(IntEnum)`, `@dataclass(slots=True, kw_only=True)`, `from .X import X`, Docstring
 - `Templates/Rust/**` — T4-Templates mit `pub trait X<T>`, `pub enum X`, `pub struct X`, `#[derive(Debug, Clone, Serialize, Deserialize)]`, `#[serde(rename_all = "camelCase")]`, `use crate::...`, `///`-Kommentar
 - `Templates/TypeScript/CommandProcessor/Angular/**` — T4-Templates für `webCommandProcessor.ts`, `base.http.ts` und `config.ts`
+- `Templates/TypeScript/CommandProcessor/React/**` — T4-Templates für `webCommandProcessor.ts`, `config.ts` und `useWebCommand.ts`
 - `Templates/Php/CommandProcessor/Php/**` — T4-Templates für `WebCommandProcessor.php` und `WebCommandException.php`
 - `Templates/Python/CommandProcessor/Python/**` — T4-Template für `WebCommandProcessor.py`
 - `Templates/Rust/CommandProcessor/Rust/**` — T4-Template für `web_command_processor.rs`
@@ -42,7 +43,7 @@ Die Pipeline ist sprachneutral, die Ausgabe steuert ein Renderer:
 - `Rendering/PythonRenderer`, `Rendering/PythonTypeNameResolver`
 - `Rendering/RustRenderer`, `Rendering/RustTypeNameResolver`, `Rendering/RustNaming`, `Rendering/RustMemberResolver`
 - `Generators/TypeScript/TypeScriptGenerator`, `Generators/Php/PhpGenerator`, `Generators/Python/PythonGenerator`, `Generators/Rust/RustGenerator`
-- `Generators/CommandProcessorSelector` — `AddCommandProcessor().Angular()` für TypeScript, `AddCommandProcessor().Php()` für PHP und `AddCommandProcessor().Python()` für Python und `AddCommandProcessor().Rust()` für Rust; Command-URL zur Laufzeit aus der Konfiguration des Konsumenten bzw. als Konstruktor-Parameter
+- `Generators/CommandProcessorSelector` — `AddCommandProcessor().Angular()` und `AddCommandProcessor().React()` für TypeScript, `AddCommandProcessor().Php()` für PHP und `AddCommandProcessor().Python()` für Python und `AddCommandProcessor().Rust()` für Rust; Command-URL zur Laufzeit aus der Konfiguration des Konsumenten bzw. als Konstruktor-Parameter
 
 ## Was sprachneutral ist
 

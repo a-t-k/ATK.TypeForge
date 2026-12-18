@@ -22,6 +22,7 @@ stand: 2026-12-18
 | [[ADR-0010 - Command Processor für PHP]] | Command Processor für PHP | akzeptiert |
 | [[ADR-0011 - Command Processor für Python]] | Command Processor für Python | akzeptiert |
 | [[ADR-0012 - Command Processor für Rust]] | Command Processor für Rust | akzeptiert |
+| [[ADR-0013 - Command Processor für React]] | Command Processor für React | akzeptiert |
 
 ## Regeln
 

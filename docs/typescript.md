@@ -1,6 +1,6 @@
 # TypeScript
 
-TypeScript output of ATK.TypeForge. The generator produces `interface` and `enum` declarations, commands with `$type` and a framework specific command processor for Angular.
+TypeScript output of ATK.TypeForge. The generator produces `interface` and `enum` declarations, commands with `$type` and a framework specific command processor for Angular and React.
 
 ## Type Mapping
 
@@ -17,7 +17,7 @@ TypeScript output of ATK.TypeForge. The generator produces `interface` and `enum
 | `Nullable<T>`, `T?` | `T` |
 | `Guid` | `string` |
 
-## Command Processor
+## Command Processor for Angular
 
 In `SeparatedFiles` mode the TypeScript generator can deliver a framework specific command processor in the root folder next to `ICommand.ts` and `api.ts`. The files are generated as `BuildFile` with `BuildFiLeType.CommandProcessor` and are exported by the root `index.ts`.
 
@@ -50,7 +50,7 @@ var builtFiles = generator
 - `provideAppConfig('assets/config.json')`, `BaseHttp`, `WebCommandProcessor` and `{ provide: Window, useValue: window }` are registered in `app.config.ts`.
 - `AddCommandProcessor()` throws `NotSupportedException` for renderers without command processor support.
 
-### Angular setup
+### Setup
 
 The generated files are placed in a folder of choice, for example `src/app/modules/shared/services/commands/ui`. The command URL is configured at runtime, so the same build runs against different backends.
 
@@ -158,6 +158,119 @@ The request body contains `$type` as the first field, so the C# model binder can
 }
 ```
 
+## Command Processor for React
+
+In `SeparatedFiles` mode the TypeScript generator can deliver a React command processor in the root folder next to `ICommand.ts` and `api.ts`. The files are generated as `BuildFile` with `BuildFiLeType.CommandProcessor` and are exported by the root `index.ts`.
+
+```csharp
+var builtFiles = generator
+    .TypeScript
+    .SeparatedFiles()
+    .SetInterfaceFilter(typeof(IRequestCommand))
+    .SetReturnTypeOfCommands(typeof(ICommand<>))
+    .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+    .AddRangeOfCommandTypesToGenerate(commandTypes)
+    .AddCommandProcessor()
+    .React()
+    .GenerateMetadata()
+    .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+    .Build("output");
+```
+
+`AddCommandProcessor().React()` delivers three files:
+
+| File | Content |
+|---|---|
+| `webCommandProcessor.ts` | `WebCommandProcessor` with `execute`, `executeAsync`, `executeAsyncBackend`, `init`, `doDownload`, `b64toBlob` and `fileToBase64`, `WebCommandHttpClient` and `WebCommandError` |
+| `config.ts` | `CommandSettings` with `commandUrl`, `configureCommands(next)`, `getCommandUrl()` and `loadCommandConfig(url)` |
+| `useWebCommand.ts` | `CommandProvider`, `useWebCommandProcessor()` and `useWebCommand()` with `executeAsync`, `loading` and `error` |
+
+- The command interface name in `webCommandProcessor.ts` and `useWebCommand.ts` follows `SetRequestCommandInterfaceNameForGeneratedCommands`.
+- Without a client `executeAsync` uses `fetch`; the constructor accepts an optional `WebCommandHttpClient` with `post(url, body, headers)`.
+- The command URL is read at runtime from `configureCommands(...)`, `loadCommandConfig(url)` or the `CommandProvider` context; the generator does not decide an environment.
+- Errors are `Error` instances with `status` and `body`; the interface `WebCommandError` extends `Error`. There is no `WebCommandException` class.
+- `AddCommandProcessor()` throws `NotSupportedException` for renderers without command processor support.
+
+### Setup
+
+The generated files are placed in a folder of choice, for example `src/commands/ui`. The command URL is configured at runtime, so the same build runs against different backends.
+
+`src/main.tsx`:
+
+```tsx
+import { configureCommands } from './commands/ui';
+
+configureCommands({ commandUrl: 'http://localhost:5100/commands/' });
+```
+
+Or loaded from a JSON file before the app renders:
+
+```tsx
+import { loadCommandConfig } from './commands/ui';
+
+await loadCommandConfig('/config.json');
+```
+
+Or provided through the context:
+
+```tsx
+import { CommandProvider } from './commands/ui';
+
+<CommandProvider commandUrl="http://localhost:5100/commands/">
+  <App />
+</CommandProvider>
+```
+
+### Executing a command in a component
+
+```tsx
+import { useState } from 'react';
+import {
+  ChangeUserRoleRequestCommand,
+  UserRole,
+  WebCommandProcessor,
+} from './commands/ui';
+
+const processor = new WebCommandProcessor();
+
+export function UserRoleButton() {
+  const [error, setError] = useState<string | null>(null);
+
+  async function changeRole() {
+    const command = processor.init(ChangeUserRoleRequestCommand, {
+      userId: 'u1',
+      newRole: UserRole.Admin,
+    });
+
+    try {
+      const result = await processor.executeAsync<boolean>(command);
+      if (!result) {
+        setError('The role could not be changed.');
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unknown error');
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={changeRole}>Make admin</button>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+}
+```
+
+With the hook:
+
+```tsx
+import { useWebCommand } from './commands/ui';
+
+const { executeAsync, loading, error } = useWebCommand();
+```
+
+`init` creates the command instance and sets `$type`; `executeAsync` sends `JSON.stringify(command)` to the command URL and resolves with the return type of the command (`boolean` here). The request body contains `$type` as the first field, so the C# model binder can deserialize the command.
+
 ## API
 
 ### SeparatedFilesGenerator
@@ -213,3 +326,4 @@ T4 Text Templates in `Templates/`:
 - `TypeScript/SeparatedFiles/TypeScriptImports/` - Import statements
 - `TypeScript/SeparatedFiles/CodeGenerationWarning/` - Generation header
 - `TypeScript/CommandProcessor/Angular/` - Angular command processor (`webCommandProcessor.ts`, `base.http.ts`, `config.ts`)
+- `TypeScript/CommandProcessor/React/` - React command processor (`webCommandProcessor.ts`, `config.ts`, `useWebCommand.ts`)

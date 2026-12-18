@@ -4,6 +4,10 @@ using System.Linq;
 using System.Text;
 using ATK.TypeForge.Models;
 using ATK.TypeForge.Templates.TypeScript.CommandProcessor.Angular;
+using ATK.TypeForge.Templates.TypeScript.CommandProcessor.React;
+using AngularWebCommandProcessor = ATK.TypeForge.Templates.TypeScript.CommandProcessor.Angular.WebCommandProcessor;
+using ReactWebCommandProcessor = ATK.TypeForge.Templates.TypeScript.CommandProcessor.React.WebCommandProcessor;
+using ReactConfig = ATK.TypeForge.Templates.TypeScript.CommandProcessor.React.Config;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CodeGenerationWarning;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.CommandInterface;
 using ATK.TypeForge.Templates.TypeScript.SeparatedFiles.Commands;
@@ -101,30 +105,54 @@ namespace ATK.TypeForge.Rendering
         public IEnumerable<CommandProcessorFile> RenderCommandProcessor(CommandProcessorOptions options,
             string requestCommandInterfaceName)
         {
-            if (options.Framework != CommandProcessorFramework.Angular)
+            if (options.Framework == CommandProcessorFramework.Angular)
             {
-                return [];
+                return
+                [
+                    new CommandProcessorFile
+                    {
+                        FileName = "webCommandProcessor.ts",
+                        Content = new AngularWebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                            .TransformText()
+                    },
+                    new CommandProcessorFile
+                    {
+                        FileName = "base.http.ts",
+                        Content = new BaseHttp().TransformText()
+                    },
+                    new CommandProcessorFile
+                    {
+                        FileName = "config.ts",
+                        Content = new AppConfig().TransformText()
+                    }
+                ];
             }
 
-            return
-            [
-                new CommandProcessorFile
-                {
-                    FileName = "webCommandProcessor.ts",
-                    Content = new WebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
-                        .TransformText()
-                },
-                new CommandProcessorFile
-                {
-                    FileName = "base.http.ts",
-                    Content = new BaseHttp().TransformText()
-                },
-                new CommandProcessorFile
-                {
-                    FileName = "config.ts",
-                    Content = new AppConfig().TransformText()
-                }
-            ];
+            if (options.Framework == CommandProcessorFramework.React)
+            {
+                return
+                [
+                    new CommandProcessorFile
+                    {
+                        FileName = "webCommandProcessor.ts",
+                        Content = new ReactWebCommandProcessor { RequestCommandInterfaceName = requestCommandInterfaceName }
+                            .TransformText()
+                    },
+                    new CommandProcessorFile
+                    {
+                        FileName = "config.ts",
+                        Content = new ReactConfig().TransformText()
+                    },
+                    new CommandProcessorFile
+                    {
+                        FileName = "useWebCommand.ts",
+                        Content = new UseWebCommand { RequestCommandInterfaceName = requestCommandInterfaceName }
+                            .TransformText()
+                    }
+                ];
+            }
+
+            return [];
         }
     }
 }

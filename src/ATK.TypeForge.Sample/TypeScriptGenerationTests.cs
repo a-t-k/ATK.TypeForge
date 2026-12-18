@@ -182,6 +182,55 @@ public class TypeScriptGenerationTests
     }
 
     [Fact]
+    public void SeparatedFiles_WithReactCommandProcessor_GeneratesFilesInRoot()
+    {
+        var result = new Generator()
+            .TypeScript
+            .SeparatedFiles()
+            .SetRequestCommandInterfaceNameForGeneratedCommands("ICommand")
+            .SetInterfaceFilter(typeof(IRequestCommand))
+            .SetReturnTypeOfCommands(typeof(ICommand<>))
+            .AddRangeOfCommandTypesToGenerate(typeof(IRequestCommand).Assembly.ExportedTypes)
+            .AddCommandProcessor()
+            .React()
+            .GenerateMetadata()
+            .Generate([typeof(ICommand<>), typeof(IRequestCommand)])
+            .Build("test");
+
+        var commandProcessor = result.BuildFiles
+            .Single(f => f.Path.EndsWith("webCommandProcessor.ts"));
+        Assert.Equal(BuildFiLeType.CommandProcessor, commandProcessor.BuildFiLeType);
+        Assert.Contains("export class WebCommandProcessor {", commandProcessor.Content);
+        Assert.Contains("import { ICommand } from './ICommand';", commandProcessor.Content);
+        Assert.Contains("import { getCommandUrl } from './config';", commandProcessor.Content);
+        Assert.Contains("async executeAsync<T>(command: ICommand<T>): Promise<T>", commandProcessor.Content);
+        Assert.Contains("execute<TResult>(command: ICommand<TResult>): Promise<TResult>", commandProcessor.Content);
+        Assert.Contains("export interface WebCommandHttpClient {", commandProcessor.Content);
+        Assert.Contains("export interface WebCommandError extends Error {", commandProcessor.Content);
+        Assert.DoesNotContain("WebCommandException", commandProcessor.Content);
+
+        var config = result.BuildFiles.Single(f => f.Path.EndsWith("config.ts"));
+        Assert.Contains("export interface CommandSettings {", config.Content);
+        Assert.Contains("export function configureCommands(", config.Content);
+        Assert.Contains("export function getCommandUrl(): string", config.Content);
+        Assert.Contains("export async function loadCommandConfig(", config.Content);
+        Assert.DoesNotContain("environment", config.Content);
+
+        var hook = result.BuildFiles.Single(f => f.Path.EndsWith("useWebCommand.ts"));
+        Assert.Contains("export function CommandProvider(", hook.Content);
+        Assert.Contains("export function useWebCommandProcessor(): WebCommandProcessor", hook.Content);
+        Assert.Contains("export function useWebCommand()", hook.Content);
+
+        var index = result.BuildFiles.Single(f => f.BuildFiLeType == BuildFiLeType.IndexFile);
+        Assert.Contains("export * from \"./webCommandProcessor\";", index.Content);
+        Assert.Contains("export * from \"./config\";", index.Content);
+        Assert.Contains("export * from \"./useWebCommand\";", index.Content);
+
+        var api = result.BuildFiles.Single(f => f.Path == Path.Combine("test", "api.ts"));
+        Assert.DoesNotContain("webCommandProcessor", api.Content);
+    }
+
+    [Fact]
     public void SeparatedFiles_WithoutCommandProcessor_GeneratesNoCommandProcessorFiles()
     {
         var result = GenerateSeparatedFiles("test");

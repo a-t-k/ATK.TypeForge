@@ -48,6 +48,18 @@
             <LastGenOutput>AppConfig.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
         </None>
+        <None Update="Templates\TypeScript\CommandProcessor\React\WebCommandProcessor.tt">
+            <LastGenOutput>WebCommandProcessor.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\TypeScript\CommandProcessor\React\Config.tt">
+            <LastGenOutput>Config.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
+        <None Update="Templates\TypeScript\CommandProcessor\React\UseWebCommand.tt">
+            <LastGenOutput>UseWebCommand.cs</LastGenOutput>
+            <Generator>TextTemplatingFilePreprocessor</Generator>
+        </None>
         <None Update="Templates\TypeScript\SeparatedFiles\CodeGenerationWarning\CodeGenerationWarning.tt">
             <LastGenOutput>CodeGenerationWarning.cs</LastGenOutput>
             <Generator>TextTemplatingFilePreprocessor</Generator>
@@ -206,6 +218,21 @@
             <DesignTime>True</DesignTime>
             <AutoGen>True</AutoGen>
             <DependentUpon>AppConfig.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\TypeScript\CommandProcessor\React\WebCommandProcessor.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>WebCommandProcessor.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\TypeScript\CommandProcessor\React\Config.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>Config.tt</DependentUpon>
+        </Compile>
+        <Compile Update="Templates\TypeScript\CommandProcessor\React\UseWebCommand.cs">
+            <DesignTime>True</DesignTime>
+            <AutoGen>True</AutoGen>
+            <DependentUpon>UseWebCommand.tt</DependentUpon>
         </Compile>
         <Compile Update="Templates\Php\CommandProcessor\Php\WebCommandProcessor.cs">
             <DesignTime>True</DesignTime>

@@ -10,6 +10,12 @@ namespace ATK.TypeForge.Generators
                 Framework = CommandProcessorFramework.Angular
             });
 
+        public ISeparatedFilesGenerator React() =>
+            generator.SetCommandProcessorOptions(new CommandProcessorOptions
+            {
+                Framework = CommandProcessorFramework.React
+            });
+
         public ISeparatedFilesGenerator Php() =>
             generator.SetCommandProcessorOptions(new CommandProcessorOptions
             {

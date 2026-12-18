@@ -99,6 +99,7 @@ stand: 2026-12-18
 - [x] Command Processor für Rust (`AddCommandProcessor().Rust()`, `web_command_processor.rs`, `WebCommandProcessor`, `WebCommandException`, reqwest blocking und async) — erledigt 2026-12-18
 - [x] User Story `Command-Processor-Rust` mit Workflow und Testfällen angelegt — erledigt 2026-12-18
 - [x] ADR-0012 `Command Processor für Rust` angelegt — erledigt 2026-12-18
-- [ ] Weitere Frameworks (React, Vue, Svelte)
+- [x] Command Processor für React (`AddCommandProcessor().React()`, `webCommandProcessor.ts`, `config.ts`, `useWebCommand.ts`) — erledigt 2026-12-18
+- [ ] Weitere Frameworks (Vue, Svelte)
 - [ ] Command Processor im Modus OneFile
 - [ ] Prüfung der erzeugten Dateien mit `tsc --strict` in einem Angular-Projekt

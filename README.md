@@ -90,7 +90,7 @@ Each target language has its own document with type mapping, command processor a
 
 | Language | Documentation |
 |---|---|
-| TypeScript / Angular | [docs/typescript.md](docs/typescript.md) |
+| TypeScript / Angular / React | [docs/typescript.md](docs/typescript.md) |
 | PHP | [docs/php.md](docs/php.md) |
 | Python | [docs/python.md](docs/python.md) |
 | Rust | [docs/rust.md](docs/rust.md) |
@@ -101,7 +101,7 @@ T4 Text Templates in `Templates/` — one folder per language:
 
 | Language | Templates |
 |---|---|
-| TypeScript | `TypeScript/SeparatedFiles/`, `TypeScript/CommandProcessor/Angular/` |
+| TypeScript | `TypeScript/SeparatedFiles/`, `TypeScript/CommandProcessor/Angular/`, `TypeScript/CommandProcessor/React/` |
 | PHP | `Php/SeparatedFiles/`, `Php/CommandProcessor/Php/` |
 | Python | `Python/SeparatedFiles/`, `Python/CommandProcessor/Python/` |
 | Rust | `Rust/SeparatedFiles/`, `Rust/CommandProcessor/Rust/` |
